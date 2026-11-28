@@ -7,6 +7,8 @@ import {
   Button,
   Card,
   Chip,
+  GradeBadge,
+  GRADES,
   ProgressSteps,
   SegmentedControl,
   Sheet,
@@ -16,7 +18,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { MaterialsDemo } from '@/dev/MaterialsDemo';
-import { spacing } from '@/theme/tokens';
+import { layout, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 // Dev-only component gallery. __DEV__ is false in production bundles (web export, store
@@ -62,6 +64,10 @@ function Gallery() {
         paddingHorizontal: spacing.screen,
         paddingTop: insets.top + spacing.md,
         paddingBottom: insets.bottom + spacing.xxl,
+        // Same readable column as Home on tablet/desktop.
+        width: '100%',
+        maxWidth: layout.maxContent,
+        alignSelf: 'center',
       }}
     >
       <View style={{ gap: spacing.xxs }}>
@@ -91,8 +97,24 @@ function Gallery() {
       <Section title="Card">
         <Card style={{ gap: spacing.xs }}>
           <Text variant="headline">Card title</Text>
-          <Text color="textSecondary">White on cream in light mode, surface in dark mode.</Text>
+          <Text color="textSecondary">
+            White on cream with a resting shadow in light mode; surface plus a hairline in dark.
+          </Text>
         </Card>
+      </Section>
+
+      <Section title="GradeBadge">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+          {GRADES.map((g) => (
+            <GradeBadge key={g} grade={g} />
+          ))}
+          <GradeBadge grade={null} />
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+          <GradeBadge grade="V4" size="lg" />
+          <GradeBadge grade="V11+" size="lg" />
+          <GradeBadge grade={null} size="lg" />
+        </View>
       </Section>
 
       <Section title="TextField">

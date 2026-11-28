@@ -1,10 +1,11 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { opacity, press, radii, sheen, spacing, touch, type ThemeColors } from '@/theme/tokens';
+import { radii, sheen, spacing, touch, type ThemeColors } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { Material } from './Material';
+import { PressableScale } from './PressableScale';
 import { Text, type TextColor } from './Text';
 
 // `glass` is for controls floating over a photo or video (decision D1), never in forms.
@@ -30,11 +31,6 @@ const variants: Record<ButtonVariant, { bg: keyof ThemeColors | null; text: Text
   glass: { bg: null, text: 'textPrimary' },
 };
 
-// Glass views must not be faded (Apple: opacity < 1 on a glass parent drops the effect),
-// so the glass button shows a press by shrinking slightly instead of dimming.
-const pressedFor = (variant: ButtonVariant) =>
-  variant === 'glass' ? styles.pressedScale : styles.pressed;
-
 export function Button({
   label,
   onPress,
@@ -50,7 +46,9 @@ export function Button({
   const inactive = disabled || loading;
 
   return (
-    <Pressable
+    // Every variant presses the same way: a spring shrink on touch-down (PressableScale).
+    // Glass can't be dimmed (decision D1), and one rule for all buttons feels like one material.
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
@@ -64,15 +62,15 @@ export function Button({
         haptics.tap();
         onPress();
       }}
-      style={({ pressed }) => [
+      dimmed={disabled}
+      hoverWash={variant !== 'glass'}
+      style={[
         styles.base,
         { backgroundColor: v.bg ? colors[v.bg] : 'transparent' },
         // Orange stays solid; the only glass treatment allowed on it is a top-edge sheen.
         // Orange is the same in both modes, so it always gets the light sheen.
         variant === 'primary' && { boxShadow: sheen.light },
         variant === 'glass' && styles.clip,
-        disabled && styles.disabled,
-        pressed && !inactive && pressedFor(variant),
         style,
       ]}
     >
@@ -90,7 +88,7 @@ export function Button({
           <ActivityIndicator color={colors[v.text === 'onAccent' ? 'onAccent' : 'textPrimary']} />
         </View>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -98,7 +96,7 @@ const styles = StyleSheet.create({
   base: {
     minHeight: touch.min,
     paddingHorizontal: spacing.xl,
-    borderRadius: radii.card,
+    borderRadius: radii.full, // pills: Chalk & Glass
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -106,8 +104,5 @@ const styles = StyleSheet.create({
   hidden: { opacity: 0 },
   clip: { overflow: 'hidden' },
   // Material needs the radius itself (not just the parent clip) so web blur corners round.
-  glassShape: { borderRadius: radii.card },
-  pressed: { opacity: opacity.pressed },
-  pressedScale: { transform: [{ scale: press.scale }] },
-  disabled: { opacity: opacity.disabled },
+  glassShape: { borderRadius: radii.full },
 });

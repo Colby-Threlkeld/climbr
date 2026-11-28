@@ -23,7 +23,8 @@ export function TextField({
 }: TextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
-  const ringColor = error ? colors.danger : focused ? colors.accent : 'transparent';
+  // Ink/cream focus ring, not orange: orange on cream misses the 3:1 a focus ring needs.
+  const ringColor = error ? colors.danger : focused ? colors.focusRing : colors.hairline;
 
   return (
     <View style={styles.wrapper}>

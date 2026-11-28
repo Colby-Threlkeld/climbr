@@ -26,6 +26,12 @@ export const colors = {
     warning: '#C98A00',
     danger: '#D92D20',
     scrim: 'rgba(20, 20, 20, 0.4)', // ink at 40%: dims the screen behind sheets
+    // Chalk & Glass: soft edges instead of hard borders. Ink at 8% outlines cards and fields;
+    // the same tint is the hover wash on web. Decorative only, so it needs no contrast ratio.
+    hairline: 'rgba(20, 20, 20, 0.08)',
+    // Keyboard focus ring. Ink, not orange: orange on cream is ~2.8:1 and a focus ring
+    // must reach 3:1 (WCAG 1.4.11). Ink on cream is ~16:1.
+    focusRing: brand.ink,
   },
   dark: {
     bg: brand.ink,
@@ -39,12 +45,18 @@ export const colors = {
     warning: '#F2B233',
     danger: '#F2574B',
     scrim: 'rgba(0, 0, 0, 0.6)', // darker in dark mode so the sheet edge still reads
+    hairline: 'rgba(244, 239, 230, 0.1)', // cream at 10%
+    focusRing: brand.cream,
   },
 } as const;
 
 // Soft elevation for floating surfaces (toast, slider thumb). `boxShadow` works on web and native.
 export const shadow = {
   raised: '0px 4px 12px rgba(20, 20, 20, 0.18)',
+  // Cards in light mode: a tight contact shadow plus a wide, faint one, so a card looks like
+  // it rests on the page rather than hovering. Dark mode uses the hairline only (shadows
+  // vanish on ink).
+  card: '0px 1px 2px rgba(20, 20, 20, 0.04), 0px 12px 32px rgba(20, 20, 20, 0.07)',
 } as const;
 
 export type ColorScheme = keyof typeof colors;
@@ -111,11 +123,13 @@ export const spacing = {
   screen: 16, // default horizontal screen padding
 } as const;
 
+// Chalk & Glass: soft, generous corners. Buttons, chips and segments are pills (full).
 export const radii = {
-  control: 10, // inputs, chips
-  card: 14,
-  sheet: 20,
-  full: 9999, // capture button / pills
+  control: 14, // inputs
+  card: 20,
+  sheet: 28,
+  hero: 28, // media hero on Home (the wall photo)
+  full: 9999, // buttons, chips, segments, capture button
 } as const;
 
 export const borderWidth = {
@@ -123,7 +137,9 @@ export const borderWidth = {
   thick: 2, // focus / error rings
 } as const;
 
-// Press feedback for glass controls, which can't be dimmed (see Button.tsx).
+// Press feedback for every control: a spring-driven shrink, applied on touch-down. Scale, not
+// opacity, because glass can't be dimmed (decision D1) and one rule for all controls reads as
+// one physical material.
 export const press = {
   scale: 0.97,
 } as const;
@@ -146,6 +162,13 @@ export const size = {
   sliderThumb: 28, // visual size; the touch area is still touch.min
   progressBar: 4,
   stageDot: 24,
+  gradeBadge: { md: 32, lg: 44 }, // min height of the V-grade badge
+  focusRingOffset: 2, // gap between a control and its focus ring
+} as const;
+
+// Widest a readable column gets on tablet/desktop web (keeps lines ~45-75 characters).
+export const layout = {
+  maxContent: 640,
 } as const;
 
 // --- Typography ---
@@ -155,16 +178,27 @@ export const webFontStack =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const fontFamily: string | undefined = Platform.OS === 'web' ? webFontStack : undefined;
 
-// Mirrors iOS text styles (size/line height).
+// Mirrors iOS text styles (size/line height). Tracking (letterSpacing, pt) is size-specific,
+// like Apple's own tables: big text is pulled tighter, small text is opened up slightly.
+// On native iOS SF Pro already tracks itself, but the web stack doesn't, and these values are
+// small enough to be harmless on top.
 export const type = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '700' },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  body: { fontSize: 17, lineHeight: 22, fontWeight: '400' },
-  subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
-  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  // Home hero only. Heavier than largeTitle so one line carries the screen.
+  display: { fontSize: 40, lineHeight: 44, fontWeight: '800', letterSpacing: -0.8 },
+  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '700', letterSpacing: -0.6 },
+  title2: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
+  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2 },
+  body: { fontSize: 17, lineHeight: 22, fontWeight: '400', letterSpacing: -0.2 },
+  subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400', letterSpacing: -0.1 },
+  footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: 0 },
   // Tabular figures so grades, timestamps, and scores don't jitter as digits change.
-  numeric: { fontSize: 17, lineHeight: 22, fontWeight: '400', fontVariant: ['tabular-nums'] },
+  numeric: {
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '600',
+    letterSpacing: 0,
+    fontVariant: ['tabular-nums'],
+  },
 } as const satisfies Record<string, TextStyle>;
 
 export type TypeVariant = keyof typeof type;
@@ -180,4 +214,13 @@ export const motion = {
   sheet: 300, // spring, ~300 ms
   avatarMove: 800, // default per-move speed, user-adjustable later
   toast: 4000, // how long a toast stays on screen
+} as const;
+
+// Springs (Reanimated `withSpring` configs). Apple's model: damping ratio 1 = no overshoot;
+// < 1 only when the user's own gesture carried momentum (a flick), never on a plain tap.
+// `duration` is Reanimated's perceptual duration, roughly Apple's "response".
+export const spring = {
+  press: { duration: 180, dampingRatio: 1 }, // touch-down shrink and release
+  settle: { duration: motion.sheet, dampingRatio: 1 }, // sheets opening, thumbs sliding
+  momentum: { duration: motion.sheet, dampingRatio: 0.8 }, // after a flick/drag release
 } as const;

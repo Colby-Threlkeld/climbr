@@ -1,4 +1,15 @@
-import { brand, colors, motion, overlay, radii, spacing, textScale, touch, type } from '../tokens';
+import {
+  brand,
+  colors,
+  motion,
+  overlay,
+  radii,
+  spacing,
+  spring,
+  textScale,
+  touch,
+  type,
+} from '../tokens';
 import { themeFor } from '../useTheme';
 
 // Expected values are copied from docs/design/design-system.md. If this test fails,
@@ -26,6 +37,8 @@ describe('tokens match the design system', () => {
       warning: '#C98A00',
       danger: '#D92D20',
       scrim: 'rgba(20, 20, 20, 0.4)',
+      hairline: 'rgba(20, 20, 20, 0.08)',
+      focusRing: '#141414',
     });
     expect(colors.dark).toEqual({
       bg: '#141414',
@@ -39,6 +52,8 @@ describe('tokens match the design system', () => {
       warning: '#F2B233',
       danger: '#F2574B',
       scrim: 'rgba(0, 0, 0, 0.6)',
+      hairline: 'rgba(244, 239, 230, 0.1)',
+      focusRing: '#F4EFE6',
     });
   });
 
@@ -62,23 +77,31 @@ describe('tokens match the design system', () => {
       spacing.xxxl,
     ]).toEqual([4, 8, 12, 16, 20, 24, 32, 40]);
     expect(spacing.screen).toBe(16);
-    expect([radii.control, radii.card, radii.sheet]).toEqual([10, 14, 20]);
+    expect([radii.control, radii.card, radii.sheet, radii.hero]).toEqual([14, 20, 28, 28]);
     expect(touch).toEqual({ min: 48, capture: 76 });
     expect(motion).toEqual({ screen: 250, sheet: 300, avatarMove: 800, toast: 4000 });
+    // No overshoot unless a gesture carried momentum (design-system.md, Motion).
+    expect(spring.press.dampingRatio).toBe(1);
+    expect(spring.settle.dampingRatio).toBe(1);
+    expect(spring.momentum.dampingRatio).toBeLessThan(1);
   });
 
   it('type scale (size / line height / weight)', () => {
     const scale = Object.fromEntries(
-      Object.entries(type).map(([k, v]) => [k, [v.fontSize, v.lineHeight, v.fontWeight]]),
+      Object.entries(type).map(([k, v]) => [
+        k,
+        [v.fontSize, v.lineHeight, v.fontWeight, v.letterSpacing],
+      ]),
     );
     expect(scale).toEqual({
-      largeTitle: [34, 41, '700'],
-      title2: [22, 28, '700'],
-      headline: [17, 22, '600'],
-      body: [17, 22, '400'],
-      subhead: [15, 20, '400'],
-      footnote: [13, 18, '400'],
-      numeric: [17, 22, '400'],
+      display: [40, 44, '800', -0.8],
+      largeTitle: [34, 41, '700', -0.6],
+      title2: [22, 28, '700', -0.3],
+      headline: [17, 22, '600', -0.2],
+      body: [17, 22, '400', -0.2],
+      subhead: [15, 20, '400', -0.1],
+      footnote: [13, 18, '400', 0],
+      numeric: [17, 22, '600', 0],
     });
     expect(type.numeric.fontVariant).toEqual(['tabular-nums']);
     expect(textScale.denseMax).toBe(1.4);

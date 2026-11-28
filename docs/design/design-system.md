@@ -10,8 +10,15 @@
 5. **Feels Apple-native, owned by us.** Apple's system font and iOS spacing and motion conventions, built with *our* components so web and native match.
 6. **The climber's image is the canvas.** UI stays quiet: neutral surfaces, one accent, overlays that pop.
 
+## Visual language: Chalk & Glass (UI revamp, Nov 2026)
+Soft and airy, built around the wall photo. Generous corners (pills for every control), hairline edges instead of hard borders, resting shadows on light-mode cards, and glass chrome **only** over the photo (D1). Home leads with the wall as a hero; with no scan yet it shows a designed empty state (a capture ring, "Your first wall goes here"). Text stays left-aligned in one readable column (`layout.maxContent` 640) on tablet and desktop.
+
 ## Custom components only
 Platform widgets (system alerts, `Switch`, native pickers) look different on web than on iPhone. Build our own in `src/components/ui/`: **Button, Sheet, Toast, Chip, SegmentedControl, TextField, Card, Slider, ProgressSteps, GradeBadge, PillarBar, MomentCard, MoveCard**. Never use `Alert.alert` in UI code.
+
+Every control is built on **`PressableScale`**, which owns the shared states: spring shrink on touch-down, hairline hover wash (web), keyboard focus ring, and disabled dim. Build new controls on it rather than on `Pressable`.
+
+**GradeBadge** shows a V-grade (V0–V10, V11+, decision G10b) as a pill with tabular figures; `null` shows "V?" ("Grade not set"). Solid by default; `material="glass"` only over a photo. It's a display element, not a control.
 
 Overlay components live in `src/components/overlay/`: **HoldOutline, BetaDots, SequenceLines, Skeleton, Avatar, Ghost**.
 
@@ -19,7 +26,8 @@ Overlay components live in `src/components/overlay/`: **HoldOutline, BetaDots, S
 - **Web:** system font stack, which renders Apple's **SF Pro** on iPhone Safari:
   `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`
 - **Native:** leave `fontFamily` unset so the platform system font is used (SF Pro on iOS, Roboto on Android). The stack string doesn't work on native (decision G11).
-- Scale (mirrors iOS text styles): `largeTitle 34/41 bold` · `title2 22/28 bold` · `headline 17/22 semibold` · `body 17/22` · `subhead 15/20` · `footnote 13/18` · `numeric` = tabular figures for grades, timestamps, scores.
+- Scale (mirrors iOS text styles): `display 40/44 heavy (800)` (Home hero only) · `largeTitle 34/41 bold` · `title2 22/28 bold` · `headline 17/22 semibold` · `body 17/22` · `subhead 15/20` · `footnote 13/18` · `numeric 17/22 semibold` = tabular figures for grades, timestamps, scores.
+- **Tracking is size-specific** (Apple's approach; the web stack doesn't do it for us): display −0.8, largeTitle −0.6, title2 −0.3, headline/body −0.2, subhead −0.1, footnote and numeric 0.
 - Respect accessibility text size (cap ~1.4× in dense overlays).
 
 ## Color
@@ -48,6 +56,8 @@ Overlay components live in `src/components/overlay/`: **HoldOutline, BetaDots, S
 | `accent` | `#FF5A1F` | `#FF5A1F` | Primary actions, capture button, ghost avatar |
 | `onAccent` | `#141414` | `#141414` | Text/icons on orange |
 | `success` / `warning` / `danger` | `#1F9D55` / `#C98A00` / `#D92D20` | `#34C26F` / `#F2B233` / `#F2574B` | Status only (icons, badges), not brand |
+| `hairline` | ink at 8% | cream at 10% | Card/field/chip edges, web hover wash. Decorative |
+| `focusRing` | `#141414` ink | `#F4EFE6` cream | Keyboard focus ring (2 pt, 2 pt offset). Not orange: orange on cream is ~2.8:1, under the 3:1 a focus ring needs |
 
 The derived tokens (`surface` in dark mode, `surfaceAlt`, `textSecondary`) are tints of cream and ink, so the brand stays three colors.
 
@@ -91,9 +101,10 @@ Glass is for **chrome that floats over a photo or video**, never for content.
 
 ## Spacing, shape, touch
 - 8-pt grid (4, 8, 12, 16, 20, 24, 32, 40). Screen padding 16.
-- Radii: 10 (inputs/chips), 14 (cards, buttons), 20 (sheets), full (capture button).
-- Borders: 1 (hairline), 2 (focus/error ring). Opacity: 0.7 pressed, 0.4 disabled.
-- Selected chips/segments invert (ink fill + cream text in light mode). Orange stays reserved for primary actions.
+- Radii: 14 (inputs), 20 (cards, toasts), 28 (sheets, Home hero), full (buttons, chips, segments, capture button).
+- Borders: 1 (hairline), 2 (focus/error ring). Opacity: 0.4 disabled. **Pressed is a 0.97 scale on every control** (not a dim), so solid and glass controls press the same way.
+- Selected chips/segments invert (ink fill + cream text in light mode). The segmented control's fill is one thumb that springs between segments. Orange stays reserved for primary actions.
+- Card shadow (light mode only): `0 1px 2px` ink at 4% + `0 12px 32px` ink at 7%. Dark mode uses the hairline alone.
 - Scrim behind sheets: ink at 40% (light) / black at 60% (dark). Raised shadow for toasts and slider thumb: `0 4px 12px` ink at 18%.
 - Fixed sizes: sheet handle 36×5, slider track 4, slider thumb 28 (touch area still 48), progress bar 4, stage dot 24.
 - Toasts appear at the **top** (below the notch) so they never cover bottom actions, and stay 4 s. Status color goes on the dot, never the text.
@@ -102,6 +113,9 @@ Glass is for **chrome that floats over a photo or video**, never for content.
 
 ## Motion
 - Sheets: spring, ~300 ms. Screens: ~250 ms. Avatar default speed is ~0.8 s per move (adjustable).
+- **Springs** (`spring` in tokens): `press` 180 ms, `settle` 300 ms, both damping ratio 1 (no overshoot). `momentum` 300 ms at 0.8 only after a gesture that carried momentum (a sheet dragged and released). Never bounce on a plain tap or open.
+- Press feedback starts on touch-**down**, not release.
+- Sheets: a flick down closes at the finger's own speed (velocity handoff), and dragging up rubber-bands up to 24 pt instead of hitting a hard stop.
 - Haptics on native (capture, result ready), no-op on web.
 - **Reduce Motion:** avatar auto-play off by default, step-through only.
 

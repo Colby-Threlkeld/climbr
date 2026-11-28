@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { opacity, radii, spacing, touch } from '@/theme/tokens';
+import { borderWidth, radii, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
+import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export type ChipProps = {
@@ -24,7 +25,7 @@ export function Chip({
 }: ChipProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       // "checkbox" tells screen readers each chip toggles independently (multi-select).
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -37,18 +38,19 @@ export function Chip({
         haptics.selection();
         onToggle(!selected);
       }}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         // Selected inverts (ink fill in light mode) instead of using orange, which is for actions.
-        { backgroundColor: selected ? colors.textPrimary : colors.surfaceAlt },
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
+        // Unselected sits on surfaceAlt with a hairline edge so it reads on white cards too.
+        selected
+          ? { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary }
+          : { backgroundColor: colors.surfaceAlt, borderColor: colors.hairline },
       ]}
     >
       <Text variant="subhead" color={selected ? 'inverse' : 'textPrimary'}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -56,10 +58,9 @@ const styles = StyleSheet.create({
   base: {
     minHeight: touch.min,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.control,
+    borderRadius: radii.full,
+    borderWidth: borderWidth.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: opacity.pressed },
-  disabled: { opacity: opacity.disabled },
 });
