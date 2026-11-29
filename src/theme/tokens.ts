@@ -117,21 +117,19 @@ export const prominent = {
 } as const;
 
 // --- Overlay palette: drawn on top of photos/video, same in both modes. ---
-// Hands vs feet differ by shape (circle vs rounded square), left vs right by color.
-const cyan = '#00C2FF';
-const magenta = '#FF3DA5';
+// Decision D3: every numbered marker is one cool (faintly blue) white. Hands vs feet differ by
+// shape (circle vs rounded square); left vs right is in the move text, not the color. Kept as
+// a per-limb map so a future decision can bring per-side colors back in one place.
+const markerWhite = '#EEF4FA';
 export const overlay = {
-  limb: { LH: cyan, RH: magenta, LF: cyan, RF: magenta },
+  limb: { LH: markerWhite, RH: markerWhite, LF: markerWhite, RF: markerWhite },
   // The doc says "dark outline + soft shadow" without a hex; ink keeps the brand at three colors.
   outline: brand.ink,
   sequenceLine: { color: brand.white, width: 3 }, // dashed for feet, solid for hands
   // A thin ink halo around each sequence line so white reads on a white wall too.
   lineHalo: `0px 0px 0px 1.5px ${brand.ink}`,
-  // Numbers inside limb markers: ink on cyan/magenta (both > 6:1), same in both modes.
+  // Numbers inside limb markers: ink on cool white (~17:1), same in both modes.
   label: brand.ink,
-  // Cool (faintly blue) white for decorative, single-color markers, e.g. the Welcome hero.
-  // Ink numbers on it are ~17:1. Not for real beta: there, color is what tells left from right.
-  monoDot: '#EEF4FA',
   holdOutline: {
     color: brand.white,
     width: 2,

@@ -6,7 +6,7 @@ import { Button, Text } from '@/components/ui';
 import { sequences, WALL_ASPECT } from '@/dev/demo/data';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { WallPhoto } from '@/dev/demo/Overlays';
-import { overlay, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 // Screen 1: value prop + Get started (screens.md).
 export default function Welcome() {
@@ -22,7 +22,7 @@ export default function Welcome() {
       }
     >
       <WallPhoto label="A bouldering wall with numbered suggested beta drawn on it">
-        <BetaDots moves={sequences[1].moves} imageAspect={WALL_ASPECT} color={overlay.monoDot} />
+        <BetaDots moves={sequences[1].moves} imageAspect={WALL_ASPECT} />
       </WallPhoto>
       <View style={styles.copy}>
         <Text variant="display" role="heading" aria-level={1}>

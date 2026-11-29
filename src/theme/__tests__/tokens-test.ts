@@ -60,7 +60,8 @@ describe('tokens match the design system', () => {
   });
 
   it('overlay palette', () => {
-    expect(overlay.limb).toEqual({ LH: '#00C2FF', RH: '#FF3DA5', LF: '#00C2FF', RF: '#FF3DA5' });
+    // D3: one cool white for every limb.
+    expect(overlay.limb).toEqual({ LH: '#EEF4FA', RH: '#EEF4FA', LF: '#EEF4FA', RF: '#EEF4FA' });
     expect(overlay.sequenceLine).toEqual({ color: '#FFFFFF', width: 3 });
     expect(overlay.holdOutline).toEqual({
       color: '#FFFFFF',

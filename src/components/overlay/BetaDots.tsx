@@ -17,9 +17,6 @@ export type BetaDotsProps = {
   // width / height of the photo underneath. The photo is drawn with resizeMode="cover", so we
   // need its aspect to repeat the same crop and keep every dot on its hold.
   imageAspect: number;
-  // Paint every marker this one color instead of cyan/magenta by side. Only for decorative
-  // use (e.g. the Welcome hero); real beta needs the colors to tell left from right.
-  color?: string;
 };
 
 type Box = { width: number; height: number };
@@ -46,10 +43,10 @@ const appear = (order: number) =>
     .reduceMotion(ReduceMotion.System);
 
 // Suggested-beta markers over a wall photo: hands are circles, feet are rounded squares
-// (shape, not just color, so it's colorblind-safe), left = cyan, right = magenta. Each hand's
+// (shape, not color, so it's colorblind-safe), all one cool white (decision D3). Each hand's
 // path is joined by a white line with an ink halo. Drawn with plain Views, so it needs no
 // SVG dependency and renders the same on web and native. Decorative: the parent describes it.
-export function BetaDots({ moves, imageAspect, color }: BetaDotsProps) {
+export function BetaDots({ moves, imageAspect }: BetaDotsProps) {
   const [box, setBox] = useState<Box | null>(null);
   const at = (m: BetaMove) => coverPoint(m.x, m.y, imageAspect, box!);
 
@@ -103,7 +100,7 @@ export function BetaDots({ moves, imageAspect, color }: BetaDotsProps) {
                   {
                     left: p.x - size.betaDot / 2,
                     top: p.y - size.betaDot / 2,
-                    backgroundColor: color ?? overlay.limb[m.limb],
+                    backgroundColor: overlay.limb[m.limb],
                     borderRadius: isHand(m.limb) ? radii.full : radii.tag,
                   },
                 ]}
@@ -137,7 +134,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: shadow.raised,
   },
-  // Ink on cyan/magenta, the same in both color modes; tabular so "1" and "6" sit centered.
+  // Ink on cool white, the same in both color modes; tabular so "1" and "6" sit centered.
   number: {
     color: overlay.label,
     fontWeight: type.title2.fontWeight,

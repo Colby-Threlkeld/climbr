@@ -247,25 +247,31 @@ function Player({ seq }: { seq: Sequence }) {
         })}
       </ScrollView>
 
-      {/* Legend: shape = hand/foot, color = left/right (colorblind-safe, design-system). */}
+      {/* Legend: shape = hand/foot. Every marker is one cool white (D3), so left/right lives
+          in the move cards' text, and the legend only needs the two shapes. */}
       <View
         style={styles.legend}
         accessible
-        aria-label="Legend: circles are hands, squares are feet, cyan is left, magenta is right"
+        aria-label="Legend: circles are hands, squares are feet"
       >
-        {(['LH', 'RH', 'LF', 'RF'] as const).map((l) => (
-          <View key={l} style={styles.legendItem} aria-hidden>
+        {(
+          [
+            { limb: 'LH', label: 'Hand' },
+            { limb: 'LF', label: 'Foot' },
+          ] as const
+        ).map(({ limb, label }) => (
+          <View key={label} style={styles.legendItem} aria-hidden>
             <View
               style={[
                 styles.limb,
                 {
-                  backgroundColor: overlay.limb[l],
-                  borderRadius: l.endsWith('H') ? radii.full : radii.tag,
+                  backgroundColor: overlay.limb[limb],
+                  borderRadius: limb.endsWith('H') ? radii.full : radii.tag,
                 },
               ]}
             />
             <Text variant="footnote" color="textSecondary">
-              {limbName[l]}
+              {label}
             </Text>
           </View>
         ))}

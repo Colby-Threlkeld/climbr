@@ -19,7 +19,7 @@ import {
   useMaterialMode,
   type MaterialVariant,
 } from '@/components/ui';
-import { brand, colors, motion, overlay, radii, size, spacing } from '@/theme/tokens';
+import { brand, colors, motion, radii, size, spacing } from '@/theme/tokens';
 
 // Dev-only: glass materials over a real gym-wall photo (worst-case contrast) or an animated
 // busy background (stand-in for live video until expo-video lands in step 33), with an FPS
@@ -100,10 +100,9 @@ export function MaterialsDemo() {
 }
 
 // Saturated blobs sliding back and forth: the expensive case for blur (it must re-sample
-// every frame). Colors come from tokens: limb overlay colors + brand + status colors.
+// every frame). Colors come from tokens: brand + status colors (limb markers are all white
+// since D3, so they no longer add saturation here).
 const blobColors = [
-  overlay.limb.LH,
-  overlay.limb.RH,
   brand.orange,
   colors.light.success,
   colors.light.warning,

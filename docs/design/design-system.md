@@ -75,16 +75,14 @@ Used on top of photos/video, always with a **dark outline + soft shadow** so the
 
 | Element | Color | Shape |
 |---|---|---|
-| Left hand | `#00C2FF` cyan | Filled circle with number |
-| Right hand | `#FF3DA5` magenta | Filled circle with number |
-| Left foot | `#00C2FF` cyan | **Rounded square** with number |
-| Right foot | `#FF3DA5` magenta | **Rounded square** with number |
+| Hand (left or right) | `#EEF4FA` cool white | Filled circle with ink number |
+| Foot (left or right) | `#EEF4FA` cool white | **Rounded square** with ink number |
 | Sequence lines | White, 3 pt, dark outline | Dashed for feet, solid for hands |
 | Detected holds | White outline, 2 pt | Selected route holds: 3 pt outline + white wash at 28%; the rest step back to a 45% white outline |
 | User skeleton | White, 70% opacity | |
 | Ghost avatar | `accent`, 55% opacity | Glow |
 
-Hands vs feet are distinguished by **shape, not just color** (colorblind-safe), and left vs right by color plus an "L/R" label in the legend.
+Hands vs feet are distinguished by **shape** (colorblind-safe). Every numbered marker is one cool white on every screen (decision D3); left vs right is given in text (move cards, screen-reader labels), not color.
 
 - **Contrast:** WCAG AA minimum for all text. Dark mode from day one.
 

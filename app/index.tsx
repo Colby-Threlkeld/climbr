@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BetaDots, type BetaMove } from '@/components/overlay/BetaDots';
 import { Button, GlassBackdrop, GradeBadge, Material, Text, useToast } from '@/components/ui';
-import { borderWidth, layout, overlay, radii, size, spacing, touch } from '@/theme/tokens';
+import { borderWidth, layout, radii, size, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 // Placeholder Home until the tab shell (step 06) and real history (step 38) exist.
@@ -145,8 +145,7 @@ function SampleWallHero() {
           accessibilityIgnoresInvertColors
           alt=""
         />
-        {/* One cool-white color: this hero is a teaser, not beta to follow (see overlay.monoDot). */}
-        <BetaDots moves={exampleBeta} imageAspect={SAMPLE_ASPECT} color={overlay.monoDot} />
+        <BetaDots moves={exampleBeta} imageAspect={SAMPLE_ASPECT} />
         <View style={styles.heroChrome}>
           <GradeBadge grade="V4" size="lg" material="glass" />
           {/* Radius on the Material itself, or web blur corners stay square (CLAUDE.md). */}

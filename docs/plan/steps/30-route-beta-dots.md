@@ -13,7 +13,7 @@ After confirming the route, the user sees numbered limb-colored dots connected b
 
 ## In scope
 - Worker: beta stage of the `route_scan` job using `worker/beta` + LLM move tips (body-aware wording, "suggested" language); writes `sequences`; `llm_tokens`.
-- `app/route/[id]/index.tsx`: `BetaDots` (circles for hands, rounded squares for feet, cyan left / magenta right, numbered), `SequenceLines` (solid hands, dashed feet, white 3 pt with dark outline), legend with L/R, sequence tabs, `MoveCard` swipeable list, "suggested" label.
+- `app/route/[id]/index.tsx`: `BetaDots` (circles for hands, rounded squares for feet, all cool white per decision D3, numbered), `SequenceLines` (solid hands, dashed feet, white 3 pt with dark outline), legend (hand/foot shapes; left/right in move-card text), sequence tabs, `MoveCard` swipeable list, "suggested" label.
 - Results appear piece by piece (holds → dots).
 - All four AI states.
 
