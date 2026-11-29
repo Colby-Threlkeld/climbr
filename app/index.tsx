@@ -1,90 +1,164 @@
 import { router } from 'expo-router';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BetaDots, type BetaMove } from '@/components/overlay/BetaDots';
 import { Button, GlassBackdrop, GradeBadge, Material, Text, useToast } from '@/components/ui';
-import { borderWidth, layout, radii, size, spacing, touch } from '@/theme/tokens';
+import { borderWidth, layout, overlay, radii, size, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 // Placeholder Home until the tab shell (step 06) and real history (step 38) exist.
-// Chalk & Glass: the climber's wall is the hero, and glass chrome floats only over that photo
-// (decision D1); everything else is solid. The wall photo is a dev-only, CC BY-SA asset
-// (assets/dev/ATTRIBUTION.md), so production shows the empty state instead, which step 38
-// needs anyway for a climber with no scans yet.
+// Chalk & Glass, sharpened (UI overhaul, Nov 2026): the hero shows what the app DOES (numbered
+// suggested beta over a wall), glass chrome floats only over that photo (decision D1), and a
+// three-step strip explains the flow. The wall photo is a dev-only, CC BY-SA asset
+// (assets/dev/ATTRIBUTION.md), so production shows the designed empty state instead.
 const sampleWall = require('../assets/dev/gym-wall.jpg');
+const SAMPLE_ASPECT = 1280 / 720; // the photo's own width / height, for the dot crop maths
+
+// Hand-placed example beta on the sample photo, normalized to the photo (rule 14). Example
+// data only: it previews Route Reader and is labelled as such on screen.
+const exampleBeta: readonly BetaMove[] = [
+  { n: 1, limb: 'LF', x: 0.345, y: 0.475 },
+  { n: 2, limb: 'RF', x: 0.528, y: 0.479 },
+  { n: 3, limb: 'LH', x: 0.252, y: 0.218 },
+  { n: 4, limb: 'RH', x: 0.478, y: 0.382 },
+  { n: 5, limb: 'LH', x: 0.355, y: 0.09 },
+  { n: 6, limb: 'RH', x: 0.609, y: 0.146 },
+];
+
+const steps = [
+  { n: 1, title: 'Photo', note: 'Snap the problem' },
+  { n: 2, title: 'Holds', note: 'We find them' },
+  { n: 3, title: 'Beta', note: 'Suggested for your reach' },
+] as const;
 
 export default function Index() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  // Tablet landscape / desktop: hero beside the copy instead of a stretched phone column.
+  const wide = useWindowDimensions().width >= layout.wideBreakpoint;
 
   return (
     <ScrollView
       style={{ backgroundColor: colors.bg }}
       contentContainerStyle={[
         styles.page,
+        wide && styles.pageWide,
         { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
       ]}
     >
-      <View style={styles.column}>
-        {__DEV__ ? <SampleWallHero /> : <EmptyWallHero />}
-
-        <View style={styles.copy}>
-          <Text variant="display" role="heading" aria-level={1}>
-            Stuck on a problem?
-          </Text>
-          <Text variant="body" color="textSecondary" style={styles.lede}>
-            Point your camera at the wall. Cruxshot finds the holds and suggests beta that fits your
-            reach.
-          </Text>
+      <View style={[styles.column, wide && styles.columnWide]}>
+        <View style={wide ? styles.heroSlotWide : null}>
+          {__DEV__ ? <SampleWallHero /> : <EmptyWallHero />}
         </View>
 
-        {/* Primary action at the bottom of the column, where a thumb reaches (design-system). */}
-        <View style={styles.actions}>
-          <Button
-            label="Read a route"
-            onPress={() =>
-              toast({ message: 'Route Reader arrives in a later build.', tone: 'info' })
-            }
-          />
-          {/* Dev-only entry point: Expo Go has no URL bar to type /_dev/gallery into. */}
-          {__DEV__ ? (
+        <View style={[styles.side, wide && styles.sideWide]}>
+          <View style={styles.copy}>
+            <Text variant="display" role="heading" aria-level={1}>
+              Stuck on a problem?
+            </Text>
+            <Text variant="body" color="textSecondary" style={styles.lede}>
+              Point your camera at the wall. Cruxshot finds the holds and suggests beta that fits
+              your reach.
+            </Text>
+          </View>
+
+          <HowItWorks />
+
+          {/* Primary action at the bottom of the column, where a thumb reaches (design-system). */}
+          <View style={[styles.actions, wide && styles.actionsWide]}>
             <Button
-              label="Component gallery"
-              variant="ghost"
-              onPress={() => router.push('/_dev/gallery')}
+              label="Read a route"
+              onPress={() =>
+                toast({ message: 'Route Reader arrives in a later build.', tone: 'info' })
+              }
             />
-          ) : null}
+            {/* Dev-only entry point: Expo Go has no URL bar to type /_dev/gallery into. */}
+            {__DEV__ ? (
+              <>
+                <Button
+                  label="Product demo"
+                  variant="ghost"
+                  onPress={() => router.push('/_dev/demo')}
+                />
+                <Button
+                  label="Component gallery"
+                  variant="ghost"
+                  onPress={() => router.push('/_dev/gallery')}
+                />
+              </>
+            ) : null}
+          </View>
         </View>
       </View>
     </ScrollView>
   );
 }
 
-// Dev: a real wall under glass chrome, labelled as a sample so nobody mistakes it for a scan.
+// Photo → Holds → Beta, as three numbered stops on a hairline, like stages on a route card.
+function HowItWorks() {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessibilityRole="list"
+      aria-label="How it works"
+      style={[styles.steps, { borderColor: colors.hairline }]}
+    >
+      {steps.map((s) => (
+        <View key={s.n} accessibilityRole="listitem" style={styles.step}>
+          <View aria-hidden style={[styles.stepNumber, { borderColor: colors.textPrimary }]}>
+            <Text variant="footnote" dense style={styles.stepNumberText}>
+              {s.n}
+            </Text>
+          </View>
+          <Text variant="headline">{s.title}</Text>
+          <Text variant="footnote" color="textSecondary">
+            {s.note}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Dev: a real wall with example suggested beta under glass chrome, labelled as a sample so
+// nobody mistakes it for a scan.
 function SampleWallHero() {
   return (
     <View style={styles.heroGroup}>
-      <GlassBackdrop style={styles.hero}>
+      <GlassBackdrop
+        style={styles.hero}
+        // One image to screen readers (VoiceOver reads it as a single element), but not a
+        // keyboard tab stop: on web `accessible` alone makes a View focusable with no ring.
+        accessible
+        focusable={false}
+        role="img"
+        aria-label="Example: suggested beta for a V4 on a sample wall, six numbered moves"
+      >
         <Image
           source={sampleWall}
-          style={StyleSheet.absoluteFill}
+          // width/height 100%: absoluteFill alone leaves react-native-web drawing the photo at
+          // its natural 1280×720 and clipping it, so "cover" never happened on web.
+          style={[StyleSheet.absoluteFill, styles.fill]}
           resizeMode="cover"
           accessibilityIgnoresInvertColors
-          alt="Sample bouldering wall with colorful holds"
+          alt=""
         />
+        {/* One cool-white color: this hero is a teaser, not beta to follow (see overlay.monoDot). */}
+        <BetaDots moves={exampleBeta} imageAspect={SAMPLE_ASPECT} color={overlay.monoDot} />
         <View style={styles.heroChrome}>
           <GradeBadge grade="V4" size="lg" material="glass" />
           {/* Radius on the Material itself, or web blur corners stay square (CLAUDE.md). */}
           <Material variant="regular" style={styles.heroLabel}>
             <Text variant="headline">Sample wall</Text>
             {/* textPrimary only on glass (D1). */}
-            <Text variant="footnote">Dev preview · not a real scan</Text>
+            <Text variant="footnote">Example beta · 6 moves</Text>
           </Material>
         </View>
       </GlassBackdrop>
       <Text variant="footnote" color="textSecondary">
-        Photo: Ka23 13, CC BY-SA 4.0 (Wikimedia Commons)
+        Dev preview, not a real scan. Photo: Ka23 13, CC BY-SA 4.0 (Wikimedia Commons)
       </Text>
     </View>
   );
@@ -115,7 +189,9 @@ function EmptyWallHero() {
 
 const styles = StyleSheet.create({
   page: { flexGrow: 1, paddingHorizontal: spacing.screen },
-  // One readable column on tablet/desktop; left-aligned text inside it.
+  // Desktop: center the two-column block vertically instead of pinning it to the top.
+  pageWide: { justifyContent: 'center', paddingHorizontal: spacing.xxxl },
+  // One readable column on phones and portrait tablets; left-aligned text inside it.
   column: {
     flexGrow: 1,
     width: '100%',
@@ -123,6 +199,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: spacing.xl,
   },
+  columnWide: {
+    flexGrow: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: layout.maxWide,
+    gap: spacing.xxxl,
+  },
+  // The photo gets a bit more room than the copy; the copy keeps a readable measure.
+  heroSlotWide: { flexGrow: 6, flexShrink: 1, flexBasis: 0 },
+  side: { flexGrow: 1, gap: spacing.xl },
+  sideWide: { flexGrow: 5, flexShrink: 1, flexBasis: 0, maxWidth: layout.maxContent },
   heroGroup: { gap: spacing.xs },
   hero: {
     aspectRatio: 4 / 3,
@@ -130,6 +217,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
+  fill: { width: '100%', height: '100%' },
   heroChrome: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -168,6 +256,26 @@ const styles = StyleSheet.create({
   emptyNote: { textAlign: 'center' },
   copy: { gap: spacing.sm },
   lede: { maxWidth: layout.maxContent },
+  steps: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingTop: spacing.md,
+    borderTopWidth: borderWidth.hairline,
+  },
+  step: { flex: 1, gap: spacing.xxs },
+  stepNumber: {
+    width: size.stageDot,
+    height: size.stageDot,
+    borderRadius: radii.full,
+    borderWidth: borderWidth.thick,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xxs,
+  },
+  stepNumberText: { fontVariant: ['tabular-nums'] },
   // marginTop auto pushes the actions to the bottom on tall phones.
   actions: { marginTop: 'auto', gap: spacing.xs },
+  // Side by side on desktop there's no thumb zone to reach for, so the action follows the copy.
+  // Side by side on desktop so the ghost button's padding doesn't read as a stray indent.
+  actionsWide: { marginTop: 0, flexDirection: 'row', alignItems: 'center' },
 });
