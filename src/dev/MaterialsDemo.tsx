@@ -83,7 +83,7 @@ export function MaterialsDemo() {
         <FpsMeter />
       </GlassBackdrop>
       <Text variant="footnote" color="textSecondary">
-        Photo: Ka23 13, CC BY-SA 4.0 (Wikimedia Commons)
+        Photo: Strubbl, CC BY-SA 4.0 (Wikimedia Commons)
       </Text>
       <Button label="Open glass sheet" variant="secondary" onPress={() => setSheetOpen(true)} />
       <Sheet

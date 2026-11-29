@@ -8,54 +8,75 @@ import { daysAgo } from './format';
 // Image coordinates are normalized 0–1 against the original photo (rule 14).
 
 export const wallPhoto = require('../../../assets/dev/gym-wall.jpg');
-export const WALL_ASPECT = 1280 / 720;
-export const PHOTO_CREDIT = 'Photo: Ka23 13, CC BY-SA 4.0 (Wikimedia Commons)';
+export const WALL_ASPECT = 1440 / 960; // the photo's own width / height
+export const PHOTO_CREDIT = 'Photo: Strubbl, CC BY-SA 4.0 (Wikimedia Commons)';
 
-export type HoldColor = 'yellow' | 'red' | 'green' | 'black' | 'blue';
+export type HoldColor = 'yellow' | 'purple' | 'green' | 'black' | 'red' | 'blue';
 export type Hold = { id: string; color: HoldColor; x: number; y: number; w: number; h: number };
 
-// Bounding boxes measured on the 1280×720 sample photo, then normalized.
-const px = (id: string, color: HoldColor, x: number, y: number, w: number, h: number): Hold => ({
-  id,
-  color,
-  x: x / 1280,
-  y: y / 720,
-  w: w / 1280,
-  h: h / 720,
-});
+// Bounding boxes measured by eye on the 1440×960 sample photo, in percent of its width and
+// height (left, right, top, bottom), then normalized to 0–1 (rule 14).
+const pct = (id: string, color: HoldColor, x0: number, x1: number, y0: number, y1: number) =>
+  ({ id, color, x: x0 / 100, y: y0 / 100, w: (x1 - x0) / 100, h: (y1 - y0) / 100 }) as Hold;
 
 export const holds: Hold[] = [
-  px('y1', 'yellow', 345, 5, 40, 78),
-  px('y2', 'yellow', 433, 22, 48, 88),
-  px('y3', 'yellow', 418, 312, 52, 60),
-  px('y4', 'yellow', 476, 250, 74, 140),
-  px('y5', 'yellow', 655, 333, 42, 32),
-  px('y6', 'yellow', 512, 597, 58, 52),
-  px('y7', 'yellow', 688, 615, 60, 78),
-  px('y8', 'yellow', 1030, 570, 95, 150),
-  px('r1', 'red', 168, 140, 30, 42),
-  px('r2', 'red', 308, 143, 30, 30),
-  px('r3', 'red', 425, 103, 22, 65),
-  px('r4', 'red', 246, 224, 30, 36),
-  px('r5', 'red', 300, 512, 36, 42),
-  px('r6', 'red', 462, 396, 22, 54),
-  px('g1', 'green', 790, 235, 285, 330),
-  px('g2', 'green', 497, 212, 22, 32),
-  px('g3', 'green', 592, 258, 40, 36),
-  px('k1', 'black', 736, 68, 85, 75),
-  px('k2', 'black', 952, 92, 75, 50),
-  px('k3', 'black', 978, 225, 85, 60),
-  px('k4', 'black', 145, 420, 35, 52),
-  px('k5', 'black', 140, 630, 45, 80),
-  px('b1', 'blue', 193, 195, 26, 65),
-  px('b2', 'blue', 210, 520, 25, 38),
+  // Yellow: the sample problem, from the low foothold up to the top-left jug.
+  pct('y1', 'yellow', 13.8, 17.2, 19, 25),
+  pct('y2', 'yellow', 24.6, 28.6, 18.2, 25),
+  pct('y3', 'yellow', 28.8, 32.8, 29.5, 36.8),
+  pct('y4', 'yellow', 21.2, 29.4, 47.3, 53),
+  pct('y5', 'yellow', 35.8, 37.6, 51.5, 54.4),
+  pct('y6', 'yellow', 30.2, 34, 64.8, 70),
+  pct('y7', 'yellow', 39.6, 42.5, 72.5, 77.5),
+  pct('y8', 'yellow', 36.6, 39.3, 74.8, 81),
+  pct('y9', 'yellow', 26.8, 29.2, 80.8, 83.8),
+  pct('y10', 'yellow', 42.3, 44.6, 91.2, 96),
+  pct('p1', 'purple', 47.2, 53.1, 93.8, 100),
+  pct('p2', 'purple', 43, 47.6, 76.2, 83.9),
+  pct('p3', 'purple', 47.4, 49.4, 83, 86),
+  pct('p4', 'purple', 49.9, 54.9, 72.4, 78.1),
+  pct('p5', 'purple', 49.7, 54.3, 57.3, 63),
+  pct('p6', 'purple', 42.4, 47.6, 55.4, 60.4),
+  pct('p7', 'purple', 45.5, 48.3, 44.6, 50),
+  pct('p8', 'purple', 48.8, 50.5, 48.4, 51),
+  pct('p9', 'purple', 46.7, 48.3, 66.7, 70),
+  pct('p10', 'purple', 49, 50.7, 63, 65.4),
+  pct('p11', 'purple', 53.8, 55.7, 86.3, 89.6),
+  pct('p12', 'purple', 45.1, 46.5, 87.5, 90.2),
+  pct('g1', 'green', 19.4, 24, 17.5, 24.5),
+  pct('g2', 'green', 27.8, 33, 23.5, 30.5),
+  pct('g3', 'green', 27.6, 33.4, 37.6, 45),
+  pct('g4', 'green', 27.2, 33.2, 55, 63),
+  pct('g5', 'green', 36.4, 40, 46.6, 52),
+  pct('g6', 'green', 35, 38, 67.5, 72),
+  pct('g7', 'green', 18.2, 21.4, 75, 84.5),
+  pct('g8', 'green', 28, 30.6, 76, 80),
+  pct('g9', 'green', 16.6, 18.2, 53, 55.5),
+  pct('g10', 'green', 38, 40, 85.5, 90.5),
+  pct('k1', 'black', 34, 44.4, 19, 35),
+  pct('k2', 'black', 39.4, 48.2, 34, 46),
+  pct('k3', 'black', 6.4, 11.4, 50.5, 62.5),
+  pct('k4', 'black', 6.4, 15.8, 76.5, 93),
+  pct('k5', 'black', 27, 38, 89, 100),
+  pct('r1', 'red', 8.6, 10.2, 39.5, 42.5),
+  pct('r2', 'red', 8.2, 9.6, 45.5, 48),
+  pct('r3', 'red', 6.8, 8, 62.5, 65),
+  pct('r4', 'red', 61.6, 67, 2, 10.5),
+  pct('r5', 'red', 75, 82.5, 9.5, 19.5),
+  pct('r6', 'red', 85, 87.2, 57.6, 60.2),
+  pct('b1', 'blue', 1, 4, 73, 77.5),
+  pct('b2', 'blue', 3, 5, 84, 88.5),
+  pct('b3', 'blue', 52.8, 55.6, 38.3, 42.7),
+  pct('b4', 'blue', 77.8, 81.8, 69.6, 72.1),
+  pct('b5', 'blue', 71.9, 75.3, 76.9, 79.2),
 ];
 
 export const holdColors: { value: HoldColor; label: string }[] = [
   { value: 'yellow', label: 'Yellow' },
-  { value: 'red', label: 'Red' },
+  { value: 'purple', label: 'Purple' },
   { value: 'green', label: 'Green' },
   { value: 'black', label: 'Black' },
+  { value: 'red', label: 'Red' },
   { value: 'blue', label: 'Blue' },
 ];
 
@@ -66,7 +87,16 @@ export type Sequence = {
   moves: (BetaMove & { tip: string })[];
 };
 
-// Three suggested sequences for the yellow V4 (route-reader.md step 5).
+// Three suggested sequences for the yellow V4 (route-reader.md step 5). Every point sits on a
+// yellow hold in the sample photo (see the `holds` boxes above).
+const LF_START = { x: 0.28, y: 0.822 }; // y9: small yellow foothold, low left
+const RF_START = { x: 0.41, y: 0.75 }; // y7: yellow foothold, right
+const RAIL = { x: 0.252, y: 0.5 }; // y4: long yellow rail
+const CRIMP = { x: 0.366, y: 0.53 }; // y5: small yellow crimp
+const ROUND = { x: 0.32, y: 0.674 }; // y6: round yellow, used as a high foot
+const PINCH = { x: 0.306, y: 0.334 }; // y3: yellow pinch, the intermediate
+const FINISH = { x: 0.266, y: 0.215 }; // y2: top jug
+
 export const sequences: Sequence[] = [
   {
     key: 'static',
@@ -76,46 +106,35 @@ export const sequences: Sequence[] = [
       {
         n: 1,
         limb: 'LF',
-        x: 0.422,
-        y: 0.865,
+        ...LF_START,
         tip: 'Left foot on the low yellow edge. Weight on your toes.',
       },
-      {
-        n: 2,
-        limb: 'RF',
-        x: 0.561,
-        y: 0.903,
-        tip: 'Right foot to the yellow foothold on your right.',
-      },
+      { n: 2, limb: 'RF', ...RF_START, tip: 'Right foot to the yellow foothold on your right.' },
       {
         n: 3,
         limb: 'LH',
-        x: 0.347,
-        y: 0.475,
-        tip: 'Left hand to the round yellow hold. Keep the arm straight.',
+        ...RAIL,
+        tip: 'Left hand to the long yellow rail. Keep the arm straight.',
       },
       {
         n: 4,
         limb: 'RH',
-        x: 0.406,
-        y: 0.382,
-        tip: 'Right hand to the top of the yellow volume. Push your hips in first.',
+        ...CRIMP,
+        tip: 'Right hand to the small yellow crimp. Push your hips in first.',
       },
       {
         n: 5,
         limb: 'RF',
-        x: 0.528,
-        y: 0.485,
-        tip: 'High step: right foot to the small yellow. Rock over it slowly.',
+        ...ROUND,
+        tip: 'High step: right foot to the round yellow. Rock over it slowly.',
       },
       {
         n: 6,
-        limb: 'LH',
-        x: 0.357,
-        y: 0.092,
-        tip: 'Stand up and reach left hand to the finish hold.',
+        limb: 'RH',
+        ...PINCH,
+        tip: 'Stand up and pinch the yellow above you with your right hand.',
       },
-      { n: 7, limb: 'RH', x: 0.392, y: 0.128, tip: 'Match the finish with your right hand.' },
+      { n: 7, limb: 'LH', ...FINISH, tip: 'Left hand to the finish jug, then match.' },
     ],
   },
   {
@@ -123,27 +142,14 @@ export const sequences: Sequence[] = [
     label: 'Dynamic',
     blurb: 'Dynamic: fewer moves, one committing jump to the finish.',
     moves: [
-      { n: 1, limb: 'LF', x: 0.422, y: 0.865, tip: 'Left foot on the low yellow edge.' },
-      {
-        n: 2,
-        limb: 'RF',
-        x: 0.561,
-        y: 0.903,
-        tip: 'Right foot to the yellow foothold on your right.',
-      },
-      { n: 3, limb: 'LH', x: 0.347, y: 0.475, tip: 'Left hand to the round yellow hold.' },
-      {
-        n: 4,
-        limb: 'RH',
-        x: 0.406,
-        y: 0.382,
-        tip: 'Right hand to the volume and sink low on straight arms.',
-      },
+      { n: 1, limb: 'LF', ...LF_START, tip: 'Left foot on the low yellow edge.' },
+      { n: 2, limb: 'RF', ...RF_START, tip: 'Right foot to the yellow foothold on your right.' },
+      { n: 3, limb: 'LH', ...RAIL, tip: 'Left hand to the long yellow rail.' },
+      { n: 4, limb: 'RH', ...CRIMP, tip: 'Right hand to the crimp and sink low on straight arms.' },
       {
         n: 5,
         limb: 'LH',
-        x: 0.357,
-        y: 0.092,
+        ...FINISH,
         tip: 'Drive with both legs and go for the finish with your left hand.',
       },
     ],
@@ -153,31 +159,18 @@ export const sequences: Sequence[] = [
     label: 'Short reach',
     blurb: 'Short-climber friendly: adds an intermediate hold so no move is a full stretch.',
     moves: [
-      { n: 1, limb: 'LF', x: 0.422, y: 0.865, tip: 'Left foot on the low yellow edge.' },
-      {
-        n: 2,
-        limb: 'RF',
-        x: 0.561,
-        y: 0.903,
-        tip: 'Right foot to the yellow foothold on your right.',
-      },
-      { n: 3, limb: 'LH', x: 0.347, y: 0.475, tip: 'Left hand to the round yellow hold.' },
-      { n: 4, limb: 'RH', x: 0.406, y: 0.382, tip: 'Right hand to the volume.' },
+      { n: 1, limb: 'LF', ...LF_START, tip: 'Left foot on the low yellow edge.' },
+      { n: 2, limb: 'RF', ...RF_START, tip: 'Right foot to the yellow foothold on your right.' },
+      { n: 3, limb: 'LH', ...RAIL, tip: 'Left hand to the long yellow rail.' },
+      { n: 4, limb: 'RH', ...CRIMP, tip: 'Right hand to the small yellow crimp.' },
       {
         n: 5,
         limb: 'RF',
-        x: 0.528,
-        y: 0.485,
-        tip: 'Right foot to the small yellow. It brings the top within reach.',
+        ...ROUND,
+        tip: 'Right foot to the round yellow. It brings the top within reach.',
       },
-      {
-        n: 6,
-        limb: 'LH',
-        x: 0.285,
-        y: 0.06,
-        tip: 'Left hand to the intermediate yellow on the left.',
-      },
-      { n: 7, limb: 'RH', x: 0.357, y: 0.092, tip: 'Right hand crosses to the finish.' },
+      { n: 6, limb: 'LH', ...PINCH, tip: 'Left hand to the intermediate yellow pinch.' },
+      { n: 7, limb: 'RH', ...FINISH, tip: 'Right hand crosses to the finish.' },
     ],
   },
 ];
@@ -233,19 +226,19 @@ export const bones: [Joint, Joint][] = [
 ];
 
 export const climberPose: Pose = {
-  head: { x: 0.4, y: 0.44 },
-  lShoulder: { x: 0.375, y: 0.5 },
-  rShoulder: { x: 0.43, y: 0.5 },
-  lElbow: { x: 0.33, y: 0.53 },
-  rElbow: { x: 0.43, y: 0.43 },
-  lWrist: { x: 0.347, y: 0.475 },
-  rWrist: { x: 0.406, y: 0.382 },
-  lHip: { x: 0.385, y: 0.66 },
-  rHip: { x: 0.435, y: 0.66 },
-  lKnee: { x: 0.37, y: 0.77 },
-  rKnee: { x: 0.5, y: 0.78 },
-  lAnkle: { x: 0.422, y: 0.865 },
-  rAnkle: { x: 0.561, y: 0.903 },
+  head: { x: 0.31, y: 0.515 },
+  lShoulder: { x: 0.29, y: 0.57 },
+  rShoulder: { x: 0.335, y: 0.57 },
+  lElbow: { x: 0.262, y: 0.545 },
+  rElbow: { x: 0.358, y: 0.565 },
+  lWrist: RAIL,
+  rWrist: CRIMP,
+  lHip: { x: 0.295, y: 0.69 },
+  rHip: { x: 0.335, y: 0.69 },
+  lKnee: { x: 0.265, y: 0.76 },
+  rKnee: { x: 0.385, y: 0.7 },
+  lAnkle: LF_START,
+  rAnkle: RF_START,
 };
 
 export type Moment = {
@@ -262,13 +255,13 @@ export const moments: Moment[] = [
     at: 7,
     title: 'Hips away from the wall on move 4',
     detail:
-      'Your hips stayed square to the wall as you reached right. Turning your left hip in brings the volume closer and saves your arms.',
+      'Your hips stayed square to the wall as you reached right. Turning your left hip in brings the crimp closer and saves your arms.',
     ghost: {
       ...climberPose,
-      lHip: { x: 0.405, y: 0.63 },
-      rHip: { x: 0.452, y: 0.64 },
-      lShoulder: { x: 0.385, y: 0.49 },
-      rShoulder: { x: 0.438, y: 0.49 },
+      lHip: { x: 0.31, y: 0.665 },
+      rHip: { x: 0.35, y: 0.675 },
+      lShoulder: { x: 0.3, y: 0.56 },
+      rShoulder: { x: 0.345, y: 0.56 },
     },
   },
   {
@@ -277,7 +270,7 @@ export const moments: Moment[] = [
     title: 'Bent left arm while resting',
     detail:
       'You rested for 4 seconds with your left arm bent. Hang on a straight arm so the bones take the load, not your biceps.',
-    ghost: { ...climberPose, lElbow: { x: 0.355, y: 0.49 } },
+    ghost: { ...climberPose, lElbow: { x: 0.271, y: 0.535 } }, // on the shoulder-wrist line
   },
   {
     id: 'm3',
@@ -288,10 +281,10 @@ export const moments: Moment[] = [
     // Sink lower on bent legs before the move, ready to drive up.
     ghost: {
       ...climberPose,
-      lHip: { x: 0.39, y: 0.7 },
-      rHip: { x: 0.44, y: 0.7 },
-      lKnee: { x: 0.36, y: 0.79 },
-      rKnee: { x: 0.51, y: 0.82 },
+      lHip: { x: 0.3, y: 0.72 },
+      rHip: { x: 0.34, y: 0.72 },
+      lKnee: { x: 0.255, y: 0.785 },
+      rKnee: { x: 0.39, y: 0.73 },
     },
   },
 ];

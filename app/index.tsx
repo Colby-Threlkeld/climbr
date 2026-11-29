@@ -13,17 +13,17 @@ import { useTheme } from '@/theme/useTheme';
 // three-step strip explains the flow. The wall photo is a dev-only, CC BY-SA asset
 // (assets/dev/ATTRIBUTION.md), so production shows the designed empty state instead.
 const sampleWall = require('../assets/dev/gym-wall.jpg');
-const SAMPLE_ASPECT = 1280 / 720; // the photo's own width / height, for the dot crop maths
+const SAMPLE_ASPECT = 1440 / 960; // the photo's own width / height, for the dot crop maths
 
-// Hand-placed example beta on the sample photo, normalized to the photo (rule 14). Example
-// data only: it previews Route Reader and is labelled as such on screen.
+// Hand-placed example beta on the sample photo's yellow problem, normalized to the photo
+// (rule 14). Example data only: it previews Route Reader and is labelled as such on screen.
 const exampleBeta: readonly BetaMove[] = [
-  { n: 1, limb: 'LF', x: 0.345, y: 0.475 },
-  { n: 2, limb: 'RF', x: 0.528, y: 0.479 },
-  { n: 3, limb: 'LH', x: 0.252, y: 0.218 },
-  { n: 4, limb: 'RH', x: 0.478, y: 0.382 },
-  { n: 5, limb: 'LH', x: 0.355, y: 0.09 },
-  { n: 6, limb: 'RH', x: 0.609, y: 0.146 },
+  { n: 1, limb: 'LF', x: 0.28, y: 0.822 },
+  { n: 2, limb: 'RF', x: 0.41, y: 0.75 },
+  { n: 3, limb: 'LH', x: 0.252, y: 0.5 },
+  { n: 4, limb: 'RH', x: 0.366, y: 0.53 },
+  { n: 5, limb: 'LH', x: 0.306, y: 0.334 },
+  { n: 6, limb: 'RH', x: 0.266, y: 0.215 },
 ];
 
 const steps = [
@@ -157,7 +157,7 @@ function SampleWallHero() {
         </View>
       </GlassBackdrop>
       <Text variant="footnote" color="textSecondary">
-        Dev preview, not a real scan. Photo: Ka23 13, CC BY-SA 4.0 (Wikimedia Commons)
+        Dev preview, not a real scan. Photo: Strubbl, CC BY-SA 4.0 (Wikimedia Commons)
       </Text>
     </View>
   );
