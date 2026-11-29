@@ -37,7 +37,8 @@ export function GradeBadge({ grade, size: badgeSize = 'md', material = 'solid' }
   const { colors } = useTheme();
   const label = grade ?? 'V?';
   const height = size.gradeBadge[badgeSize];
-  const shape = { minHeight: height, minWidth: height, borderRadius: radii.full };
+  // Squared "hang-tag" corners: a display element must not share the pill shape of controls.
+  const shape = { minHeight: height, minWidth: height, borderRadius: radii.tag };
 
   return (
     <View
@@ -47,9 +48,11 @@ export function GradeBadge({ grade, size: badgeSize = 'md', material = 'solid' }
         styles.base,
         shape,
         material === 'solid' && {
-          backgroundColor: colors.surfaceAlt,
+          backgroundColor: grade ? colors.surface : 'transparent',
           borderWidth: borderWidth.hairline,
-          borderColor: colors.hairline,
+          borderColor: colors.controlEdge,
+          // "Not graded yet" is an outline waiting to be filled in, not a grade of its own.
+          borderStyle: grade ? 'solid' : 'dashed',
         },
         material === 'glass' && styles.clip,
       ]}

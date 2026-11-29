@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
-import { borderWidth, radii, spacing, spring, touch } from '@/theme/tokens';
+import { borderWidth, radii, spacing, spring, touch, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { PressableScale } from './PressableScale';
@@ -98,7 +98,13 @@ export function SegmentedControl<T extends string>({
             // Before the first layout there's no thumb yet, so the selected segment fills itself.
             style={[styles.segment, selected && !placed && { backgroundColor: colors.textPrimary }]}
           >
-            <Text variant="subhead" color={selected ? 'inverse' : 'textPrimary'}>
+            {/* One line: a segment that wraps loses its pill shape. Long labels truncate. */}
+            <Text
+              variant="subhead"
+              color={selected ? 'inverse' : 'textPrimary'}
+              numberOfLines={1}
+              style={selected ? styles.selectedLabel : null}
+            >
               {option.label}
             </Text>
           </PressableScale>
@@ -123,6 +129,8 @@ const styles = StyleSheet.create({
     left: 0,
     borderRadius: radii.full,
   },
+  // Same size, heavier weight: the selection reads even without color.
+  selectedLabel: { fontWeight: type.headline.fontWeight },
   segment: {
     flex: 1,
     minHeight: touch.min,

@@ -24,7 +24,13 @@ export function TextField({
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   // Ink/cream focus ring, not orange: orange on cream misses the 3:1 a focus ring needs.
-  const ringColor = error ? colors.danger : focused ? colors.focusRing : colors.hairline;
+  // At rest the field is a white (surface) well with a visible controlEdge, so it can't be
+  // mistaken for a chalk-filled chip or button.
+  const ringColor = error ? colors.danger : focused ? colors.focusRing : colors.controlEdge;
+  // 1 pt edge at rest, 2 pt ring on focus/error. The padding gives back the difference so the
+  // text never moves when the ring thickens.
+  const ring = error || focused ? borderWidth.thick : borderWidth.hairline;
+  const ringInset = { borderWidth: ring, paddingHorizontal: spacing.md + borderWidth.thick - ring };
 
   return (
     <View style={styles.wrapper}>
@@ -47,9 +53,10 @@ export function TextField({
         }}
         style={[
           styles.input,
+          ringInset,
           type.body,
           fontFamily ? { fontFamily } : null,
-          { backgroundColor: colors.surfaceAlt, color: colors.textPrimary, borderColor: ringColor },
+          { backgroundColor: colors.surface, color: colors.textPrimary, borderColor: ringColor },
         ]}
         {...rest}
       />
@@ -66,9 +73,6 @@ const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs },
   input: {
     minHeight: touch.min,
-    paddingHorizontal: spacing.md,
     borderRadius: radii.control,
-    // Always reserve the ring width so focusing doesn't shift the layout.
-    borderWidth: borderWidth.thick,
   },
 });

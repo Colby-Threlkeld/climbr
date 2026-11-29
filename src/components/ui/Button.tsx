@@ -1,7 +1,15 @@
 import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { radii, sheen, spacing, touch, type ThemeColors } from '@/theme/tokens';
+import {
+  borderWidth,
+  prominent,
+  radii,
+  spacing,
+  touch,
+  type,
+  type ThemeColors,
+} from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { Material } from './Material';
@@ -17,6 +25,9 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
+  // Primary is the 56 pt lit capsule by default. `compact` keeps it at 48 pt when it shares a
+  // row with smaller controls (e.g. next to a glass button over a photo), so the row lines up.
+  compact?: boolean;
   // Defaults to `label`; set it when the visible label is ambiguous out of context ("Edit").
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -24,12 +35,18 @@ export type ButtonProps = {
 };
 
 // Primary = orange fill with INK text (white on orange fails contrast, CLAUDE.md rule 10).
-const variants: Record<ButtonVariant, { bg: keyof ThemeColors | null; text: TextColor }> = {
+// Secondary is an OUTLINED pill, not a beige fill: chips and fields already use fills, and a
+// third look-alike fill made every control family read the same (UI overhaul, Nov 2026).
+type Look = { bg: keyof ThemeColors | null; text: TextColor; edge?: keyof ThemeColors };
+const variants: Record<ButtonVariant, Look> = {
   primary: { bg: 'accent', text: 'onAccent' },
-  secondary: { bg: 'surfaceAlt', text: 'textPrimary' },
+  secondary: { bg: null, text: 'textPrimary', edge: 'controlEdge' },
   ghost: { bg: null, text: 'textPrimary' },
   glass: { bg: null, text: 'textPrimary' },
 };
+// Disabled is its own designed look (quiet chalk fill, secondary text) rather than a faded
+// version of the variant: 40% orange read as an off-brand salmon. Glass keeps its own look.
+const disabledLook: Look = { bg: 'surfaceAlt', text: 'textSecondary' };
 
 export function Button({
   label,
@@ -37,13 +54,15 @@ export function Button({
   variant = 'primary',
   disabled = false,
   loading = false,
+  compact = false,
   accessibilityLabel,
   accessibilityHint,
   style,
 }: ButtonProps) {
-  const { colors } = useTheme();
-  const v = variants[variant];
+  const { colors, scheme } = useTheme();
   const inactive = disabled || loading;
+  const v = disabled && variant !== 'glass' ? disabledLook : variants[variant];
+  const isPrimary = variant === 'primary';
 
   return (
     // Every variant presses the same way: a spring shrink on touch-down (PressableScale).
@@ -62,14 +81,17 @@ export function Button({
         haptics.tap();
         onPress();
       }}
-      dimmed={disabled}
+      dimmed={disabled && variant === 'glass'}
       hoverWash={variant !== 'glass'}
       style={[
         styles.base,
         { backgroundColor: v.bg ? colors[v.bg] : 'transparent' },
-        // Orange stays solid; the only glass treatment allowed on it is a top-edge sheen.
-        // Orange is the same in both modes, so it always gets the light sheen.
-        variant === 'primary' && { boxShadow: sheen.light },
+        v.edge && { borderWidth: borderWidth.hairline, borderColor: colors[v.edge] },
+        // The one orange action per screen is taller and lit from above, resting on a soft orange
+        // shadow (decision D1, amended): solid and opaque, never blurred or translucent.
+        isPrimary && !compact && styles.prominent,
+        isPrimary &&
+          !disabled && { backgroundImage: prominent.light, boxShadow: prominent.shadow[scheme] },
         variant === 'glass' && styles.clip,
         style,
       ]}
@@ -79,7 +101,13 @@ export function Button({
       ) : null}
       {/* Label stays rendered (invisible) while loading so the button keeps its width. */}
       <View style={loading ? styles.hidden : null}>
-        <Text variant="headline" color={v.text}>
+        {/* Primary is bold so ink holds its own on bright orange; ghost is regular weight so
+            a text button next to it never competes with the main action. */}
+        <Text
+          variant={variant === 'ghost' ? 'body' : 'headline'}
+          color={v.text}
+          style={isPrimary ? styles.prominentLabel : null}
+        >
           {label}
         </Text>
       </View>
@@ -100,6 +128,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  prominent: {
+    minHeight: prominent.height,
+    minWidth: prominent.minWidth,
+    paddingHorizontal: spacing.xxl,
+  },
+  prominentLabel: { fontWeight: type.title2.fontWeight },
   center: { alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
   clip: { overflow: 'hidden' },

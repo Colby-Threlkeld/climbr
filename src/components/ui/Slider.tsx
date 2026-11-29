@@ -10,7 +10,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptics } from '@/lib/haptics';
-import { opacity, radii, shadow, size, touch } from '@/theme/tokens';
+import { borderWidth, radii, shadow, size, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 export type SliderProps = {
@@ -172,15 +172,26 @@ export function Slider({
           if (key === 'ArrowRight' || key === 'ArrowUp') nudge(1);
           if (key === 'ArrowLeft' || key === 'ArrowDown') nudge(-1);
         }}
-        style={[styles.container, disabled && styles.disabled]}
+        style={styles.container}
       >
+        {/* Disabled is a designed look, like Button's: the fill turns to secondary ink and the
+            thumb flattens, instead of fading orange to an off-brand salmon. */}
         <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
-          <Animated.View style={[styles.fill, { backgroundColor: colors.accent }, fillStyle]} />
+          <Animated.View
+            style={[
+              styles.fill,
+              { backgroundColor: disabled ? colors.controlEdge : colors.accent },
+              fillStyle,
+            ]}
+          />
         </View>
         <Animated.View
           style={[
             styles.thumb,
-            { backgroundColor: colors.textPrimary, boxShadow: shadow.raised },
+            disabled
+              ? { backgroundColor: colors.surfaceAlt, borderColor: colors.controlEdge }
+              : { backgroundColor: colors.textPrimary, boxShadow: shadow.raised },
+            disabled && styles.thumbDisabled,
             thumbStyle,
           ]}
         />
@@ -204,5 +215,5 @@ const styles = StyleSheet.create({
     height: THUMB,
     borderRadius: radii.full,
   },
-  disabled: { opacity: opacity.disabled },
+  thumbDisabled: { borderWidth: borderWidth.thick },
 });

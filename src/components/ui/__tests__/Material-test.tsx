@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { useReduceTransparency } from '@/lib/useReduceTransparency';
-import { colors, material, sheen, withAlpha } from '@/theme/tokens';
+import { colors, material, prominent, sheen, withAlpha } from '@/theme/tokens';
 
 import { Button } from '../Button';
 import { Material } from '../Material';
@@ -81,11 +81,12 @@ describe('<Material /> on iOS 26+ (Liquid Glass)', () => {
 });
 
 describe('Button + materials', () => {
-  it('primary stays solid orange and only gains a sheen', async () => {
+  it('primary stays solid orange: lit from above and a soft shadow, never glass (D1)', async () => {
     await render(<Button label="Go" onPress={() => {}} />);
     expect(StyleSheet.flatten(screen.getByRole('button').props.style)).toMatchObject({
       backgroundColor: colors.light.accent,
-      boxShadow: sheen.light,
+      backgroundImage: prominent.light,
+      boxShadow: prominent.shadow.light,
     });
   });
 

@@ -29,6 +29,9 @@ export const colors = {
     // Chalk & Glass: soft edges instead of hard borders. Ink at 8% outlines cards and fields;
     // the same tint is the hover wash on web. Decorative only, so it needs no contrast ratio.
     hairline: 'rgba(20, 20, 20, 0.08)',
+    // Edge for things you type into or that carry a value (text fields, grade tags, outlined
+    // secondary buttons). Stronger than the hairline so a field never reads as a button fill.
+    controlEdge: 'rgba(20, 20, 20, 0.24)',
     // Keyboard focus ring. Ink, not orange: orange on cream is ~2.8:1 and a focus ring
     // must reach 3:1 (WCAG 1.4.11). Ink on cream is ~16:1.
     focusRing: brand.ink,
@@ -46,6 +49,7 @@ export const colors = {
     danger: '#F2574B',
     scrim: 'rgba(0, 0, 0, 0.6)', // darker in dark mode so the sheet edge still reads
     hairline: 'rgba(244, 239, 230, 0.1)', // cream at 10%
+    controlEdge: 'rgba(244, 239, 230, 0.28)',
     focusRing: brand.cream,
   },
 } as const;
@@ -96,6 +100,22 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+// --- Prominent button (the one orange action per screen). Decision D1, amended Nov 29 2026. ---
+// Modeled on Apple's large prominent buttons: the fill is lit from above (white fading to
+// nothing at the bottom) so it reads as a physical object, and it rests on a soft orange
+// shadow. Still solid and opaque (never blur or translucency), so ink text keeps ≥ 6:1.
+// Replaces the old 1-pt inset sheen, which rendered as a pale crescent on a full pill.
+export const prominent = {
+  height: 56, // full-width capsule at 48 read as a thin bar; 56 matches large iOS/fitness CTAs
+  minWidth: 220, // when not stretched (desktop), so it never shrinks to a stubby pill
+  // Falls off over the FULL height: stopping early left a visible "horizon" mid-button.
+  light: `linear-gradient(180deg, ${withAlpha(brand.white, 0.2)} 0%, ${withAlpha(brand.white, 0)} 100%)`,
+  shadow: {
+    light: `0px 1px 2px ${withAlpha(brand.ink, 0.1)}, 0px 8px 20px ${withAlpha(brand.orange, 0.3)}`,
+    dark: `0px 8px 24px ${withAlpha(brand.orange, 0.22)}`,
+  },
+} as const;
+
 // --- Overlay palette: drawn on top of photos/video, same in both modes. ---
 // Hands vs feet differ by shape (circle vs rounded square), left vs right by color.
 const cyan = '#00C2FF';
@@ -105,7 +125,23 @@ export const overlay = {
   // The doc says "dark outline + soft shadow" without a hex; ink keeps the brand at three colors.
   outline: brand.ink,
   sequenceLine: { color: brand.white, width: 3 }, // dashed for feet, solid for hands
-  holdOutline: { color: brand.white, width: 2 },
+  // A thin ink halo around each sequence line so white reads on a white wall too.
+  lineHalo: `0px 0px 0px 1.5px ${brand.ink}`,
+  // Numbers inside limb markers: ink on cyan/magenta (both > 6:1), same in both modes.
+  label: brand.ink,
+  // Cool (faintly blue) white for decorative, single-color markers, e.g. the Welcome hero.
+  // Ink numbers on it are ~17:1. Not for real beta: there, color is what tells left from right.
+  monoDot: '#EEF4FA',
+  holdOutline: {
+    color: brand.white,
+    width: 2,
+    // A hold on the chosen route: thicker edge and a white wash, while the rest step back.
+    selectedWidth: 3,
+    selectedFill: withAlpha(brand.white, 0.28),
+    // Holds not on the route step back via a fainter outline (not opacity, which the
+    // fade-in entrance animates).
+    unselectedColor: withAlpha(brand.white, 0.45),
+  },
   skeleton: { color: brand.white, opacity: 0.7 },
   ghost: { color: brand.orange, opacity: 0.55 },
 } as const;
@@ -129,6 +165,7 @@ export const radii = {
   card: 20,
   sheet: 28,
   hero: 28, // media hero on Home (the wall photo)
+  tag: 8, // grade tags: squared like a setter's hang-tag, so they never read as tappable pills
   full: 9999, // buttons, chips, segments, capture button
 } as const;
 
@@ -162,6 +199,13 @@ export const size = {
   sliderThumb: 28, // visual size; the touch area is still touch.min
   progressBar: 4,
   stageDot: 24,
+  betaDot: 28, // numbered hand/foot marker on a wall photo (overlay)
+  jointDot: 10, // skeleton / ghost joints on a video frame (overlay)
+  thumbnail: 64, // history list thumbnails
+  pillarBar: 8, // technique pillar score bars
+  reachFigure: 176, // height of the onboarding reach preview
+  tabBar: 64, // bottom tab bar height (above the safe area)
+  sequenceLine: 3,
   gradeBadge: { md: 32, lg: 44 }, // min height of the V-grade badge
   focusRingOffset: 2, // gap between a control and its focus ring
 } as const;
@@ -169,6 +213,9 @@ export const size = {
 // Widest a readable column gets on tablet/desktop web (keeps lines ~45-75 characters).
 export const layout = {
   maxContent: 640,
+  // Desktop/tablet-landscape: hero and copy side by side instead of one stretched phone column.
+  maxWide: 1120,
+  wideBreakpoint: 1024,
 } as const;
 
 // --- Typography ---
@@ -214,6 +261,10 @@ export const motion = {
   sheet: 300, // spring, ~300 ms
   avatarMove: 800, // default per-move speed, user-adjustable later
   toast: 4000, // how long a toast stays on screen
+  // Beta markers appear one by one in sequence order ("results appear piece by piece"), so
+  // the order reads before the numbers do. Short: the whole set lands in well under 0.5 s.
+  betaDotIn: 160,
+  betaStagger: 50,
 } as const;
 
 // Springs (Reanimated `withSpring` configs). Apple's model: damping ratio 1 = no overshoot;

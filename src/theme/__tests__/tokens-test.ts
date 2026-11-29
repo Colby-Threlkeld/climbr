@@ -38,6 +38,7 @@ describe('tokens match the design system', () => {
       danger: '#D92D20',
       scrim: 'rgba(20, 20, 20, 0.4)',
       hairline: 'rgba(20, 20, 20, 0.08)',
+      controlEdge: 'rgba(20, 20, 20, 0.24)',
       focusRing: '#141414',
     });
     expect(colors.dark).toEqual({
@@ -53,6 +54,7 @@ describe('tokens match the design system', () => {
       danger: '#F2574B',
       scrim: 'rgba(0, 0, 0, 0.6)',
       hairline: 'rgba(244, 239, 230, 0.1)',
+      controlEdge: 'rgba(244, 239, 230, 0.28)',
       focusRing: '#F4EFE6',
     });
   });
@@ -60,7 +62,13 @@ describe('tokens match the design system', () => {
   it('overlay palette', () => {
     expect(overlay.limb).toEqual({ LH: '#00C2FF', RH: '#FF3DA5', LF: '#00C2FF', RF: '#FF3DA5' });
     expect(overlay.sequenceLine).toEqual({ color: '#FFFFFF', width: 3 });
-    expect(overlay.holdOutline).toEqual({ color: '#FFFFFF', width: 2 });
+    expect(overlay.holdOutline).toEqual({
+      color: '#FFFFFF',
+      width: 2,
+      selectedWidth: 3,
+      selectedFill: 'rgba(255, 255, 255, 0.28)',
+      unselectedColor: 'rgba(255, 255, 255, 0.45)',
+    });
     expect(overlay.skeleton).toEqual({ color: '#FFFFFF', opacity: 0.7 });
     expect(overlay.ghost).toEqual({ color: '#FF5A1F', opacity: 0.55 });
   });
@@ -79,7 +87,14 @@ describe('tokens match the design system', () => {
     expect(spacing.screen).toBe(16);
     expect([radii.control, radii.card, radii.sheet, radii.hero]).toEqual([14, 20, 28, 28]);
     expect(touch).toEqual({ min: 48, capture: 76 });
-    expect(motion).toEqual({ screen: 250, sheet: 300, avatarMove: 800, toast: 4000 });
+    expect(motion).toEqual({
+      screen: 250,
+      sheet: 300,
+      avatarMove: 800,
+      toast: 4000,
+      betaDotIn: 160,
+      betaStagger: 50,
+    });
     // No overshoot unless a gesture carried momentum (design-system.md, Motion).
     expect(spring.press.dampingRatio).toBe(1);
     expect(spring.settle.dampingRatio).toBe(1);

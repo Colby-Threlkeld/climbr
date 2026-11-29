@@ -29,7 +29,7 @@ const wall = require('../../assets/dev/gym-wall.jpg');
 
 const backgrounds = [
   { value: 'photo', label: 'Gym wall' },
-  { value: 'moving', label: 'Moving (video stand-in)' },
+  { value: 'moving', label: 'Moving' },
 ] as const;
 
 const panes: { variant: MaterialVariant; title: string; note: string }[] = [
@@ -56,8 +56,9 @@ export function MaterialsDemo() {
         onChange={setBg}
       />
       <GlassBackdrop testID="materials-stage" style={styles.stage}>
+        {/* width/height 100%: absoluteFill alone leaves RN-web drawing the photo at natural size. */}
         {bg === 'photo' ? (
-          <Image source={wall} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <Image source={wall} style={[StyleSheet.absoluteFill, styles.fill]} resizeMode="cover" />
         ) : (
           <MovingBackground />
         )}
@@ -76,7 +77,7 @@ export function MaterialsDemo() {
           ))}
           <View style={styles.row}>
             <Button label="Glass" variant="glass" onPress={() => {}} />
-            <Button label="Primary" onPress={() => {}} />
+            <Button label="Primary" compact onPress={() => {}} />
           </View>
         </View>
         <FpsMeter />
@@ -172,6 +173,7 @@ function FpsMeter() {
 }
 
 const styles = StyleSheet.create({
+  fill: { width: '100%', height: '100%' },
   section: { gap: spacing.sm },
   stage: {
     aspectRatio: 0.75,
