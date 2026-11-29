@@ -64,3 +64,29 @@ Deviation from the option as pitched: the gym-wall photo is dev-only (CC BY-SA, 
 lint ✅ (1 pre-existing warning) · typecheck ✅ · tests ✅ 69/69.
 
 **Check first in Verify:** segmented thumb alignment (border offset maths), focus ring not clipped by `overflow: hidden` on glass buttons, hero aspect at 1440, toast radius 20 with multi-line text, dark-mode card edges.
+
+## Progress (2026-11-29): overhaul pass, "Sharpen Chalk & Glass" (approved)
+
+Ran `/ui-workflow` again. Verification used `playwright-core` driving local Edge from the session scratchpad, because the Playwright MCP still isn't installed. Before screenshots showed the revamp worked but was generic: every control was the same beige pill, the hero never showed the product, phones had a dead gap, and 1440 was a stretched phone column.
+
+- **Bug fixed:** on web the hero/demo photo rendered at its natural 1280×720 and was clipped (`absoluteFill` doesn't size an RN-web `Image`). Now `width/height: 100%`, so "cover" really covers.
+- **Distinct control families:** outlined secondary, white fields with `controlEdge`, squared grade tags, designed disabled state (button + slider), one-line segments.
+- **Home:** example `BetaDots` over the wall, a Photo → Holds → Beta strip, two columns from 1024 px. Hero is one `role="img"` with a full description and no tab stop.
+- **Motion:** staggered fade-in of beta markers, Reduce Motion respected.
+- **Verify:** 375/768/1440 × light/dark, Tab order (Read a route → Component gallery), focus ring visible, no horizontal overflow, console clean except Reanimated's dev-only reduced-motion warning.
+- **Critique:** web-interface guidelines found nothing above low. Impeccable audit 17/20 (Good); P2 slider-disabled fixed.
+
+lint ✅ (1 pre-existing warning) · typecheck ✅ · tests ✅ 74/74.
+
+**Still open:** disabled **glass** Button still dims via opacity (D1 says glass can't be dimmed; pre-existing). Production empty hero is only unit-tested, not screenshotted. Real-device checks (iPhone Safari, Android Chrome, Expo Go), and touch gestures (sheet, slider) were not exercised, only emulated viewports.
+
+## Product demo (2026-11-29, dev-only)
+
+**Approved exception to "don't pull work forward":** a clickable demo of every Phase 1 screen with mock data, so the product can be seen end to end before steps 06–38 build it for real. Scope chosen: full app including onboarding; lives in the app; audience = the developer (honest about mock data).
+
+- **Where:** routes in `app/_dev/demo/` (redirect home in production, like the gallery); demo-only code in `src/dev/demo/` (mock data, `DemoScreen`, AI-state panels, `HoldOutlines`, `Skeleton`, `ReachFigure`, `DemoTabBar`). Entry: Home → "Product demo" in dev, or `/_dev/demo`.
+- **Screens (19 routes):** hub · welcome · sign-in (email → code) · birth-date → under-13 block / guardian (13–17) / terms · onboarding ①–④ · tabs Home, Capture, Profile · route/holds · route/beta · review/trim · review/processing · review/results.
+- **Rules shown working:** "suggested" wording; at least 1 positive and at most 3 improvements; pillar bars, not one grade; Reduce Motion turns auto-play into step-through; minors don't see the training opt-in and can't capture before consent; units with ape-index labels (C12); glass only over media; every AI screen has a **Preview state** switch (Ready / Loading with live stages / Low confidence / Error / Empty).
+- **Verified:** screenshots of all routes at 375 light + dark and 1440; full click-through (sign-up → onboarding → capture → holds → beta → trim → processing → results → Show me) with no console errors; keyboard order on forms and the beta player.
+- **Not real yet (by design):** camera, uploads, AI, accounts, persistence (state is in memory and resets on reload). The avatar is a stand-in (`ReachFigure`, `Skeleton`); the real ones are steps 10–11 and 31/36. Hold boxes stand in for polygons. Tapping individual holds isn't wired.
+- **When real steps land:** reuse the layouts, but promote pieces properly (e.g. `PillarBar`, `MomentCard`, `MoveCard` into `src/components/ui/`, overlays into `src/components/overlay/`) with tests. Don't import from `src/dev/` in product code.

@@ -20,6 +20,7 @@ Built with Expo / React Native (TypeScript), shipped as a mobile **web PWA first
 - Pass the corner radius to `Material` itself, not only its parent (web blur corners).
 - The repo lives at `C:\dev\cruxshot`, outside OneDrive (decision O3, revised).
 
+**Dev-only product demo** of every Phase 1 screen (mock data) lives at `/_dev/demo` (`app/_dev/demo/`, `src/dev/demo/`); see `docs/plan/ui-revamp.md`. Never import `src/dev/` from product code.
 **Next: step 06** once 05 and 05b are ✅.
 Update this line and the Commands section at the end of every step.
 
