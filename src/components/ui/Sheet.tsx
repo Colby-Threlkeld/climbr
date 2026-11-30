@@ -15,9 +15,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { motion, radii, size, spacing } from '@/theme/tokens';
+import { motion, radii, size, spacing, spring } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
+import { Material } from './Material';
 import { Text } from './Text';
 
 export type SheetProps = {
@@ -25,15 +26,28 @@ export type SheetProps = {
   onClose: () => void;
   title?: string;
   children: ReactNode;
+  // Solid by default: most sheets hold forms (sliders, fields), and glass hurts readability
+  // there. Use 'glass' only for short sheets over a photo/video (decision D1).
+  material?: 'solid' | 'glass';
 };
 
 // Drag down further than this (pt) or flick faster than this (pt/s) to dismiss.
 const DISMISS_DISTANCE = 80;
 const DISMISS_VELOCITY = 800;
+// How far above its resting spot the sheet can be pulled (it resists, then stops).
+const RUBBER_BAND_LIMIT = 24;
+
+// Apple's rubber-band: the further past the edge, the less the sheet follows the finger, so it
+// reads as "responsive, but there's nothing more up here" instead of freezing at a hard stop.
+function rubberBand(overshoot: number, limit: number): number {
+  'worklet';
+  const c = 0.55;
+  return (overshoot * limit * c) / (limit + c * Math.abs(overshoot));
+}
 
 // Bottom sheet: springs up in ~300 ms, clears the home indicator, closes on backdrop tap,
 // swipe down, Android back, or Esc on web. Reduce Motion → appears/disappears instantly.
-export function Sheet({ visible, onClose, title, children }: SheetProps) {
+export function Sheet({ visible, onClose, title, children, material = 'solid' }: SheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
@@ -48,35 +62,51 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
   // Shared values use .get()/.set() (not `.value =`) so React's compiler lint rules accept them.
   const translateY = useSharedValue(screenHeight);
   const backdrop = useSharedValue(0);
+  // True while a flick is already carrying the sheet off-screen.
+  const flung = useSharedValue(false);
 
   useEffect(() => {
     if (visible) {
-      translateY.set(reduceMotion ? 0 : withSpring(0, { duration: motion.sheet, dampingRatio: 1 }));
+      flung.set(false);
+      translateY.set(reduceMotion ? 0 : withSpring(0, spring.settle));
       backdrop.set(reduceMotion ? 1 : withTiming(1, { duration: motion.sheet }));
       return;
     }
     if (reduceMotion) return;
     backdrop.set(withTiming(0, { duration: motion.screen }));
+    if (flung.get()) return;
     translateY.set(
       withTiming(screenHeight, { duration: motion.screen }, (finished) => {
         if (finished) scheduleOnRN(setMounted, false);
       }),
     );
-  }, [visible, reduceMotion, screenHeight, translateY, backdrop]);
+  }, [visible, reduceMotion, screenHeight, translateY, backdrop, flung]);
 
   const pan = usePanGesture({
     activeOffsetY: [-10, 10],
     onUpdate: (e) => {
       'worklet';
-      // Only follow the finger downward; the sheet never lifts above its resting spot.
-      translateY.set(Math.max(0, e.translationY));
+      // Down: 1:1 with the finger. Up: rubber-banded, so it gives a little and resists.
+      const dy = e.translationY;
+      translateY.set(dy >= 0 ? dy : rubberBand(dy, RUBBER_BAND_LIMIT));
     },
     onDeactivate: (e) => {
       'worklet';
       if (e.translationY > DISMISS_DISTANCE || e.velocityY > DISMISS_VELOCITY) {
+        // Velocity handoff: keep moving at the finger's own speed so there's no seam between
+        // dragging and the close animation. The close effect below sees `visible` go false and
+        // only fades the scrim, because the sheet is already on its way out.
+        flung.set(true);
+        translateY.set(
+          withSpring(screenHeight, { ...spring.settle, velocity: e.velocityY }, (finished) => {
+            if (finished) scheduleOnRN(setMounted, false);
+          }),
+        );
         scheduleOnRN(onClose);
       } else {
-        translateY.set(withSpring(0, { duration: motion.sheet, dampingRatio: 1 }));
+        // Released short of dismissing: a dragged object carries momentum, so a little bounce
+        // home is earned here (never on a plain open).
+        translateY.set(withSpring(0, { ...spring.momentum, velocity: e.velocityY }));
       }
     },
   });
@@ -107,12 +137,17 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
             style={[
               styles.sheet,
               {
-                backgroundColor: colors.surface,
+                backgroundColor: material === 'glass' ? 'transparent' : colors.surface,
                 paddingBottom: insets.bottom + spacing.md,
               },
+              material === 'glass' && styles.clip,
               sheetStyle,
             ]}
           >
+            {/* Android note: a Modal is its own window, so glass sheets show the tint only there. */}
+            {material === 'glass' ? (
+              <Material variant="regular" style={[StyleSheet.absoluteFill, styles.topCorners]} />
+            ) : null}
             <View style={[styles.handle, { backgroundColor: colors.textSecondary }]} aria-hidden />
             {title ? <Text variant="headline">{title}</Text> : null}
             {children}
@@ -125,6 +160,8 @@ export function Sheet({ visible, onClose, title, children }: SheetProps) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  clip: { overflow: 'hidden' },
+  topCorners: { borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet },
   sheet: {
     position: 'absolute',
     left: 0,

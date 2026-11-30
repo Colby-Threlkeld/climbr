@@ -9,3 +9,10 @@ web-build/
 .expo/
 coverage/
 expo-env.d.ts
+
+# Installed agent skills and editor config (third-party, not our code)
+.claude/
+.agents/
+.vscode/
+skills-lock.json
+.impeccable/

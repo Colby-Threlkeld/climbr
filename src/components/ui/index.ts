@@ -2,11 +2,16 @@
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Chip, type ChipProps } from './Chip';
+export { GlassBackdrop } from './GlassBackdrop';
+export { GradeBadge, GRADES, type Grade, type GradeBadgeProps } from './GradeBadge';
+export { Material, useMaterialMode } from './Material';
+export type { MaterialMode, MaterialProps, MaterialVariant } from './MaterialSurface';
 export {
   SegmentedControl,
   type SegmentOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export { PressableScale, type Interaction, type PressableScaleProps } from './PressableScale';
 export { ProgressSteps, type ProgressStage, type ProgressStepsProps } from './ProgressSteps';
 export { Sheet, type SheetProps } from './Sheet';
 export { Slider, type SliderProps } from './Slider';
