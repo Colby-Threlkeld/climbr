@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { useReduceTransparency } from '@/lib/useReduceTransparency';
-import { colors, material, prominent, sheen, withAlpha } from '@/theme/tokens';
+import { colors, liquid, material, withAlpha } from '@/theme/tokens';
 
 import { Button } from '../Button';
 import { Material } from '../Material';
@@ -43,12 +43,10 @@ describe('<Material />', () => {
     expect(screen.getByText('On glass')).toBeTruthy();
   });
 
-  it('solid variant is an opaque surface with the sheen', async () => {
+  it('solid variant is an opaque surface that keeps the glass rim', async () => {
     await render(<Material testID="m" variant="solid" />);
-    expect(flat('m')).toMatchObject({
-      backgroundColor: colors.light.surface,
-      boxShadow: sheen.light,
-    });
+    expect(flat('m').backgroundColor).toBe(colors.light.surface);
+    expect(JSON.stringify(screen.toJSON())).toContain(liquid.rim.light);
   });
 
   it('falls back to solid when Reduce Transparency is on', async () => {
@@ -67,9 +65,14 @@ describe('<Material /> on iOS 26+ (Liquid Glass)', () => {
     glass.isLiquidGlassAvailable.mockReturnValue(true);
     // `liquidGlass` is computed at import time, so load a fresh copy of the module.
     let Fresh: typeof Material = Material;
+    // Share this file's React with the fresh copy: useTheme uses a React hook, and a second
+    // React instance would have no dispatcher.
+    const SameReact = jest.requireActual('react');
     jest.isolateModules(() => {
+      jest.doMock('react', () => SameReact);
       Fresh = require('../Material').Material;
     });
+    jest.dontMock('react');
     await render(<Fresh variant="thin" />);
     const view = screen.getByTestId('glass-view');
     const g = material.light.thin;
@@ -81,13 +84,12 @@ describe('<Material /> on iOS 26+ (Liquid Glass)', () => {
 });
 
 describe('Button + materials', () => {
-  it('primary stays solid orange: lit from above and a soft shadow, never glass (D1)', async () => {
+  it('primary is solid accent blue: no glass layer, rim or glow', async () => {
     await render(<Button label="Go" onPress={() => {}} />);
-    expect(StyleSheet.flatten(screen.getByRole('button').props.style)).toMatchObject({
-      backgroundColor: colors.light.accent,
-      backgroundImage: prominent.light,
-      boxShadow: prominent.shadow.light,
-    });
+    const style = StyleSheet.flatten(screen.getByRole('button').props.style);
+    expect(style.backgroundColor).toBe(colors.light.accent);
+    expect(style.boxShadow).toBeUndefined();
+    expect(screen.queryAllByTestId('material-tint')).toHaveLength(0);
   });
 
   it('glass variant renders thin glass behind an ink label', async () => {

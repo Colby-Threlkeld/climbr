@@ -1,16 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { size } from '@/theme/tokens';
-
-import { Slider, valueToX, xToValue } from '../Slider';
+import { Slider, THUMB, valueToX, xToValue } from '../Slider';
 
 jest.mock('@/lib/haptics', () => ({ haptics: { tap: jest.fn(), selection: jest.fn() } }));
 
 // Finger dragging is checked in a real browser (touch); here we test the math and the
 // screen-reader path, which is the same code a keyboard or VoiceOver user hits.
 describe('Slider math', () => {
-  const width = 200 + size.sliderThumb; // 200 pt of usable travel
+  const width = 200 + THUMB; // 200 pt of usable travel
 
   it('maps values to thumb positions and back', () => {
     expect(valueToX(140, 140, 220, width)).toBe(0);

@@ -32,7 +32,7 @@ export type GradeBadgeProps = {
 };
 
 // A display badge, not a control: it has no press states. Tabular figures so "V4" and "V10"
-// line up in lists. Ink/cream text, never orange (orange is for actions, CLAUDE.md rule 10).
+// line up in lists. Ink/mist text, never blue (blue is for actions, CLAUDE.md rule 10).
 export function GradeBadge({ grade, size: badgeSize = 'md', material = 'solid' }: GradeBadgeProps) {
   const { colors } = useTheme();
   const label = grade ?? 'V?';

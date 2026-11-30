@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { borderWidth, radii, size, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
+import { Icon } from './Icon';
 import { Text } from './Text';
 
 export type ProgressStage = { key: string; label: string };
@@ -102,11 +103,7 @@ function Stages({
                 state === 'pending' && { backgroundColor: colors.surfaceAlt },
               ]}
             >
-              {state === 'done' ? (
-                <Text variant="footnote" color="inverse" dense>
-                  ✓
-                </Text>
-              ) : null}
+              {state === 'done' ? <Icon name="checkmark" size="sm" color={colors.bg} /> : null}
             </View>
             <Text
               style={styles.stageLabel}

@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
-import { material, sheen, withAlpha, type GlassVariant } from '@/theme/tokens';
+import { material, liquid, withAlpha, type GlassVariant } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { useGlassBackdrop } from './GlassBackdrop';
@@ -13,23 +13,17 @@ export type MaterialMode = 'liquid-glass' | 'blur' | 'solid';
 
 export type MaterialProps = ViewProps & {
   variant?: MaterialVariant;
-  // Top-edge light. On by default: it's what makes a pane read as glass.
+  // Specular rim + top highlight. On by default: it's what makes a pane read as glass.
   sheen?: boolean;
 };
 
 // Opaque fallback: Reduce Transparency, `variant="solid"`, or no blur support.
 export function SolidSurface({ style, children, sheen: withSheen = true, ...rest }: MaterialProps) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
-    <View
-      style={[
-        { backgroundColor: colors.surface },
-        withSheen ? { boxShadow: sheen[scheme] } : null,
-        style,
-      ]}
-      {...rest}
-    >
+    <View style={[styles.clip, { backgroundColor: colors.surface }, style]} {...rest}>
       {children}
+      {withSheen ? <SheenOverlay style={radiusOf(style)} /> : null}
     </View>
   );
 }
@@ -74,14 +68,15 @@ export function BlurSurface({
   );
 }
 
-// Inset shadows paint under children, so the sheen sits on its own layer above them.
+// The optics on top of the tint: a bright curved rim (inset shadows), no gloss.
+// Inset shadows paint under children, so this sits on its own layer above them.
 // pointerEvents="none" keeps it from stealing taps.
 export function SheenOverlay({ style }: { style?: ViewStyle }) {
   const { scheme } = useTheme();
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, style, { boxShadow: sheen[scheme] }]}
+      style={[StyleSheet.absoluteFill, style, { boxShadow: liquid.rim[scheme] }]}
     />
   );
 }
