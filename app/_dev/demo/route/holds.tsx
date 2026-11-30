@@ -39,15 +39,14 @@ export default function Holds() {
   return (
     <DemoScreen
       title="Pick your problem"
-      eyebrow="Route Reader"
+      subtitle="Route Reader"
+      headerRight={<StatePicker value={state} onChange={setState} />}
       footer={
         ready ? (
           <Button label="Suggest beta" onPress={() => router.push('/_dev/demo/route/beta')} />
         ) : undefined
       }
     >
-      <StatePicker value={state} onChange={setState} />
-
       {state === 'loading' ? (
         <>
           <WallPhoto label="Your wall photo, holds still being found" />
@@ -81,6 +80,7 @@ export default function Holds() {
 
       {state === 'empty' ? (
         <EmptyPanel
+          icon="scan-outline"
           title="No holds found"
           message="We couldn't find climbing holds in this photo. Face the wall straight on and try again."
           action={{ label: 'Retake photo', onPress: retake }}
@@ -104,13 +104,14 @@ export default function Holds() {
             title="Which color is your problem?"
             note="Gym problems are color-coded. Tap holds to add or remove any we missed."
           >
-            <ChipRow label="Hold color">
+            <ChipRow label="Hold color" single>
               {holdColors.map((c) => (
                 <Chip
                   key={c.value}
                   label={c.label}
                   selected={color === c.value}
                   onToggle={() => setColor(c.value)}
+                  single
                 />
               ))}
             </ChipRow>

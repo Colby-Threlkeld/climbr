@@ -2,10 +2,18 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Chip, PressableScale, Text, useToast } from '@/components/ui';
+import {
+  Button,
+  Card,
+  Icon,
+  ListRow,
+  ListSection,
+  Text,
+  useToast,
+  type IconName,
+} from '@/components/ui';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
-import { borderWidth, radii, spacing, touch } from '@/theme/tokens';
-import { useTheme } from '@/theme/useTheme';
+import { size, spacing } from '@/theme/tokens';
 
 // Screen 2c: privacy policy + terms, then accept (records terms_accepted_at, G3a).
 export default function Terms() {
@@ -18,40 +26,53 @@ export default function Terms() {
         <Button
           label="Accept and continue"
           disabled={!agreed}
-          onPress={() => router.push('/_dev/demo/onboarding/body')}
+          onPress={() => router.push('/_dev/demo/onboarding')}
         />
       }
     >
       <Card style={styles.card}>
-        <Point text="Your height and wingspan personalize your beta. They never go to analytics or ads." />
-        <Point text="Videos are deleted after 30 days unless you choose to keep them." />
-        <Point text="Suggestions are guidance, not guarantees. Climb within your limits." />
-      </Card>
-      <View>
-        <LinkRow
-          label="Privacy policy"
-          onPress={() => toast({ message: 'Opens the policy (demo).' })}
-          first
+        <Point
+          icon="body"
+          text="Your height and wingspan personalize your beta. They never go to analytics or ads."
         />
-        <LinkRow
+        <Point
+          icon="time"
+          text="Videos are deleted after 30 days unless you choose to keep them."
+        />
+        <Point
+          icon="shield-checkmark"
+          text="Suggestions are guidance, not guarantees. Climb within your limits."
+        />
+      </Card>
+      <ListSection>
+        <ListRow
+          label="Privacy policy"
+          link="external"
+          onPress={() => toast({ message: 'Opens the policy (demo).' })}
+        />
+        <ListRow
           label="Terms of use"
+          link="external"
           onPress={() => toast({ message: 'Opens the terms (demo).' })}
         />
-      </View>
-      <Chip
-        label="I agree to the privacy policy and terms"
-        selected={agreed}
-        onToggle={setAgreed}
-      />
+      </ListSection>
+      <ListSection>
+        <ListRow
+          label="I agree to the privacy policy and terms"
+          choice={{ role: 'checkbox', on: agreed }}
+          onPress={() => setAgreed(!agreed)}
+        />
+      </ListSection>
     </DemoScreen>
   );
 }
 
-function Point({ text }: { text: string }) {
-  const { colors } = useTheme();
+function Point({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={styles.point}>
-      <View aria-hidden style={[styles.bullet, { backgroundColor: colors.accent }]} />
+      <View style={styles.glyph}>
+        <Icon name={icon} size="md" tint />
+      </View>
       <Text variant="body" style={styles.pointText}>
         {text}
       </Text>
@@ -59,48 +80,9 @@ function Point({ text }: { text: string }) {
   );
 }
 
-function LinkRow({
-  label,
-  onPress,
-  first = false,
-}: {
-  label: string;
-  onPress: () => void;
-  first?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <PressableScale
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={[
-        styles.row,
-        !first && { borderTopWidth: borderWidth.hairline, borderColor: colors.hairline },
-      ]}
-    >
-      <Text variant="body">{label}</Text>
-      <Text variant="body" color="textSecondary" aria-hidden>
-        ↗
-      </Text>
-    </PressableScale>
-  );
-}
-
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
   point: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  bullet: {
-    width: spacing.xs,
-    height: spacing.xs,
-    borderRadius: radii.full,
-    marginTop: spacing.xs,
-  },
+  glyph: { width: size.rowIcon, alignItems: 'center' },
   pointText: { flex: 1 },
-  row: {
-    minHeight: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
 });

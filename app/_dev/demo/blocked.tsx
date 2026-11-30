@@ -25,6 +25,7 @@ export default function Blocked() {
         haven&apos;t kept any of your details. See you on the wall in a few years.
       </Text>
       <EmptyPanel
+        icon="people-outline"
         title="Keep climbing"
         message="Your gym's coaches are the best people to ask for beta in the meantime."
       />

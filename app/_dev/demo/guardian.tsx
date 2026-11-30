@@ -1,16 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text, TextField, useToast } from '@/components/ui';
+import { Button, ListRow, ListSection, Text, TextField, useToast } from '@/components/ui';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
-import { spacing } from '@/theme/tokens';
 
 // Screen 2b (13–17 only): send a consent link. Until it's confirmed the account is limited:
 // onboarding and browsing work, uploads don't (decision G2c, enforced server-side).
 export default function Guardian() {
   const toast = useToast();
   const [email, setEmail] = useState('');
+  const [leftEmail, setLeftEmail] = useState(false);
   const ok = /^\S+@\S+\.\S+$/.test(email.trim());
   return (
     <DemoScreen
@@ -35,24 +34,32 @@ export default function Guardian() {
         value={email}
         onChangeText={setEmail}
         autoComplete="email"
-        autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
+        email
+        onBlur={() => setLeftEmail(true)}
         placeholder="parent@example.com"
+        error={leftEmail && email && !ok ? 'Enter an email like parent@example.com' : undefined}
       />
-      <Card style={styles.card}>
-        <Text variant="headline">Until they confirm</Text>
-        <View style={styles.list}>
-          <Text variant="subhead">✓ Finish setting up your profile</Text>
-          <Text variant="subhead">✓ Look around the app</Text>
-          <Text variant="subhead">✕ Upload wall photos or videos</Text>
-        </View>
-      </Card>
+      {/* The words carry allowed/locked too: the icons are hidden from screen readers. */}
+      <ListSection header="Until they confirm">
+        <ListRow
+          icon="checkmark"
+          iconColor="green"
+          label="Finish setting up your profile"
+          detail="Available now"
+        />
+        <ListRow
+          icon="checkmark"
+          iconColor="green"
+          label="Look around the app"
+          detail="Available now"
+        />
+        <ListRow
+          icon="lock-closed"
+          iconColor="gray"
+          label="Upload wall photos or videos"
+          detail="Locked until they confirm"
+        />
+      </ListSection>
     </DemoScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { gap: spacing.sm },
-  list: { gap: spacing.xs },
-});

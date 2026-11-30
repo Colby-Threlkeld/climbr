@@ -1,11 +1,8 @@
 import { router, type Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, PressableScale, Text } from '@/components/ui';
+import { Button, ListRow, ListSection, Text } from '@/components/ui';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { useDemo } from '@/dev/demo/DemoContext';
-import { borderWidth, spacing, touch } from '@/theme/tokens';
-import { useTheme } from '@/theme/useTheme';
 
 // Demo hub: start the full journey from Welcome, or jump straight to any screen.
 const sections: { title: string; note: string; screens: { label: string; href: Href }[] }[] = [
@@ -23,12 +20,12 @@ const sections: { title: string; note: string; screens: { label: string; href: H
   },
   {
     title: 'Onboarding',
-    note: '4 short screens, everything editable later',
+    note: 'The climb: one question per move, 11 moves to the top',
     screens: [
-      { label: '① Body', href: '/_dev/demo/onboarding/body' },
-      { label: '② Level', href: '/_dev/demo/onboarding/level' },
-      { label: '③ Style', href: '/_dev/demo/onboarding/style' },
-      { label: '④ Optional', href: '/_dev/demo/onboarding/optional' },
+      { label: 'Start at the bottom', href: '/_dev/demo/onboarding' },
+      { label: 'Jump to: grade (move 4)', href: '/_dev/demo/onboarding?step=3' },
+      { label: 'Jump to: last move', href: '/_dev/demo/onboarding?step=10' },
+      { label: 'Topped out', href: '/_dev/demo/onboarding?step=11' },
     ],
   },
   {
@@ -64,7 +61,7 @@ export default function DemoHub() {
   return (
     <DemoScreen
       title="Product demo"
-      eyebrow="Cruxshot · dev only"
+      subtitle="Cruxshot · dev only"
       footer={
         <Button
           label="Start from Welcome"
@@ -76,57 +73,22 @@ export default function DemoHub() {
       }
     >
       <Text variant="body" color="textSecondary">
-        Every Phase 1 screen with sample data: no camera, AI or account yet. AI screens have a
-        Preview state switch so you can see loading, low confidence, error and empty.
+        Every Phase 1 screen with sample data: no camera, AI or account yet. On AI screens, the
+        options button at the top shows loading, low confidence, error and empty.
       </Text>
       {sections.map((s) => (
-        <Card key={s.title} style={styles.card}>
-          <View style={styles.cardHead}>
-            <Text variant="title2" role="heading" aria-level={2}>
-              {s.title}
-            </Text>
-            <Text variant="subhead" color="textSecondary">
-              {s.note}
-            </Text>
-          </View>
-          <View>
-            {s.screens.map((screen, i) => (
-              <Row key={screen.label} label={screen.label} href={screen.href} first={i === 0} />
-            ))}
-          </View>
-        </Card>
+        <ListSection key={s.title} header={s.title} footer={s.note}>
+          {s.screens.map((screen) => (
+            <ListRow
+              key={screen.label}
+              label={screen.label}
+              accessibilityLabel={`Open ${screen.label}`}
+              link="internal"
+              onPress={() => router.push(screen.href)}
+            />
+          ))}
+        </ListSection>
       ))}
     </DemoScreen>
   );
 }
-
-function Row({ label, href, first }: { label: string; href: Href; first: boolean }) {
-  const { colors } = useTheme();
-  return (
-    <PressableScale
-      accessibilityRole="link"
-      accessibilityLabel={`Open ${label}`}
-      onPress={() => router.push(href)}
-      style={[
-        styles.row,
-        !first && { borderTopWidth: borderWidth.hairline, borderColor: colors.hairline },
-      ]}
-    >
-      <Text variant="body">{label}</Text>
-      <Text variant="body" color="textSecondary" aria-hidden>
-        ›
-      </Text>
-    </PressableScale>
-  );
-}
-
-const styles = StyleSheet.create({
-  card: { gap: spacing.sm },
-  cardHead: { gap: spacing.xxs },
-  row: {
-    minHeight: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-});

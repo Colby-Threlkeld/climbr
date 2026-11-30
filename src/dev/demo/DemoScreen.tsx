@@ -1,16 +1,21 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PressableScale, Text } from '@/components/ui';
-import { borderWidth, layout, radii, size, spacing, touch } from '@/theme/tokens';
+import { Text } from '@/components/ui';
+import { borderWidth, layout, radii, size, spacing, touch, withAlpha } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+
+import { HeaderButton } from './HeaderButton';
+import { ThemeToggle } from './ThemeToggle';
 
 export type DemoScreenProps = {
   title?: string;
-  // Small line above the title, e.g. "Step 2 of 4" or "Route Reader".
-  eyebrow?: string;
+  // Context under the title (iOS 26 puts it below, so the title leads), e.g. "Yellow problem".
+  subtitle?: string;
+  // Sits beside the title, e.g. a grade tag.
+  titleRight?: ReactNode;
   back?: boolean;
   children: ReactNode;
   // Bottom-anchored actions (design-system: primary actions at the bottom, in thumb reach).
@@ -24,7 +29,8 @@ export type DemoScreenProps = {
 // ones, one readable column, and a sticky footer for the main action.
 export function DemoScreen({
   title,
-  eyebrow,
+  subtitle,
+  titleRight,
   back = true,
   children,
   footer,
@@ -33,7 +39,13 @@ export function DemoScreen({
 }: DemoScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const bottomGap = tabBarInset ? size.tabBar + insets.bottom : footer ? 0 : insets.bottom;
+  // The footer floats over the content (iOS 26), so the scroll view reserves its height.
+  const [footerHeight, setFooterHeight] = useState(0);
+  const bottomGap = tabBarInset
+    ? size.tabBar + Math.max(insets.bottom, spacing.sm) + spacing.sm
+    : footer
+      ? footerHeight
+      : insets.bottom;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -49,31 +61,52 @@ export function DemoScreen({
             {back ? <BackButton /> : <View />}
             <View style={styles.headerRight}>
               {headerRight}
+              <ThemeToggle />
               <SampleTag />
             </View>
           </View>
           {title ? (
             <View style={styles.titleBlock}>
-              {eyebrow ? (
-                <Text variant="footnote" color="textSecondary">
-                  {eyebrow}
+              <View style={styles.titleRow}>
+                <Text variant="largeTitle" role="heading" aria-level={1} style={styles.title}>
+                  {title}
+                </Text>
+                {/* Own wrapper: GradeBadge aligns itself to the top, so center the box around it. */}
+                {titleRight ? <View>{titleRight}</View> : null}
+              </View>
+              {subtitle ? (
+                <Text variant="subhead" color="textSecondary">
+                  {subtitle}
                 </Text>
               ) : null}
-              <Text variant="largeTitle" role="heading" aria-level={1}>
-                {title}
-              </Text>
             </View>
           ) : null}
           {children}
         </View>
       </ScrollView>
+      {tabBarInset ? (
+        // Scroll-edge effect behind the floating tab bar, so rows scrolling under the glass
+        // fade out instead of showing through its labels.
+        <View
+          pointerEvents="none"
+          style={[
+            styles.tabEdge,
+            {
+              height: bottomGap,
+              backgroundImage: `linear-gradient(0deg, ${withAlpha(colors.bg, 1)} 35%, ${withAlpha(colors.bg, 0)} 100%)`,
+            },
+          ]}
+        />
+      ) : null}
       {footer ? (
         <View
+          onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
           style={[
             styles.footer,
             {
-              backgroundColor: colors.bg,
-              borderColor: colors.hairline,
+              // Scroll-edge effect: content fades out under the floating buttons instead of
+              // being cut by a hard bar.
+              backgroundImage: `linear-gradient(0deg, ${withAlpha(colors.bg, 1)} 55%, ${withAlpha(colors.bg, 0)} 100%)`,
               paddingBottom: insets.bottom + spacing.sm,
             },
           ]}
@@ -85,23 +118,20 @@ export function DemoScreen({
   );
 }
 
-function BackButton() {
+// iOS 26 navigation: a round glass button with a chevron, not a text link.
+export function BackButton({ onPress, label = 'Back' }: { onPress?: () => void; label?: string }) {
   return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel="Back"
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/_dev/demo'))}
-      style={styles.back}
-    >
-      {/* A text chevron keeps the demo free of an icon dependency. */}
-      <Text variant="headline" aria-hidden>
-        ‹ Back
-      </Text>
-    </PressableScale>
+    <HeaderButton
+      icon="chevron-back"
+      label={label}
+      onPress={
+        onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/_dev/demo')))
+      }
+    />
   );
 }
 
-function SampleTag() {
+export function SampleTag() {
   const { colors } = useTheme();
   return (
     <View style={[styles.tag, { borderColor: colors.controlEdge }]}>
@@ -123,12 +153,6 @@ const styles = StyleSheet.create({
     minHeight: touch.min,
   },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  back: {
-    minHeight: touch.min,
-    paddingRight: spacing.md,
-    justifyContent: 'center',
-    borderRadius: radii.full,
-  },
   tag: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
@@ -137,9 +161,15 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   titleBlock: { gap: spacing.xxs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  title: { flexShrink: 1 },
+  tabEdge: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   footer: {
-    borderTopWidth: borderWidth.hairline,
-    paddingTop: spacing.sm,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: spacing.xl,
     paddingHorizontal: spacing.screen,
   },
   footerInner: { gap: spacing.xs },

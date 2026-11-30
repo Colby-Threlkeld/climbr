@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Button, Chip, Material, Slider, Text } from '@/components/ui';
+import { Button, ListRow, ListSection, Material, Slider, Text } from '@/components/ui';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { formatTimestamp } from '@/dev/demo/format';
 import { Group } from '@/dev/demo/Group';
@@ -22,7 +22,7 @@ export default function Trim() {
   return (
     <DemoScreen
       title="Trim your climb"
-      eyebrow="Technique Review"
+      subtitle="Technique Review"
       footer={
         <Button
           label="Analyze climb"
@@ -66,7 +66,15 @@ export default function Trim() {
         title="Compare with suggested beta"
         note="Link this video to the route you scanned, and feedback can point at specific moves."
       >
-        <Chip label="Yellow problem · V4 · yesterday" selected={linked} onToggle={setLinked} />
+        <ListSection>
+          <ListRow
+            label="Yellow problem"
+            detail="V4 · yesterday"
+            choice={{ role: 'checkbox', on: linked }}
+            accessibilityLabel="Link to yellow problem, V4, yesterday"
+            onPress={() => setLinked(!linked)}
+          />
+        </ListSection>
       </Group>
     </DemoScreen>
   );

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { spacing } from '@/theme/tokens';
@@ -31,10 +31,25 @@ export function Group({
   );
 }
 
-// Wrapping row of chips.
-export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+// Give this to each Chip for an even 4-column grid (months, grades) instead of a ragged wrap.
+export const chipGridCell: ViewStyle = {
+  flexGrow: 1,
+  flexBasis: '21%',
+  paddingHorizontal: spacing.xxs,
+};
+
+// Wrapping row of chips. `single` = pick one (use it with Chip's own `single`).
+export function ChipRow({
+  label,
+  single = false,
+  children,
+}: {
+  label: string;
+  single?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <View style={styles.chips} aria-label={label}>
+    <View style={styles.chips} role={single ? 'radiogroup' : 'group'} aria-label={label}>
       {children}
     </View>
   );

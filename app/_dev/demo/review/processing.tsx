@@ -18,7 +18,8 @@ export default function Processing() {
   return (
     <DemoScreen
       title="Analyzing your climb"
-      eyebrow="Technique Review"
+      subtitle="Technique Review"
+      headerRight={<StatePicker value={state} onChange={setState} states={['loading', 'error']} />}
       footer={
         <Button
           label="Keep climbing"
@@ -27,7 +28,6 @@ export default function Processing() {
         />
       }
     >
-      <StatePicker value={state} onChange={setState} states={['loading', 'error']} />
       {state === 'loading' ? (
         <>
           <LoadingPanel

@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Chip, Text, TextField } from '@/components/ui';
 import { ageOn, useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
+import { chipGridCell, ChipRow } from '@/dev/demo/Group';
 import { spacing } from '@/theme/tokens';
 
 // Screen 2a: month + year only (decision G2a). Under 13 → block; 13–17 → guardian (G2b).
@@ -50,20 +51,22 @@ export default function BirthDate() {
         Month and year only. We ask because climbers under 18 need a guardian&apos;s OK, and we
         never show it on your profile.
       </Text>
-      <View style={styles.group} role="radiogroup" aria-label="Birth month">
+      <View style={styles.group}>
         <Text variant="subhead" color="textSecondary">
           Month
         </Text>
-        <View style={styles.chips}>
+        <ChipRow label="Birth month" single>
           {monthNames.map((name, i) => (
             <Chip
               key={name}
               label={name}
               selected={month === i + 1}
               onToggle={() => setMonth(i + 1)}
+              single
+              style={chipGridCell}
             />
           ))}
-        </View>
+        </ChipRow>
       </View>
       <TextField
         label="Year"
@@ -84,5 +87,4 @@ export default function BirthDate() {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 });
