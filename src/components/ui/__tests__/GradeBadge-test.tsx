@@ -24,11 +24,11 @@ describe('<GradeBadge />', () => {
     expect(screen.getByText('V?')).toBeTruthy();
   });
 
-  it('never uses orange text', async () => {
+  it('never uses blue text', async () => {
     await render(<GradeBadge grade="V10" size="lg" />);
     const color = StyleSheet.flatten(screen.getByText('V10').props.style).color;
     expect(color).toBe(colors.light.textPrimary);
-    expect(color).not.toBe(brand.orange);
+    expect(color).not.toBe(brand.blue);
   });
 
   it('uses only textPrimary on glass, even when empty (decision D1)', async () => {

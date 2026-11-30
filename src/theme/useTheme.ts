@@ -1,5 +1,6 @@
 import { useColorScheme } from 'react-native';
 
+import { useSchemeOverride } from './schemeOverride';
 import { colors, type ColorScheme, type ThemeColors } from './tokens';
 
 export type Theme = {
@@ -14,7 +15,9 @@ export function themeFor(scheme: ColorScheme): Theme {
 }
 
 // Follows the device setting (prefers-color-scheme on web). Anything other than
-// "dark" (including unknown/null) falls back to light. A manual toggle comes later.
+// "dark" (including unknown/null) falls back to light. A manual choice wins over the device;
+// today only the dev demo's toggle sets one (schemeOverride.ts).
 export function useTheme(): Theme {
-  return themeFor(useColorScheme() === 'dark' ? 'dark' : 'light');
+  const device = useColorScheme() === 'dark' ? 'dark' : 'light';
+  return themeFor(useSchemeOverride() ?? device);
 }

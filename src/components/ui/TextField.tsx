@@ -11,19 +11,22 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'keyboardType' | 'in
   error?: string;
   // Number pad on phones (native keyboardType + web inputMode), e.g. height/wingspan in cm.
   numeric?: boolean;
+  // Email keyboard (with @ and .) and no auto-capitals, autocorrect or spellcheck.
+  email?: boolean;
 };
 
 export function TextField({
   label,
   error,
   numeric = false,
+  email = false,
   onFocus,
   onBlur,
   ...rest
 }: TextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
-  // Ink/cream focus ring, not orange: orange on cream misses the 3:1 a focus ring needs.
+  // Ink/mist focus ring, not blue: one ring color that reads on every surface.
   // At rest the field is a white (surface) well with a visible controlEdge, so it can't be
   // mistaken for a chalk-filled chip or button.
   const ringColor = error ? colors.danger : focused ? colors.focusRing : colors.controlEdge;
@@ -40,8 +43,11 @@ export function TextField({
       <TextInput
         // Screen readers announce the label and, if present, the error with the field.
         accessibilityLabel={error ? `${label}, ${error}` : label}
-        keyboardType={numeric ? 'decimal-pad' : 'default'}
-        inputMode={numeric ? 'decimal' : 'text'}
+        keyboardType={numeric ? 'decimal-pad' : email ? 'email-address' : 'default'}
+        inputMode={numeric ? 'decimal' : email ? 'email' : 'text'}
+        autoCapitalize={email ? 'none' : undefined}
+        autoCorrect={email ? false : undefined}
+        spellCheck={email ? false : undefined}
         placeholderTextColor={colors.textSecondary}
         onFocus={(e) => {
           setFocused(true);

@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { Grade } from '@/components/ui';
 
@@ -13,13 +13,13 @@ export type DemoProfile = {
   heightCm: number;
   wingspanCm: number | null; // null = skipped → treated as height (ape index 0)
   units: Units;
-  experience: 'new' | '1-3y' | '3y+';
+  experience: 'new' | '1-3y' | '3y+' | null; // null = not answered yet
   grade: Grade | null;
   gym: string | null;
   strengths: string[];
   weaknesses: string[];
   goals: string[];
-  hand: 'left' | 'right' | 'unsure';
+  hand: 'left' | 'right' | 'unsure' | null;
   injuries: string[];
   injuryNote: string;
   disclaimerAccepted: boolean;
@@ -68,17 +68,22 @@ export function ageOn(today: Date, year: number, month: number): number {
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState(defaultProfile);
+  // Stable identity, so screens can call it from an effect without re-running it each edit.
+  const update = useCallback(
+    (patch: Partial<DemoProfile>) => setProfile((p) => ({ ...p, ...patch })),
+    [],
+  );
   const value = useMemo<Ctx>(
     () => ({
       profile,
-      update: (patch) => setProfile((p) => ({ ...p, ...patch })),
+      update,
       reset: () => setProfile(defaultProfile),
       age:
         profile.birthYear && profile.birthMonth
           ? ageOn(new Date(), profile.birthYear, profile.birthMonth)
           : null,
     }),
-    [profile],
+    [profile, update],
   );
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }

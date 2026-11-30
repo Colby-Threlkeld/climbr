@@ -54,7 +54,7 @@ export function Material({
   const glass = material[scheme][variant];
   return (
     <GlassView
-      glassEffectStyle={variant === 'thin' ? 'clear' : 'regular'}
+      glassEffectStyle={variant === 'sheet' ? 'regular' : 'clear'}
       tintColor={withAlpha(glass.tint, glass.alpha)}
       colorScheme={scheme}
       style={[styles.clip, style]}

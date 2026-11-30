@@ -6,6 +6,9 @@ import {
   Button,
   Card,
   GradeBadge,
+  Icon,
+  ListRow,
+  ListSection,
   PressableScale,
   SegmentedControl,
   Sheet,
@@ -16,71 +19,105 @@ import { useDemo } from '@/dev/demo/DemoContext';
 import { pillarHistory, pillars } from '@/dev/demo/data';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { formatApeIndex, formatLength } from '@/dev/demo/format';
-import { Group } from '@/dev/demo/Group';
-import { borderWidth, radii, size, spacing, touch } from '@/theme/tokens';
+import { radii, size, spacing, touch, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const experienceLabel = { new: 'Under 1 year', '1-3y': '1–3 years', '3y+': '3+ years' } as const;
 
-// Profile tab (screen 16): body, climbing, progress, settings, feedback, privacy, delete.
+// Profile tab (screen 16), laid out like Apple's Settings and Health profile: an identity
+// header, a card of big rounded body stats, then inset grouped lists. Destructive last, alone.
 export default function Profile() {
   const { profile, update } = useDemo();
   const toast = useToast();
+  const { colors } = useTheme();
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [retention, setRetention] = useState<'30d' | 'keep' | 'now'>('30d');
   const u = profile.units;
   const wingspan = profile.wingspanCm ?? profile.heightCm;
+  const summary = [profile.grade && `Sends ${profile.grade}`, profile.gym]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <DemoScreen title="Profile" back={false} tabBarInset>
-      <Card style={styles.card}>
-        <View style={styles.cardHead}>
-          <Text variant="title2" role="heading" aria-level={2}>
+      <View style={styles.identity}>
+        <View style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}>
+          <Icon name="person" size="lg" color={colors.textSecondary} />
+        </View>
+        <View style={styles.identityText}>
+          <Text variant="title3">Your climber profile</Text>
+          <Text variant="subhead" color="textSecondary">
+            {summary || 'Finish onboarding to personalize your beta'}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHead}>
+          <Text variant="headline" role="heading" aria-level={2}>
             Body
           </Text>
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Edit body measurements"
-            onPress={() => router.push('/_dev/demo/onboarding/body')}
+            onPress={() => router.push('/_dev/demo/onboarding?edit=body')}
             style={styles.inlineAction}
           >
-            <Text variant="headline">Edit</Text>
+            <Text variant="body" color="tint">
+              Edit
+            </Text>
           </PressableScale>
         </View>
-        <View style={styles.stats}>
+        <Card style={styles.stats}>
           <Stat label="Height" value={formatLength(profile.heightCm, u)} />
-          <Stat
-            label="Wingspan"
-            value={profile.wingspanCm ? formatLength(wingspan, u) : 'Not set'}
-          />
+          <View style={[styles.divider, { backgroundColor: colors.hairline }]} />
+          <Stat label="Wingspan" value={profile.wingspanCm ? formatLength(wingspan, u) : '—'} />
+          <View style={[styles.divider, { backgroundColor: colors.hairline }]} />
           <Stat label="Ape index" value={formatApeIndex(profile.heightCm, wingspan, u)} />
-        </View>
-        <Button
-          label="Estimate wingspan from a photo"
-          variant="secondary"
-          onPress={() => setEstimateOpen(true)}
-        />
-      </Card>
-
-      <Card style={styles.card}>
-        <Text variant="title2" role="heading" aria-level={2}>
-          Climbing
-        </Text>
-        <Line label="Experience" value={experienceLabel[profile.experience]} />
-        <Line label="Hardest recent send" value={<GradeBadge grade={profile.grade} />} />
-        <Line label="Home gym" value={profile.gym ?? 'Not set'} />
-      </Card>
-
-      <Group title="Progress" note="Technique pillars over your last 4 reviews.">
-        <Card style={styles.card}>
-          {pillars.map((p) => (
-            <PillarTrend key={p.key} label={p.label} scores={pillarHistory[p.key]} />
-          ))}
         </Card>
-      </Group>
+        <ListSection>
+          <ListRow
+            icon="camera"
+            iconColor="blue"
+            label="Estimate wingspan from a photo"
+            onPress={() => setEstimateOpen(true)}
+          />
+        </ListSection>
+      </View>
 
-      <Group title="Settings">
+      <ListSection header="Climbing">
+        <ListRow
+          icon="time"
+          iconColor="indigo"
+          label="Experience"
+          value={profile.experience ? experienceLabel[profile.experience] : 'Not set'}
+        />
+        <ListRow
+          icon="trophy"
+          iconColor="green"
+          label="Hardest recent send"
+          value={<GradeBadge grade={profile.grade} />}
+        />
+        <ListRow
+          icon="location"
+          iconColor="teal"
+          label="Home gym"
+          value={profile.gym ?? 'Not set'}
+          onPress={() => toast({ message: 'Gym picker (demo).' })}
+        />
+      </ListSection>
+
+      <ListSection header="Progress" footer="Technique pillars over your last 4 reviews.">
+        {pillars.map((p) => (
+          <PillarTrend key={p.key} label={p.label} scores={pillarHistory[p.key]} />
+        ))}
+      </ListSection>
+
+      <View style={styles.section}>
+        <Text variant="headline" role="heading" aria-level={2} style={styles.indent}>
+          Units
+        </Text>
         <SegmentedControl
           accessibilityLabel="Units"
           options={[
@@ -90,7 +127,10 @@ export default function Profile() {
           value={u}
           onChange={(units) => update({ units })}
         />
-        <Text variant="subhead" color="textSecondary">
+      </View>
+
+      <View style={styles.section}>
+        <Text variant="headline" role="heading" aria-level={2} style={styles.indent}>
           Keep videos
         </Text>
         <SegmentedControl
@@ -103,19 +143,26 @@ export default function Profile() {
           value={retention}
           onChange={setRetention}
         />
-        <View>
-          <Row
-            label="Send feedback"
-            onPress={() => toast({ message: 'Feedback form (demo).' })}
-            first
-          />
-          <Row
-            label="Privacy & data"
-            onPress={() => toast({ message: 'Privacy & data (demo).' })}
-          />
-          <Row label="Delete account" onPress={() => setDeleteOpen(true)} />
-        </View>
-      </Group>
+      </View>
+
+      <ListSection>
+        <ListRow
+          icon="chatbubble-ellipses"
+          iconColor="blue"
+          label="Send feedback"
+          onPress={() => toast({ message: 'Feedback form (demo).' })}
+        />
+        <ListRow
+          icon="lock-closed"
+          iconColor="gray"
+          label="Privacy & data"
+          onPress={() => toast({ message: 'Privacy & data (demo).' })}
+        />
+      </ListSection>
+
+      <ListSection>
+        <ListRow label="Delete account" destructive onPress={() => setDeleteOpen(true)} />
+      </ListSection>
 
       <Sheet
         visible={estimateOpen}
@@ -138,19 +185,19 @@ export default function Profile() {
           variant="secondary"
           onPress={() => {
             setEstimateOpen(false);
-            router.push('/_dev/demo/onboarding/body');
+            router.push('/_dev/demo/onboarding?edit=body');
           }}
         />
       </Sheet>
 
-      {/* Destructive actions confirm first (and never use orange: it's not a primary action). */}
+      {/* Destructive actions confirm first (and never use blue: it's not a primary action). */}
       <Sheet visible={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete your account?">
         <Text variant="body" color="textSecondary">
           This deletes your profile, scans, videos and feedback. It can&apos;t be undone.
         </Text>
         <Button
           label="Delete account"
-          variant="secondary"
+          variant="destructive"
           onPress={() => {
             setDeleteOpen(false);
             toast({ message: 'Account deleted (demo, nothing was stored).', tone: 'success' });
@@ -162,29 +209,27 @@ export default function Profile() {
   );
 }
 
+// Fitness-style stat: small label, big rounded number, its unit small beside it ("175 cm").
 function Stat({ label, value }: { label: string; value: string }) {
+  const match = /^(.*\d)\s+([a-z]+)$/i.exec(value);
   return (
-    <View style={styles.stat}>
+    <View style={styles.stat} accessible aria-label={`${label}: ${value}`}>
       <Text variant="footnote" color="textSecondary">
         {label}
       </Text>
-      <Text variant="numeric">{value}</Text>
-    </View>
-  );
-}
-
-function Line({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <View style={styles.line}>
-      <Text variant="body" color="textSecondary">
-        {label}
+      <Text variant="stat" numberOfLines={1}>
+        {match ? match[1] : value}
+        {match ? (
+          <Text variant="subhead" color="textSecondary">
+            {` ${match[2]}`}
+          </Text>
+        ) : null}
       </Text>
-      {typeof value === 'string' ? <Text variant="body">{value}</Text> : value}
     </View>
   );
 }
 
-// One pillar: four session bars (oldest → newest) and the latest score with its change.
+// One pillar row: label and change, four session bars (oldest → newest), latest score.
 function PillarTrend({ label, scores }: { label: string; scores: number[] }) {
   const { colors } = useTheme();
   const latest = scores[scores.length - 1];
@@ -196,7 +241,7 @@ function PillarTrend({ label, scores }: { label: string; scores: number[] }) {
       aria-label={`${label}: ${latest} out of 100, ${change >= 0 ? 'up' : 'down'} ${Math.abs(change)} over 4 reviews`}
     >
       <View style={styles.trendText}>
-        <Text variant="subhead">{label}</Text>
+        <Text variant="body">{label}</Text>
         <Text variant="footnote" color="textSecondary">
           {change >= 0 ? '+' : '−'}
           {Math.abs(change)} since first review
@@ -211,66 +256,54 @@ function PillarTrend({ label, scores }: { label: string; scores: number[] }) {
               {
                 // 30–100 baseline: scores cluster there, and a 0–100 scale hid the change.
                 height: (size.thumbnail / 2) * Math.max(0.15, (s - 30) / 70),
-                // Only the latest session is ink; earlier ones step back.
-                backgroundColor: i === scores.length - 1 ? colors.textPrimary : colors.controlEdge,
+                // Only the latest session is tinted; earlier ones step back.
+                backgroundColor: i === scores.length - 1 ? colors.tint : colors.surfaceAlt,
               },
             ]}
           />
         ))}
       </View>
-      <Text variant="numeric" style={styles.score}>
+      <Text variant="headline" style={styles.score}>
         {latest}
       </Text>
     </View>
   );
 }
 
-function Row({
-  label,
-  onPress,
-  first = false,
-}: {
-  label: string;
-  onPress: () => void;
-  first?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={[
-        styles.row,
-        !first && { borderTopWidth: borderWidth.hairline, borderColor: colors.hairline },
-      ]}
-    >
-      <Text variant="body">{label}</Text>
-      <Text variant="body" color="textSecondary" aria-hidden>
-        ›
-      </Text>
-    </PressableScale>
-  );
-}
-
 const styles = StyleSheet.create({
-  card: { gap: spacing.md },
-  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  inlineAction: {
-    minHeight: touch.min,
-    paddingHorizontal: spacing.xs,
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  avatar: {
+    width: size.avatar,
+    height: size.avatar,
+    borderRadius: radii.full,
+    alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.control,
   },
-  stats: { flexDirection: 'row', justifyContent: 'space-between' },
-  stat: { gap: spacing.xxs },
-  line: {
+  identityText: { flex: 1, gap: spacing.xxs },
+  section: { gap: spacing.xs },
+  sectionHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    minHeight: touch.min - spacing.xs,
+    paddingLeft: spacing.md,
   },
-  trend: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  indent: { paddingHorizontal: spacing.md },
+  inlineAction: {
+    minHeight: touch.min,
+    paddingHorizontal: spacing.sm,
+    justifyContent: 'center',
+    borderRadius: radii.control,
+  },
+  stats: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stat: { flex: 1, gap: spacing.xxs },
+  divider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
+  trend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
   trendText: { flex: 1, gap: spacing.xxs },
   bars: {
     flexDirection: 'row',
@@ -279,11 +312,5 @@ const styles = StyleSheet.create({
     height: size.thumbnail / 2,
   },
   bar: { width: spacing.xs, borderRadius: radii.full },
-  score: { minWidth: spacing.xxl, textAlign: 'right' },
-  row: {
-    minHeight: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+  score: { minWidth: spacing.xl, textAlign: 'right', fontVariant: type.numeric.fontVariant },
 });

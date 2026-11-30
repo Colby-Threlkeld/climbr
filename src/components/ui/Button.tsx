@@ -1,23 +1,21 @@
 import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import {
-  borderWidth,
-  prominent,
-  radii,
-  spacing,
-  touch,
-  type,
-  type ThemeColors,
-} from '@/theme/tokens';
+import { liquid, prominent, radii, spacing, touch, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-import { Material } from './Material';
+import { GlassLayer, type GlassTone } from './GlassLayer';
+import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text, type TextColor } from './Text';
 
-// `glass` is for controls floating over a photo or video (decision D1), never in forms.
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'glass';
+// Liquid Glass buttons (decision D1, amended Nov 29 2026), modeled on iOS 26:
+//   primary   - solid, flat blue (the icon blue), the one main action per screen
+//   secondary - clear glass (Apple's `.glass` button style)
+//   glass     - the same clear glass, for controls floating over a photo or video
+//   ghost     - text only (Apple's plain button), for a quiet second option
+//   destructive - red label on a gray fill, only inside a confirmation (Apple's delete style)
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'glass' | 'destructive';
 
 export type ButtonProps = {
   label: string;
@@ -25,28 +23,34 @@ export type ButtonProps = {
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
-  // Primary is the 56 pt lit capsule by default. `compact` keeps it at 48 pt when it shares a
-  // row with smaller controls (e.g. next to a glass button over a photo), so the row lines up.
+  // Primary is the 56 pt prominent capsule by default. `compact` keeps it at 48 pt when it
+  // shares a row with smaller controls (e.g. next to a glass button over a photo).
   compact?: boolean;
+  // Shown after the label (e.g. a chevron on a picker). With `iconOnly` it replaces the label,
+  // which stays the screen-reader name.
+  icon?: IconName;
+  iconOnly?: boolean;
   // Defaults to `label`; set it when the visible label is ambiguous out of context ("Edit").
   accessibilityLabel?: string;
   accessibilityHint?: string;
   style?: ViewStyle;
 };
 
-// Primary = orange fill with INK text (white on orange fails contrast, CLAUDE.md rule 10).
-// Secondary is an OUTLINED pill, not a beige fill: chips and fields already use fills, and a
-// third look-alike fill made every control family read the same (UI overhaul, Nov 2026).
-type Look = { bg: keyof ThemeColors | null; text: TextColor; edge?: keyof ThemeColors };
+// Primary is solid with WHITE text (CLAUDE.md rule 10). Its label is 20 pt bold, which counts
+// as large text, because white on dark mode's brighter blue is ~3.3:1 (large text needs 3:1).
+type Look = { glass: GlassTone | null; text: TextColor };
 const variants: Record<ButtonVariant, Look> = {
-  primary: { bg: 'accent', text: 'onAccent' },
-  secondary: { bg: null, text: 'textPrimary', edge: 'controlEdge' },
-  ghost: { bg: null, text: 'textPrimary' },
-  glass: { bg: null, text: 'textPrimary' },
+  primary: { glass: null, text: 'onAccent' },
+  secondary: { glass: 'clear', text: 'textPrimary' },
+  glass: { glass: 'clear', text: 'textPrimary' },
+  ghost: { glass: null, text: 'textPrimary' },
+  // Solid, not glass: red has no contrast floor on glass. 20 pt bold = large text (3:1).
+  destructive: { glass: null, text: 'danger' },
 };
-// Disabled is its own designed look (quiet chalk fill, secondary text) rather than a faded
-// version of the variant: 40% orange read as an off-brand salmon. Glass keeps its own look.
-const disabledLook: Look = { bg: 'surfaceAlt', text: 'textSecondary' };
+// Disabled is clear glass with a quiet label: glass is never faded (D1), and a faded blue
+// reads as broken rather than unavailable. Inactive controls are exempt from WCAG contrast, so the secondary
+// label is allowed here (and only here) on glass.
+const disabledLook: Look = { glass: 'clear', text: 'textSecondary' };
 
 export function Button({
   label,
@@ -55,18 +59,21 @@ export function Button({
   disabled = false,
   loading = false,
   compact = false,
+  icon,
+  iconOnly = false,
   accessibilityLabel,
   accessibilityHint,
   style,
 }: ButtonProps) {
   const { colors, scheme } = useTheme();
   const inactive = disabled || loading;
-  const v = disabled && variant !== 'glass' ? disabledLook : variants[variant];
+  const v = disabled && variant !== 'ghost' ? disabledLook : variants[variant];
   const isPrimary = variant === 'primary';
+  const solid = isPrimary && !disabled;
+  const isDestructive = variant === 'destructive';
+  const iconColor = colors[v.text === 'inverse' ? 'bg' : v.text];
 
   return (
-    // Every variant presses the same way: a spring shrink on touch-down (PressableScale).
-    // Glass can't be dimmed (decision D1), and one rule for all buttons feels like one material.
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -81,35 +88,41 @@ export function Button({
         haptics.tap();
         onPress();
       }}
-      dimmed={disabled && variant === 'glass'}
-      hoverWash={variant !== 'glass'}
+      glass={v.glass !== null}
+      darkenOnPress={solid}
+      // Ghost dims when disabled (it's text, not glass); glass never does.
+      dimmed={disabled && v.glass === null}
       style={[
         styles.base,
-        { backgroundColor: v.bg ? colors[v.bg] : 'transparent' },
-        v.edge && { borderWidth: borderWidth.hairline, borderColor: colors[v.edge] },
-        // The one orange action per screen is taller and lit from above, resting on a soft orange
-        // shadow (decision D1, amended): solid and opaque, never blurred or translucent.
         isPrimary && !compact && styles.prominent,
-        isPrimary &&
-          !disabled && { backgroundImage: prominent.light, boxShadow: prominent.shadow[scheme] },
-        variant === 'glass' && styles.clip,
+        isPrimary && compact && styles.compact,
+        iconOnly && styles.iconOnly,
+        isDestructive && !disabled && { backgroundColor: colors.surfaceAlt },
+        solid && { backgroundColor: colors.accent },
+        // Only glass floats; the solid button is flat.
+        !disabled && v.glass === 'clear' && { boxShadow: liquid.lift[scheme] },
         style,
       ]}
     >
-      {variant === 'glass' ? (
-        <Material variant="thin" style={[StyleSheet.absoluteFill, styles.glassShape]} />
-      ) : null}
+      {v.glass ? <GlassLayer tone={v.glass} /> : null}
       {/* Label stays rendered (invisible) while loading so the button keeps its width. */}
-      <View style={loading ? styles.hidden : null}>
-        {/* Primary is bold so ink holds its own on bright orange; ghost is regular weight so
+      <View style={[styles.content, loading && styles.hidden]}>
+        {/* Primary is bold so the label holds its own on the blue; ghost is regular weight so
             a text button next to it never competes with the main action. */}
-        <Text
-          variant={variant === 'ghost' ? 'body' : 'headline'}
-          color={v.text}
-          style={isPrimary ? styles.prominentLabel : null}
-        >
-          {label}
-        </Text>
+        {iconOnly && icon ? null : (
+          <Text
+            variant={
+              variant === 'ghost' ? 'body' : isPrimary || isDestructive ? 'title3' : 'headline'
+            }
+            color={v.text}
+            // Beside an icon the label stays on one line, so the pair never breaks apart.
+            numberOfLines={icon ? 1 : undefined}
+            style={[styles.label, (isPrimary || isDestructive) && styles.prominentLabel]}
+          >
+            {label}
+          </Text>
+        )}
+        {icon ? <Icon name={icon} size={iconOnly ? 'md' : 'sm'} color={iconColor} /> : null}
       </View>
       {loading ? (
         <View style={[StyleSheet.absoluteFill, styles.center]}>
@@ -124,7 +137,7 @@ const styles = StyleSheet.create({
   base: {
     minHeight: touch.min,
     paddingHorizontal: spacing.xl,
-    borderRadius: radii.full, // pills: Chalk & Glass
+    borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -133,10 +146,18 @@ const styles = StyleSheet.create({
     minWidth: prominent.minWidth,
     paddingHorizontal: spacing.xxl,
   },
+  // Tighter sides make room for the 20 pt label, so a row of controls still fits a phone.
+  compact: { paddingHorizontal: spacing.md },
+  iconOnly: { width: touch.min, paddingHorizontal: 0 },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    maxWidth: '100%',
+  },
+  label: { flexShrink: 1, textAlign: 'center' },
   prominentLabel: { fontWeight: type.title2.fontWeight },
   center: { alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
-  clip: { overflow: 'hidden' },
-  // Material needs the radius itself (not just the parent clip) so web blur corners round.
-  glassShape: { borderRadius: radii.full },
 });

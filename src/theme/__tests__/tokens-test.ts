@@ -10,6 +10,7 @@ import {
   touch,
   type,
 } from '../tokens';
+import { contrastRatio, hexToRgb } from '../contrast';
 import { themeFor } from '../useTheme';
 
 // Expected values are copied from docs/design/design-system.md. If this test fails,
@@ -17,22 +18,24 @@ import { themeFor } from '../useTheme';
 describe('tokens match the design system', () => {
   it('brand colors', () => {
     expect(brand).toEqual({
-      cream: '#F4EFE6',
-      ink: '#141414',
-      orange: '#FF5A1F',
       white: '#FFFFFF',
+      ink: '#141414',
+      blue: '#0A5CD8',
+      blueDark: '#4C8DF6',
+      mist: '#F5F5F7',
     });
   });
 
   it('light + dark semantic colors', () => {
     expect(colors.light).toEqual({
-      bg: '#F4EFE6',
+      bg: '#F2F2F7',
       surface: '#FFFFFF',
-      surfaceAlt: '#EAE3D6',
+      surfaceAlt: '#E9E9EE',
       textPrimary: '#141414',
-      textSecondary: '#5C574F',
-      accent: '#FF5A1F',
-      onAccent: '#141414',
+      textSecondary: '#636366',
+      tint: '#0A5CD8',
+      accent: '#0A5CD8',
+      onAccent: '#FFFFFF',
       success: '#1F9D55',
       warning: '#C98A00',
       danger: '#D92D20',
@@ -42,20 +45,21 @@ describe('tokens match the design system', () => {
       focusRing: '#141414',
     });
     expect(colors.dark).toEqual({
-      bg: '#141414',
-      surface: '#1F1E1C',
-      surfaceAlt: '#2A2926',
-      textPrimary: '#F4EFE6',
-      textSecondary: '#B5AEA2',
-      accent: '#FF5A1F',
-      onAccent: '#141414',
+      bg: '#000000',
+      surface: '#1C1C1E',
+      surfaceAlt: '#2C2C2E',
+      textPrimary: '#F5F5F7',
+      textSecondary: '#98989F',
+      tint: '#4C8DF6',
+      accent: '#4C8DF6',
+      onAccent: '#FFFFFF',
       success: '#34C26F',
       warning: '#F2B233',
       danger: '#F2574B',
       scrim: 'rgba(0, 0, 0, 0.6)',
-      hairline: 'rgba(244, 239, 230, 0.1)',
-      controlEdge: 'rgba(244, 239, 230, 0.28)',
-      focusRing: '#F4EFE6',
+      hairline: 'rgba(245, 245, 247, 0.1)',
+      controlEdge: 'rgba(245, 245, 247, 0.28)',
+      focusRing: '#F5F5F7',
     });
   });
 
@@ -71,7 +75,7 @@ describe('tokens match the design system', () => {
       unselectedColor: 'rgba(255, 255, 255, 0.45)',
     });
     expect(overlay.skeleton).toEqual({ color: '#FFFFFF', opacity: 0.7 });
-    expect(overlay.ghost).toEqual({ color: '#FF5A1F', opacity: 0.55 });
+    expect(overlay.ghost).toEqual({ color: '#0A5CD8', opacity: 0.55 });
   });
 
   it('spacing, radii, touch, motion', () => {
@@ -86,7 +90,7 @@ describe('tokens match the design system', () => {
       spacing.xxxl,
     ]).toEqual([4, 8, 12, 16, 20, 24, 32, 40]);
     expect(spacing.screen).toBe(16);
-    expect([radii.control, radii.card, radii.sheet, radii.hero]).toEqual([14, 20, 28, 28]);
+    expect([radii.control, radii.card, radii.sheet, radii.hero]).toEqual([14, 26, 28, 28]);
     expect(touch).toEqual({ min: 48, capture: 76 });
     expect(motion).toEqual({
       screen: 250,
@@ -110,13 +114,18 @@ describe('tokens match the design system', () => {
       ]),
     );
     expect(scale).toEqual({
-      display: [40, 44, '800', -0.8],
+      display: [40, 46, '700', -0.8],
       largeTitle: [34, 41, '700', -0.6],
+      title1: [28, 34, '700', -0.4],
       title2: [22, 28, '700', -0.3],
+      title3: [20, 25, '600', -0.3],
       headline: [17, 22, '600', -0.2],
       body: [17, 22, '400', -0.2],
       subhead: [15, 20, '400', -0.1],
+      callout: [16, 21, '400', -0.2],
       footnote: [13, 18, '400', 0],
+      caption: [12, 16, '400', 0],
+      stat: [28, 34, '700', -0.4],
       numeric: [17, 22, '600', 0],
     });
     expect(type.numeric.fontVariant).toEqual(['tabular-nums']);
@@ -125,16 +134,35 @@ describe('tokens match the design system', () => {
 });
 
 describe('dark mode', () => {
-  it('flips cream and ink', () => {
+  it('grouped layout: white cards on a gray page, dark cards on black', () => {
     const light = themeFor('light').colors;
     const dark = themeFor('dark').colors;
-    expect(light.bg).toBe(dark.textPrimary);
-    expect(light.textPrimary).toBe(dark.bg);
+    expect(light.surface).toBe(brand.white);
+    expect(light.textPrimary).toBe(brand.ink);
+    expect(dark.textPrimary).toBe(brand.mist);
   });
 
-  it('keeps the accent and text-on-accent identical', () => {
-    expect(themeFor('dark').colors.accent).toBe(themeFor('light').colors.accent);
-    expect(themeFor('dark').colors.onAccent).toBe(themeFor('light').colors.onAccent);
+  // Secondary text and blue glyphs/links must read on every surface they sit on.
+  for (const scheme of ['light', 'dark'] as const) {
+    it(`${scheme}: textSecondary and tint pass AA on page, card and fill`, () => {
+      const c = themeFor(scheme).colors;
+      for (const bg of [c.bg, c.surface, c.surfaceAlt]) {
+        expect(contrastRatio(hexToRgb(c.textSecondary), hexToRgb(bg))).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const bg of [c.bg, c.surface]) {
+        expect(contrastRatio(hexToRgb(c.tint), hexToRgb(bg))).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+
+  it('the main button is exactly the icon blue, and its 20 pt bold label passes AA large', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const c = themeFor(scheme).colors;
+      expect(c.accent).toBe(c.tint);
+      expect(contrastRatio(hexToRgb(c.onAccent), hexToRgb(c.accent))).toBeGreaterThanOrEqual(3);
+    }
+    // WCAG "large text" = bold and at least 14 pt (18.66 px).
+    expect(type.title3.fontSize).toBeGreaterThanOrEqual(18.66);
   });
 
   it('reports isDark', () => {

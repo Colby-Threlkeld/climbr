@@ -1,10 +1,17 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
-import { fontFamily, textScale, type, type ColorToken, type TypeVariant } from '@/theme/tokens';
+import {
+  fontFamily,
+  roundedFamily,
+  textScale,
+  type,
+  type ColorToken,
+  type TypeVariant,
+} from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-// Only colors meant for reading. `accent` is deliberately excluded: never orange body text.
-// `inverse` is text on an ink/cream-inverted fill (selected chips/segments).
+// Only colors meant for reading. `accent` is deliberately excluded: never blue body text.
+// `inverse` is text on an ink/white-inverted fill (selected chips/segments).
 // `danger` is only for form error messages; other status colors are icons and badges only.
 const textColorToken = {
   textPrimary: 'textPrimary',
@@ -12,6 +19,8 @@ const textColorToken = {
   onAccent: 'onAccent',
   inverse: 'bg',
   danger: 'danger',
+  // Short links and labels only ("Edit", the active tab): never paragraphs (rule 10).
+  tint: 'tint',
 } as const satisfies Record<string, ColorToken>;
 
 export type TextColor = keyof typeof textColorToken;
@@ -37,7 +46,11 @@ export function Text({
       style={[
         type[variant],
         { color: theme.colors[textColorToken[color]] },
-        fontFamily ? { fontFamily } : null,
+        variant === 'stat' && roundedFamily
+          ? { fontFamily: roundedFamily }
+          : fontFamily
+            ? { fontFamily }
+            : null,
         style,
       ]}
       {...rest}

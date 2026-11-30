@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   Button,
   Card,
-  Material,
+  GlassLayer,
   PressableScale,
   SegmentedControl,
   Text,
@@ -14,7 +14,7 @@ import {
 import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { WallPhoto } from '@/dev/demo/Overlays';
-import { borderWidth, overlay, prominent, radii, size, spacing, touch } from '@/theme/tokens';
+import { liquid, overlay, radii, size, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 type Mode = 'photo' | 'video';
@@ -46,22 +46,22 @@ export default function Capture() {
 
       <WallPhoto label="Camera preview with a framing guide">
         <FramingGuide />
-        <View style={styles.topChrome}>
-          {/* Glass chrome over the camera (D1): the gym picker and the framing tip. */}
+        <View pointerEvents="box-none" style={styles.topChrome}>
+          {/* Glass over the camera (D1). Centered, so it never covers a framing corner. */}
           <Button
-            label={`${profile.gym ?? 'Pick a gym'} ▾`}
+            label={profile.gym ?? 'Pick a gym'}
+            icon="chevron-down"
             variant="glass"
             onPress={() => toast({ message: 'Gym picker (demo): Chalk Yard, Granite Room…' })}
           />
         </View>
-        <Material variant="regular" style={styles.tip}>
-          <Text variant="footnote">
-            {mode === 'photo'
-              ? 'Stand back and face the wall. Get the whole problem in, floor included.'
-              : 'Prop the phone 3–5 m back with the whole wall in frame. Film only yourself.'}
-          </Text>
-        </Material>
       </WallPhoto>
+      {/* Below the viewfinder, not on it: the floor has to stay visible to frame the problem. */}
+      <Text variant="subhead" color="textSecondary" style={styles.tip}>
+        {mode === 'photo'
+          ? 'Stand back and face the wall. Get the whole problem in, floor included.'
+          : 'Prop the phone 3–5 m back with the whole wall in frame. Film only yourself.'}
+      </Text>
 
       {waitingForGuardian ? (
         <Card style={styles.notice}>
@@ -79,30 +79,18 @@ export default function Capture() {
           disabled={waitingForGuardian}
           aria-disabled={waitingForGuardian}
           onPress={shoot}
-          style={styles.shutterSlot}
-          hoverWash={false}
+          glass
+          style={[styles.shutter, !waitingForGuardian && { boxShadow: liquid.lift[scheme] }]}
         >
+          {/* iOS 26 camera: a clear glass ring around a solid blue core. */}
+          <GlassLayer />
           <View
             style={[
-              styles.shutter,
-              { borderColor: colors.textPrimary },
-              waitingForGuardian && { borderColor: colors.controlEdge },
+              styles.shutterCore,
+              mode === 'video' && styles.recordCore,
+              { backgroundColor: waitingForGuardian ? colors.surfaceAlt : colors.accent },
             ]}
-          >
-            <View
-              style={[
-                styles.shutterCore,
-                waitingForGuardian
-                  ? { backgroundColor: colors.surfaceAlt }
-                  : {
-                      backgroundColor: colors.accent,
-                      backgroundImage: prominent.light,
-                      boxShadow: prominent.shadow[scheme],
-                    },
-                mode === 'video' && styles.recordCore,
-              ]}
-            />
-          </View>
+          />
         </PressableScale>
         <Button
           label={mode === 'photo' ? 'Choose a photo' : 'Choose a video'}
@@ -153,16 +141,15 @@ function FramingGuide() {
 }
 
 const styles = StyleSheet.create({
-  topChrome: { position: 'absolute', top: spacing.sm, left: spacing.sm },
-  tip: {
+  topChrome: {
     position: 'absolute',
-    left: spacing.sm,
-    right: spacing.sm,
-    bottom: spacing.sm,
-    borderRadius: radii.card,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    top: spacing.sm,
+    // Clear of both framing corners, whatever the gym's name.
+    left: spacing.xl + touch.min + spacing.xs,
+    right: spacing.xl + touch.min + spacing.xs,
+    alignItems: 'center',
   },
+  tip: { textAlign: 'center' },
   corner: {
     position: 'absolute',
     width: touch.min,
@@ -172,13 +159,11 @@ const styles = StyleSheet.create({
   },
   notice: { gap: spacing.xxs },
   controls: { alignItems: 'center', gap: spacing.xs },
-  shutterSlot: { borderRadius: radii.full },
-  // The 76 pt capture button (C5 / design-system): a ring around an orange core.
+  // The 76 pt capture button (C5 / design-system): a ring around a blue core.
   shutter: {
     width: touch.capture,
     height: touch.capture,
     borderRadius: radii.full,
-    borderWidth: borderWidth.thick * 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

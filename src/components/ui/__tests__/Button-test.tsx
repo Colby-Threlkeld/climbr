@@ -2,11 +2,20 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
+import { contrastRatio, hexToRgb } from '@/theme/contrast';
 import { brand, colors, prominent, touch } from '@/theme/tokens';
 
 import { Button } from '../Button';
 
 jest.mock('@/lib/haptics', () => ({ haptics: { tap: jest.fn(), selection: jest.fn() } }));
+// Glass path (not the Reduce Transparency fallback), so the tint layers are inspectable.
+jest.mock('@/lib/useReduceTransparency', () => ({ useReduceTransparency: () => false }));
+// …and the frosted-blur path (an iPhone without Liquid Glass), which draws its own tint layer.
+jest.mock('expo-glass-effect', () => ({
+  GlassView: () => null,
+  isGlassEffectAPIAvailable: () => false,
+  isLiquidGlassAvailable: () => false,
+}));
 
 describe('<Button />', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -51,21 +60,41 @@ describe('<Button />', () => {
     expect(button).toBeBusy();
   });
 
-  it('uses ink text on orange for primary, never white', async () => {
+  it('uses white text on blue for primary (ink on this blue fails contrast)', async () => {
     await render(<Button label="Go" onPress={() => {}} />);
     const textColor = StyleSheet.flatten(screen.getByText('Go').props.style).color;
     expect(textColor).toBe(colors.light.onAccent);
-    expect(textColor).toBe(brand.ink);
-    expect(textColor).not.toBe(brand.white);
-    const bg = StyleSheet.flatten(screen.getByRole('button').props.style).backgroundColor;
-    expect(bg).toBe(brand.orange);
+    expect(textColor).toBe(brand.white);
+    expect(textColor).not.toBe(brand.ink);
   });
 
-  it('has its own disabled look instead of faded orange', async () => {
+  it('disabled is clear glass with a quiet label, never faded blue', async () => {
     await render(<Button label="Go" disabled onPress={() => {}} />);
-    const bg = StyleSheet.flatten(screen.getByRole('button').props.style).backgroundColor;
-    expect(bg).toBe(colors.light.surfaceAlt);
-    expect(bg).not.toBe(brand.orange);
+    expect(
+      StyleSheet.flatten(screen.getByRole('button').props.style).backgroundColor,
+    ).toBeUndefined();
+    expect(StyleSheet.flatten(screen.getByText('Go').props.style).color).toBe(
+      colors.light.textSecondary,
+    );
+    // Glass is never dimmed with opacity (D1).
+    expect(StyleSheet.flatten(screen.getByRole('button').props.style).opacity).toBeUndefined();
+  });
+
+  it('icon-only keeps its name and a 48 pt square target', async () => {
+    await render(<Button label="Next move" icon="chevron-forward" iconOnly onPress={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Next move' });
+    expect(screen.queryByText('Next move')).toBeNull();
+    expect(StyleSheet.flatten(button.props.style).width).toBe(touch.min);
+  });
+
+  it('destructive: red on gray passes AA for its large (20 pt bold) label', async () => {
+    await render(<Button label="Delete" variant="destructive" onPress={() => {}} />);
+    const label = StyleSheet.flatten(screen.getByText('Delete').props.style);
+    expect(label.fontSize).toBeGreaterThanOrEqual(20);
+    expect(label.fontWeight).toBe('700');
+    for (const c of [colors.light, colors.dark]) {
+      expect(contrastRatio(hexToRgb(c.danger), hexToRgb(c.surfaceAlt))).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it('uses a custom accessibility label when given', async () => {

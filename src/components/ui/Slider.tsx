@@ -6,12 +6,19 @@ import {
   usePanGesture,
   useTapGesture,
 } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptics } from '@/lib/haptics';
-import { borderWidth, radii, shadow, size, touch } from '@/theme/tokens';
+import { borderWidth, liquid, radii, spring, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+
+import { GlassLayer } from './GlassLayer';
 
 export type SliderProps = {
   value: number;
@@ -27,7 +34,9 @@ export type SliderProps = {
   disabled?: boolean;
 };
 
-const THUMB = size.sliderThumb;
+// A capsule thumb, wider than tall (iOS 26). THUMB is its width: the travel maths uses it.
+export const THUMB = liquid.slider.thumbWidth;
+const THUMB_H = liquid.slider.thumbHeight;
 
 // Pure helpers, marked as worklets so they can also run on the UI thread during a drag.
 function clamp(n: number, lo: number, hi: number) {
@@ -62,7 +71,10 @@ export function Slider({
   formatValue,
   disabled = false,
 }: SliderProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const reduceMotion = useReducedMotion();
+  // 0 at rest, 1 while a finger holds the thumb: drives the swell-into-a-lens effect.
+  const held = useSharedValue(0);
   // Shared values live on the UI thread during a drag. Use .get()/.set() (not `.value =`)
   // so React's compiler lint rules accept them.
   const width = useSharedValue(0);
@@ -97,6 +109,7 @@ export function Slider({
   const settle = () => {
     'worklet';
     dragging.set(false);
+    held.set(reduceMotion ? 0 : withSpring(0, liquid.spring));
     // Snap the thumb onto the exact step position.
     x.set(valueToX(current.get(), min, max, width.get()));
     scheduleOnRN(emitEnd, current.get());
@@ -110,6 +123,7 @@ export function Slider({
     onActivate: (e) => {
       'worklet';
       dragging.set(true);
+      held.set(reduceMotion ? 1 : withSpring(1, spring.press));
       moveTo(e.x);
     },
     onUpdate: (e) => {
@@ -133,7 +147,12 @@ export function Slider({
 
   const gesture = useCompetingGestures(pan, tap);
 
-  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+  const thumbStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.get() }, { scale: 1 + (liquid.slider.dragScale - 1) * held.get() }],
+  }));
+  // The solid fill clears while held, so the thumb reads as a clear lens over the track.
+  // (Only the fill fades; the glass under it stays fully opaque glass, per D1.)
+  const lensFill = useAnimatedStyle(() => ({ opacity: 1 - held.get() }));
   const fillStyle = useAnimatedStyle(() => ({ width: x.get() + THUMB / 2 }));
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -175,7 +194,7 @@ export function Slider({
         style={styles.container}
       >
         {/* Disabled is a designed look, like Button's: the fill turns to secondary ink and the
-            thumb flattens, instead of fading orange to an off-brand salmon. */}
+            thumb flattens, instead of a faded blue that reads as broken. */}
         <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
           <Animated.View
             style={[
@@ -189,12 +208,28 @@ export function Slider({
           style={[
             styles.thumb,
             disabled
-              ? { backgroundColor: colors.surfaceAlt, borderColor: colors.controlEdge }
-              : { backgroundColor: colors.textPrimary, boxShadow: shadow.raised },
-            disabled && styles.thumbDisabled,
+              ? [
+                  styles.thumbDisabled,
+                  { backgroundColor: colors.surfaceAlt, borderColor: colors.controlEdge },
+                ]
+              : { boxShadow: liquid.lift[scheme] },
             thumbStyle,
           ]}
-        />
+        >
+          {disabled ? null : (
+            <>
+              <GlassLayer tone="clear" />
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  styles.thumbFill,
+                  { backgroundColor: liquid.thumb[scheme] },
+                  lensFill,
+                ]}
+              />
+            </>
+          )}
+        </Animated.View>
       </View>
     </GestureDetector>
   );
@@ -202,8 +237,9 @@ export function Slider({
 
 const styles = StyleSheet.create({
   container: { minHeight: touch.min, justifyContent: 'center' },
+  thumbFill: { borderRadius: radii.full },
   track: {
-    height: size.sliderTrack,
+    height: liquid.slider.track,
     borderRadius: radii.full,
     overflow: 'hidden',
   },
@@ -212,7 +248,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     width: THUMB,
-    height: THUMB,
+    height: THUMB_H,
     borderRadius: radii.full,
   },
   thumbDisabled: { borderWidth: borderWidth.thick },

@@ -16,7 +16,11 @@ Built with Expo / React Native (TypeScript), shipped as a mobile **web PWA first
 - Use `aria-*` props, not `accessibilityState` (react-native-web ignores it).
 - Use shared-value `.get()`/`.set()`, not `.value =` (React compiler lint).
 - Jest needs Reanimated's resolver plus the `jest.setup.js` mocks.
-- Never use opacity < 1 on glass; use a scale for press feedback.
+- Never use opacity < 1 on glass; glass controls use `PressableScale glass` (swell + brighten).
+- Glass follows the mode, never white in dark mode; the primary button is solid `accent`, not glass (D4).
+- Don't start the dev server with `CI=1`: it turns off file watching and serves stale code.
+- Controls are glass, content is solid (D1, amended): put `<GlassLayer tone=…/>` first inside a `PressableScale glass`.
+- Lists and settings use `ListSection` + `ListRow` (B2); icons use `<Icon name=…/>` (Ionicons), never emoji or text glyphs.
 - Pass the corner radius to `Material` itself, not only its parent (web blur corners).
 - The repo lives at `C:\dev\cruxshot`, outside OneDrive (decision O3, revised).
 
@@ -43,7 +47,7 @@ Update this line and the Commands section at the end of every step.
 7. **Body data** (`body_profiles`, birth date, injuries, wingspan photos) is never logged and never sent to analytics or Sentry. Wingspan photos are deleted right after measuring. **Weight is not collected.**
 8. **Copy:** beta is always "suggested," never "optimal / best / correct." Coaching never mentions weight or body shape, and has at least 1 positive and at most 3 improvements.
 9. **Minors (13–17):** no training opt-in, no "keep video longer," no uploads until guardian consent. Under-13s are blocked. Enforce server-side.
-10. **Brand:** cream `#F4EFE6`, ink `#141414`, orange `#FF5A1F`. Ink text on orange (never white). Never orange body text.
+10. **Brand (decisions B1, B2):** Apple grouped look: gray page `#F2F2F7`, white cards, ink `#141414`, blue `#0A5CD8` (dark: black page, `#1C1C1E` cards, mist text). White text on blue (never ink), 20 pt bold or larger (D4: dark mode's blue `#4C8DF6` is only ~3.3:1). Blue glyphs/links use `tint`, which always equals `accent`. Never blue body text.
 11. **Every AI screen** handles loading (real progress), low confidence, failure + retry, and empty.
 12. **Model or prompt changes** need before/after `worker/eval` numbers in the PR.
 13. **`src/avatar/` stays renderer-agnostic:** joints, poses, and corrections only, no drawing code.

@@ -15,6 +15,11 @@ describe('<Chip />', () => {
     expect(StyleSheet.flatten(chip.props.style).minHeight).toBe(touch.min);
   });
 
+  it('is a radio, not a checkbox, in a pick-one group', async () => {
+    await render(<Chip label="Jan" single selected onToggle={() => {}} />);
+    expect(screen.getByRole('radio', { name: 'Jan' })).toBeChecked();
+  });
+
   it('reports the next state on press', async () => {
     const onToggle = jest.fn();
     await render(<Chip label="Slab" selected={false} onToggle={onToggle} />);

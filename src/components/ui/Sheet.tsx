@@ -15,7 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { motion, radii, size, spacing, spring } from '@/theme/tokens';
+import { liquid, motion, radii, size, spacing, spring } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { Material } from './Material';
@@ -26,8 +26,8 @@ export type SheetProps = {
   onClose: () => void;
   title?: string;
   children: ReactNode;
-  // Solid by default: most sheets hold forms (sliders, fields), and glass hurts readability
-  // there. Use 'glass' only for short sheets over a photo/video (decision D1).
+  // Glass by default (iOS 26, decision D1 amended): the dense `sheet` glass keeps even
+  // secondary text at AA, because a sheet always sits over the scrim. 'solid' for long forms.
   material?: 'solid' | 'glass';
 };
 
@@ -47,7 +47,7 @@ function rubberBand(overshoot: number, limit: number): number {
 
 // Bottom sheet: springs up in ~300 ms, clears the home indicator, closes on backdrop tap,
 // swipe down, Android back, or Esc on web. Reduce Motion → appears/disappears instantly.
-export function Sheet({ visible, onClose, title, children, material = 'solid' }: SheetProps) {
+export function Sheet({ visible, onClose, title, children, material = 'glass' }: SheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
@@ -138,7 +138,8 @@ export function Sheet({ visible, onClose, title, children, material = 'solid' }:
               styles.sheet,
               {
                 backgroundColor: material === 'glass' ? 'transparent' : colors.surface,
-                paddingBottom: insets.bottom + spacing.md,
+                // Floats just above the bottom edge; padding clears the home indicator.
+                paddingBottom: Math.max(insets.bottom - spacing.xs, 0) + spacing.md,
               },
               material === 'glass' && styles.clip,
               sheetStyle,
@@ -146,7 +147,7 @@ export function Sheet({ visible, onClose, title, children, material = 'solid' }:
           >
             {/* Android note: a Modal is its own window, so glass sheets show the tint only there. */}
             {material === 'glass' ? (
-              <Material variant="regular" style={[StyleSheet.absoluteFill, styles.topCorners]} />
+              <Material variant="sheet" style={[StyleSheet.absoluteFill, styles.corners]} />
             ) : null}
             <View style={[styles.handle, { backgroundColor: colors.textSecondary }]} aria-hidden />
             {title ? <Text variant="headline">{title}</Text> : null}
@@ -161,17 +162,17 @@ export function Sheet({ visible, onClose, title, children, material = 'solid' }:
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   clip: { overflow: 'hidden' },
-  topCorners: { borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet },
+  corners: { borderRadius: liquid.sheetRadius },
+  // iOS 26 sheets float: inset from the screen edges, rounded on all four corners.
   sheet: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+    left: spacing.xs,
+    right: spacing.xs,
+    bottom: spacing.xs,
     gap: spacing.md,
     paddingHorizontal: spacing.screen,
     paddingTop: spacing.xs,
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
+    borderRadius: liquid.sheetRadius,
   },
   handle: {
     alignSelf: 'center',

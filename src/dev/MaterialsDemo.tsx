@@ -102,13 +102,7 @@ export function MaterialsDemo() {
 // Saturated blobs sliding back and forth: the expensive case for blur (it must re-sample
 // every frame). Colors come from tokens: brand + status colors (limb markers are all white
 // since D3, so they no longer add saturation here).
-const blobColors = [
-  brand.orange,
-  colors.light.success,
-  colors.light.warning,
-  brand.white,
-  brand.ink,
-];
+const blobColors = [brand.blue, colors.light.success, colors.light.warning, brand.white, brand.ink];
 
 function MovingBackground() {
   const t = useSharedValue(0);

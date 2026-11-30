@@ -15,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { isFocusVisible } from '@/lib/focusVisible';
-import { borderWidth, opacity, press, size, spring } from '@/theme/tokens';
+import { borderWidth, liquid, opacity, press, size, spring } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { radiusOf } from './MaterialSurface';
@@ -30,8 +30,16 @@ export type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> & {
   // Glass surfaces paint their own hover (a wash on glass would fight the tint).
   hoverWash?: boolean;
   // Dim to the disabled opacity. Defaults to `disabled`; a loading button is disabled but
-  // shouldn't look greyed out, so Button passes its own value.
+  // shouldn't look greyed out, so Button passes its own value. Never on glass (decision D1).
   dimmed?: boolean;
+  // Glass controls press like iOS 26: they swell and brighten under the finger, then settle
+  // with a small liquid wobble, instead of shrinking like a solid button.
+  glass?: boolean;
+  // Solid blue darkens under the finger instead of brightening, to keep its white
+  // label's contrast.
+  darkenOnPress?: boolean;
+  // Override the press size. List rows pass 1: content highlights instead of moving.
+  pressScale?: number;
 };
 
 // The one press behavior every control shares (apple-design: respond on touch-DOWN, not on
@@ -43,8 +51,11 @@ export function PressableScale({
   style,
   children,
   disabled,
-  hoverWash = true,
-  dimmed = !!disabled,
+  glass = false,
+  darkenOnPress = false,
+  pressScale,
+  hoverWash = !glass && !darkenOnPress,
+  dimmed = !!disabled && !glass,
   onPressIn,
   onPressOut,
   onHoverIn,
@@ -53,7 +64,7 @@ export function PressableScale({
   onBlur,
   ...rest
 }: PressableScaleProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const [state, setState] = useState<Interaction>({
@@ -63,8 +74,10 @@ export function PressableScale({
   });
   const set = (patch: Partial<Interaction>) => setState((s) => ({ ...s, ...patch }));
 
-  // Reduce Motion keeps the shrink (it's feedback, and tiny) but drops the spring.
-  const to = (v: number) => (reduceMotion ? v : withSpring(v, spring.press));
+  // Reduce Motion keeps the size change (it's feedback, and tiny) but drops the spring.
+  const to = (v: number, release = false) =>
+    reduceMotion ? v : withSpring(v, release && glass ? liquid.spring : spring.press);
+  const pressedScale = pressScale ?? (glass ? liquid.press.scale : press.scale);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const corners = radiusOf(style);
 
@@ -72,12 +85,12 @@ export function PressableScale({
     <AnimatedPressable
       disabled={disabled}
       onPressIn={(e) => {
-        scale.set(to(press.scale));
+        scale.set(to(pressedScale));
         set({ pressed: true });
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.set(to(1));
+        scale.set(to(1, true));
         set({ pressed: false });
         onPressOut?.(e);
       }}
@@ -111,7 +124,23 @@ export function PressableScale({
       {...rest}
     >
       {typeof children === 'function' ? children(state) : children}
-      {hoverWash && state.hovered && !disabled ? (
+      {/* Glass lights up from inside: a white wash, stronger while pressed. */}
+      {(glass || darkenOnPress) && !disabled && (state.pressed || state.hovered) ? (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            corners,
+            {
+              backgroundColor: (darkenOnPress ? liquid.darken : liquid.wash)[
+                state.pressed ? 'press' : 'hover'
+              ][scheme],
+            },
+          ]}
+        />
+      ) : null}
+      {/* Solid controls and list rows: a faint gray highlight on hover and while pressed. */}
+      {hoverWash && (state.hovered || state.pressed) && !disabled ? (
         <View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, corners, { backgroundColor: colors.hairline }]}

@@ -12,6 +12,8 @@ export default function SignIn() {
   const { profile, update } = useDemo();
   const toast = useToast();
   const [email, setEmail] = useState(profile.email);
+  // Only flag a bad email after they leave the field, never while they're still typing it.
+  const [leftEmail, setLeftEmail] = useState(false);
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
@@ -81,11 +83,12 @@ export default function SignIn() {
             onChangeText={setEmail}
             autoComplete="email"
             textContentType="emailAddress"
-            autoCapitalize="none"
-            autoCorrect={false}
-            spellCheck={false}
+            email
+            onBlur={() => setLeftEmail(true)}
             placeholder="you@example.com"
-            error={email.length > 3 && !emailOk ? 'Enter an email like you@example.com' : undefined}
+            error={
+              leftEmail && email && !emailOk ? 'Enter an email like you@example.com' : undefined
+            }
           />
         </View>
       )}

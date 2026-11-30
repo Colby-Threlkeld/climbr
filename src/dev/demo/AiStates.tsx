@@ -1,9 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Chip, ProgressSteps, Text, type ProgressStage } from '@/components/ui';
-import { borderWidth, radii, size, spacing, touch } from '@/theme/tokens';
+import {
+  Button,
+  Card,
+  Icon,
+  ListRow,
+  ListSection,
+  ProgressSteps,
+  Sheet,
+  Text,
+  type IconName,
+  type ProgressStage,
+} from '@/components/ui';
+import { spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+
+import { HeaderButton } from './HeaderButton';
 
 // CLAUDE.md rule 11: every AI screen designs loading (real progress), low confidence,
 // failure + retry, and empty. In the demo a picker switches between them.
@@ -21,6 +34,8 @@ export function useAiState(initial: AiState = 'ready') {
   return useState<AiState>(initial);
 }
 
+// Demo-only. Lives in the header (DemoScreen headerRight) and opens a sheet, so the screen below
+// shows the real layout instead of starting with a demo control.
 export function StatePicker({
   value,
   onChange,
@@ -30,28 +45,36 @@ export function StatePicker({
   onChange: (s: AiState) => void;
   states?: AiState[];
 }) {
-  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
   return (
-    <View style={[styles.picker, { borderColor: colors.controlEdge }]}>
-      <Text variant="footnote" color="textSecondary">
-        Preview state (demo only)
-      </Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-      >
-        {states.map((s) => (
-          <Chip
-            key={s}
-            label={labels[s]}
-            selected={value === s}
-            accessibilityLabel={`Preview ${labels[s]} state`}
-            onToggle={() => onChange(s)}
-          />
-        ))}
-      </ScrollView>
-    </View>
+    <>
+      <HeaderButton
+        icon="options-outline"
+        label={`Preview state: ${labels[value]}`}
+        onPress={() => setOpen(true)}
+      />
+      <Sheet visible={open} onClose={() => setOpen(false)} title="Preview state">
+        <Text variant="subhead" color="textSecondary">
+          Demo only. See how this screen looks in each state.
+        </Text>
+        <View role="radiogroup" aria-label="Preview state">
+          <ListSection>
+            {states.map((s) => (
+              <ListRow
+                key={s}
+                label={labels[s]}
+                accessibilityLabel={`Preview ${labels[s]} state`}
+                choice={{ role: 'radio', on: value === s }}
+                onPress={() => {
+                  onChange(s);
+                  setOpen(false);
+                }}
+              />
+            ))}
+          </ListSection>
+        </View>
+      </Sheet>
+    </>
   );
 }
 
@@ -123,8 +146,8 @@ export function LowConfidencePanel({
   return (
     <Card style={styles.panel}>
       <View style={styles.statusRow}>
-        {/* Status color goes on the dot, never on text (design-system). */}
-        <View aria-hidden style={[styles.dot, { backgroundColor: colors.warning }]} />
+        {/* Status color goes on the icon, never on text, and the shape says it too. */}
+        <Icon name="warning" size="md" color={colors.warning} />
         <Text variant="headline">Not sure about this one</Text>
       </View>
       <Text variant="body" color="textSecondary">
@@ -145,7 +168,7 @@ export function ErrorPanel({ message, onRetry }: { message: string; onRetry: () 
   return (
     <Card style={styles.panel} role="alert">
       <View style={styles.statusRow}>
-        <View aria-hidden style={[styles.dot, { backgroundColor: colors.danger }]} />
+        <Icon name="alert-circle" size="md" color={colors.danger} />
         <Text variant="headline">Something went wrong</Text>
       </View>
       <Text variant="body" color="textSecondary">
@@ -158,60 +181,45 @@ export function ErrorPanel({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
+// Apple's "content unavailable" layout: a large quiet symbol, a title, one line, one action.
 export function EmptyPanel({
+  icon,
   title,
   message,
   action,
 }: {
+  icon: IconName;
   title: string;
   message: string;
   action?: { label: string; onPress: () => void };
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.empty, { borderColor: colors.controlEdge }]}>
-      <View aria-hidden style={[styles.ring, { borderColor: colors.textPrimary }]}>
-        <View style={[styles.ringDot, { backgroundColor: colors.accent }]} />
-      </View>
-      <Text variant="headline">{title}</Text>
+    <View style={styles.empty}>
+      <Icon name={icon} size="xl" color={colors.textSecondary} />
+      <Text variant="title2" role="heading" aria-level={2} style={styles.center}>
+        {title}
+      </Text>
       <Text variant="subhead" color="textSecondary" style={styles.center}>
         {message}
       </Text>
-      {action ? <Button label={action.label} variant="secondary" onPress={action.onPress} /> : null}
+      {action ? (
+        <Button
+          label={action.label}
+          variant="secondary"
+          onPress={action.onPress}
+          style={styles.emptyAction}
+        />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  picker: {
-    gap: spacing.xs,
-    padding: spacing.sm,
-    borderRadius: radii.card,
-    borderWidth: borderWidth.hairline,
-    borderStyle: 'dashed',
-  },
-  row: { gap: spacing.xs },
   panel: { gap: spacing.md },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dot: { width: spacing.sm, height: spacing.sm, borderRadius: radii.full },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  empty: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    padding: spacing.xl,
-    borderRadius: radii.card,
-    borderWidth: borderWidth.hairline,
-    borderStyle: 'dashed',
-  },
-  ring: {
-    width: touch.capture,
-    height: touch.capture,
-    borderRadius: radii.full,
-    borderWidth: borderWidth.thick,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  ringDot: { width: size.stageDot, height: size.stageDot, borderRadius: radii.full },
+  empty: { alignItems: 'center', gap: spacing.xs, padding: spacing.xl },
+  emptyAction: { marginTop: spacing.sm },
   center: { textAlign: 'center' },
 });

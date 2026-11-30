@@ -40,59 +40,61 @@ export default function Index() {
   const wide = useWindowDimensions().width >= layout.wideBreakpoint;
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={[
-        styles.page,
-        wide && styles.pageWide,
-        { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
-      ]}
-    >
-      <View style={[styles.column, wide && styles.columnWide]}>
-        <View style={wide ? styles.heroSlotWide : null}>
-          {__DEV__ ? <SampleWallHero /> : <EmptyWallHero />}
-        </View>
-
-        <View style={[styles.side, wide && styles.sideWide]}>
-          <View style={styles.copy}>
-            <Text variant="display" role="heading" aria-level={1}>
-              Stuck on a problem?
-            </Text>
-            <Text variant="body" color="textSecondary" style={styles.lede}>
-              Point your camera at the wall. Cruxshot finds the holds and suggests beta that fits
-              your reach.
-            </Text>
+    // Glass controls need something to refract: a fixed, faint brand light behind the page.
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.page,
+          wide && styles.pageWide,
+          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
+        ]}
+      >
+        <View style={[styles.column, wide && styles.columnWide]}>
+          <View style={wide ? styles.heroSlotWide : null}>
+            {__DEV__ ? <SampleWallHero /> : <EmptyWallHero />}
           </View>
 
-          <HowItWorks />
+          <View style={[styles.side, wide && styles.sideWide]}>
+            <View style={styles.copy}>
+              <Text variant="display" role="heading" aria-level={1}>
+                Stuck on a problem?
+              </Text>
+              <Text variant="body" color="textSecondary" style={styles.lede}>
+                Point your camera at the wall. Cruxshot finds the holds and suggests beta that fits
+                your reach.
+              </Text>
+            </View>
 
-          {/* Primary action at the bottom of the column, where a thumb reaches (design-system). */}
-          <View style={[styles.actions, wide && styles.actionsWide]}>
-            <Button
-              label="Read a route"
-              onPress={() =>
-                toast({ message: 'Route Reader arrives in a later build.', tone: 'info' })
-              }
-            />
-            {/* Dev-only entry point: Expo Go has no URL bar to type /_dev/gallery into. */}
-            {__DEV__ ? (
-              <>
-                <Button
-                  label="Product demo"
-                  variant="ghost"
-                  onPress={() => router.push('/_dev/demo')}
-                />
-                <Button
-                  label="Component gallery"
-                  variant="ghost"
-                  onPress={() => router.push('/_dev/gallery')}
-                />
-              </>
-            ) : null}
+            <HowItWorks />
+
+            {/* Primary action at the bottom of the column, where a thumb reaches (design-system). */}
+            <View style={[styles.actions, wide && styles.actionsWide]}>
+              <Button
+                label="Read a route"
+                onPress={() =>
+                  toast({ message: 'Route Reader arrives in a later build.', tone: 'info' })
+                }
+              />
+              {/* Dev-only entry point: Expo Go has no URL bar to type /_dev/gallery into. */}
+              {__DEV__ ? (
+                <>
+                  <Button
+                    label="Product demo"
+                    variant="ghost"
+                    onPress={() => router.push('/_dev/demo')}
+                  />
+                  <Button
+                    label="Component gallery"
+                    variant="ghost"
+                    onPress={() => router.push('/_dev/gallery')}
+                  />
+                </>
+              ) : null}
+            </View>
           </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 

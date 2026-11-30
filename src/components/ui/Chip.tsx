@@ -1,9 +1,11 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { borderWidth, radii, spacing, touch } from '@/theme/tokens';
+import { liquid, radii, spacing, touch, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
+import { GlassLayer } from './GlassLayer';
+import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
@@ -14,6 +16,13 @@ export type ChipProps = {
   onToggle: (next: boolean) => void;
   disabled?: boolean;
   accessibilityLabel?: string;
+  // Icon-only chip (e.g. thumbs up/down). `label` is still the screen-reader name.
+  icon?: IconName;
+  iconSelected?: IconName;
+  // Pick-one groups: announces "radio" instead of "checkbox". Put it inside a radiogroup.
+  single?: boolean;
+  // Layout only (e.g. an equal-width grid cell).
+  style?: ViewStyle;
 };
 
 export function Chip({
@@ -22,12 +31,17 @@ export function Chip({
   onToggle,
   disabled = false,
   accessibilityLabel,
+  icon,
+  iconSelected,
+  single = false,
+  style,
 }: ChipProps) {
-  const { colors } = useTheme();
+  const { scheme } = useTheme();
   return (
     <PressableScale
-      // "checkbox" tells screen readers each chip toggles independently (multi-select).
-      accessibilityRole="checkbox"
+      // "checkbox" tells screen readers each chip toggles independently (multi-select);
+      // "radio" says picking one clears the others.
+      accessibilityRole={single ? 'radio' : 'checkbox'}
       accessibilityLabel={accessibilityLabel ?? label}
       // aria-* so react-native-web emits the state to the DOM (it ignores accessibilityState).
       aria-checked={selected}
@@ -38,18 +52,23 @@ export function Chip({
         haptics.selection();
         onToggle(!selected);
       }}
-      style={[
-        styles.base,
-        // Selected inverts (ink fill in light mode) instead of using orange, which is for actions.
-        // Unselected sits on surfaceAlt with a hairline edge so it reads on white cards too.
-        selected
-          ? { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary }
-          : { backgroundColor: colors.surfaceAlt, borderColor: colors.hairline },
-      ]}
+      glass
+      style={[styles.base, !disabled && { boxShadow: liquid.lift[scheme] }, style]}
     >
-      <Text variant="subhead" color={selected ? 'inverse' : 'textPrimary'}>
-        {label}
-      </Text>
+      {/* Clear glass; selected adds a blue wash and blue edge (iOS 26 "tinted"), with the
+          label kept ink so it never loses contrast. Bold weight is the second cue. */}
+      <GlassLayer tone={selected ? 'selected' : 'clear'} />
+      {icon ? (
+        <Icon name={selected && iconSelected ? iconSelected : icon} size="sm" tint={selected} />
+      ) : (
+        <Text
+          variant="subhead"
+          color={disabled ? 'textSecondary' : 'textPrimary'}
+          style={selected ? styles.selected : null}
+        >
+          {label}
+        </Text>
+      )}
     </PressableScale>
   );
 }
@@ -59,8 +78,8 @@ const styles = StyleSheet.create({
     minHeight: touch.min,
     paddingHorizontal: spacing.md,
     borderRadius: radii.full,
-    borderWidth: borderWidth.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  selected: { fontWeight: type.headline.fontWeight },
 });

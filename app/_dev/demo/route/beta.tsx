@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -34,6 +34,7 @@ const stages = [
   { key: 'solve', label: 'Working out sequences' },
   { key: 'tips', label: 'Writing move tips' },
 ] as const;
+const CARD_STRIDE = layout.maxContent / 2 + spacing.sm; // one move card plus its gap
 const limbName = { LH: 'Left hand', RH: 'Right hand', LF: 'Left foot', RF: 'Right foot' } as const;
 
 // Screen 10: suggested beta. Always "suggested", never "optimal" (rule 8).
@@ -46,8 +47,9 @@ export default function Beta() {
   return (
     <DemoScreen
       title="Suggested beta"
-      eyebrow="Route Reader · yellow problem"
-      headerRight={<GradeBadge grade="V4" />}
+      subtitle="Yellow problem"
+      titleRight={<GradeBadge grade="V4" />}
+      headerRight={<StatePicker value={state} onChange={setState} />}
       footer={
         state === 'ready' ? (
           <Button
@@ -57,8 +59,6 @@ export default function Beta() {
         ) : undefined
       }
     >
-      <StatePicker value={state} onChange={setState} />
-
       {state === 'loading' ? (
         <>
           <WallPhoto label="Your wall photo; beta is being worked out" />
@@ -84,6 +84,7 @@ export default function Beta() {
       ) : null}
       {state === 'empty' ? (
         <EmptyPanel
+          icon="git-branch-outline"
           title="No sequence fits yet"
           message="We couldn't link the start and top holds with moves in your reach. Check the start and top holds, or add any we missed."
           action={{ label: 'Edit holds', onPress: () => router.back() }}
@@ -131,6 +132,17 @@ function Player({ seq }: { seq: Sequence }) {
     return () => clearTimeout(t);
   }, [playing, step, total, speed]);
 
+  // Keep the current move's card in view. Skips the first render, so cards start at move 1.
+  const cards = useRef<ComponentRef<typeof ScrollView>>(null);
+  const settled = useRef(false);
+  useEffect(() => {
+    if (!settled.current) {
+      settled.current = true;
+      return;
+    }
+    cards.current?.scrollTo({ x: Math.max(step - 1, 0) * CARD_STRIDE, animated: !reduceMotion });
+  }, [step, reduceMotion]);
+
   const current = seq.moves[Math.max(step, 1) - 1];
 
   return (
@@ -148,8 +160,9 @@ function Player({ seq }: { seq: Sequence }) {
 
       <View style={styles.controls}>
         <Button
-          label="‹"
-          accessibilityLabel="Previous move"
+          label="Previous move"
+          icon="chevron-back"
+          iconOnly
           variant="secondary"
           disabled={step <= 1}
           compact
@@ -160,6 +173,8 @@ function Player({ seq }: { seq: Sequence }) {
         />
         <Button
           label={playing ? 'Pause' : step >= total ? 'Replay' : 'Play'}
+          // Not primary: the one blue button on this screen is "Try it, then film it".
+          variant="secondary"
           compact
           disabled={reduceMotion === true}
           accessibilityHint={
@@ -173,8 +188,9 @@ function Player({ seq }: { seq: Sequence }) {
           style={styles.play}
         />
         <Button
-          label="›"
-          accessibilityLabel="Next move"
+          label="Next move"
+          icon="chevron-forward"
+          iconOnly
           variant="secondary"
           disabled={step >= total}
           compact
@@ -191,15 +207,18 @@ function Player({ seq }: { seq: Sequence }) {
       </View>
       {reduceMotion ? (
         <Text variant="footnote" color="textSecondary">
-          Reduce Motion is on, so step through the moves with ‹ and ›.
+          Reduce Motion is on, so use the arrows to step through the moves.
         </Text>
       ) : null}
 
       {/* Move cards: swipe sideways; the card for the current move is outlined in ink. */}
       <ScrollView
+        ref={cards}
         horizontal
+        // The finger wins: swiping the cards pauses playback, so auto-scroll never fights it.
+        onScrollBeginDrag={() => setPlaying(false)}
         showsHorizontalScrollIndicator={false}
-        snapToInterval={layout.maxContent / 2 + spacing.sm}
+        snapToInterval={CARD_STRIDE}
         decelerationRate="fast"
         contentContainerStyle={styles.cards}
         accessibilityLabel="Move cards"
@@ -220,7 +239,10 @@ function Player({ seq }: { seq: Sequence }) {
               <Card
                 style={[
                   styles.card,
-                  active && { borderColor: colors.textPrimary, borderWidth: borderWidth.thick },
+                  // An inset ring, not a border: a border would nudge the text as it turns on.
+                  active && {
+                    boxShadow: `inset 0px 0px 0px ${borderWidth.thick}px ${colors.textPrimary}`,
+                  },
                 ]}
               >
                 <View style={styles.cardHead}>
@@ -230,7 +252,7 @@ function Player({ seq }: { seq: Sequence }) {
                       styles.limb,
                       {
                         backgroundColor: overlay.limb[m.limb],
-                        borderRadius: m.limb.endsWith('H') ? radii.full : radii.tag,
+                        borderRadius: m.limb.endsWith('H') ? radii.full : radii.swatch,
                       },
                     ]}
                   />
@@ -266,7 +288,7 @@ function Player({ seq }: { seq: Sequence }) {
                 styles.limb,
                 {
                   backgroundColor: overlay.limb[limb],
-                  borderRadius: limb.endsWith('H') ? radii.full : radii.tag,
+                  borderRadius: limb.endsWith('H') ? radii.full : radii.swatch,
                 },
               ]}
             />
@@ -280,30 +302,41 @@ function Player({ seq }: { seq: Sequence }) {
   );
 }
 
-// 👍/👎 on the sequence; 👎 asks what was wrong. This feedback is the training signal (C6).
+// Thumbs up/down on the sequence; thumbs down asks what was wrong. This feedback is the training signal (C6).
 function Rating() {
   const toast = useToast();
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   return (
     <Group title="Did this beta work for you?">
-      <ChipRow label="Rate this beta">
+      <ChipRow label="Rate this beta" single>
         <Chip
-          label="👍 Yes"
+          label="Yes, it worked"
+          icon="thumbs-up-outline"
+          iconSelected="thumbs-up"
+          single
           selected={vote === 'up'}
           onToggle={() => {
             setVote('up');
             toast({ message: 'Thanks, that helps the next climber.', tone: 'success' });
           }}
         />
-        <Chip label="👎 Not quite" selected={vote === 'down'} onToggle={() => setVote('down')} />
+        <Chip
+          label="Not quite"
+          icon="thumbs-down-outline"
+          iconSelected="thumbs-down"
+          single
+          selected={vote === 'down'}
+          onToggle={() => setVote('down')}
+        />
       </ChipRow>
       {vote === 'down' ? (
-        <ChipRow label="What was wrong?">
+        <ChipRow label="What was wrong?" single>
           {['Wrong holds', 'Impossible move', "Not how I'd do it"].map((r) => (
             <Chip
               key={r}
               label={r}
+              single
               selected={reason === r}
               onToggle={() => {
                 setReason(r);
@@ -328,8 +361,8 @@ const styles = StyleSheet.create({
   },
   controls: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
   play: { flexGrow: 1 },
-  // Vertical padding so the cards' resting shadow isn't clipped by the scroller.
-  cards: { gap: spacing.sm, paddingRight: spacing.md, paddingVertical: spacing.md },
+  // Just enough padding that the scroller doesn't clip a card's keyboard focus ring.
+  cards: { gap: spacing.sm, paddingRight: spacing.md, padding: spacing.xxs },
   cardSlot: { width: layout.maxContent / 2, borderRadius: radii.card },
   card: { gap: spacing.xs, flexGrow: 1 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
