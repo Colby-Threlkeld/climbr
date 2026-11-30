@@ -14,8 +14,8 @@
 Soft and airy, built around the wall photo. Generous corners (pills for every control), hairline edges instead of hard borders, resting shadows on light-mode cards, and glass chrome **only** over the photo (D1). Home leads with the wall as a hero; with no scan yet it shows a designed empty state (a capture ring, "Your first wall goes here"). Text stays left-aligned in one readable column (`layout.maxContent` 640) on phones and portrait tablets; from `layout.wideBreakpoint` (1024) Home puts the hero beside the copy inside `layout.maxWide` (1120).
 
 **Sharpened (Nov 29, 2026 overhaul):** each control family has its own look, so nothing reads as "another beige pill":
-- **Primary button:** the "lit capsule" (D1, amended): orange pill, 56 pt tall (`compact` = 48 pt when it shares a row with smaller controls) (min width 220 when not stretched), bold ink label, fill lit from above (`prominent.light`, white 20% → 0 over the full height), and a soft orange resting shadow (`prominent.shadow`). Modeled on Apple's large prominent buttons. One per screen. **Secondary:** *outlined* pill (`controlEdge`, no fill). **Ghost:** text only, regular weight, so it never competes with the primary.
-- **Disabled** (buttons, slider) is a designed state, not a fade: `surfaceAlt` fill + `textSecondary`, slider fill in `controlEdge`. Faded orange read as salmon. Glass buttons are the exception (still pending, see D1).
+- **Primary button (D4):** solid, flat `accent`, the same blue as the icons: no glass, rim, gradient or glow. 56 pt tall (`compact` = 48 pt; min width 220 when not stretched), white **20 pt bold** label at every size. Darkens on hover and press. One per screen. **Secondary:** clear glass. **Ghost:** text only, regular weight.
+- **Disabled** is a designed state, not a fade: clear glass with a `textSecondary` label; the slider fill turns `controlEdge`. Glass is never faded with opacity (D1).
 - **Text fields:** white `surface` well, 1 pt `controlEdge` at rest, 2 pt ring on focus/error (padding absorbs the change).
 - **Chips / segments:** chalk `surfaceAlt` fill, ink when selected (selected segment label goes semibold).
 - **GradeBadge:** squared hang-tag (`radii.tag` 8) on `surface` with a `controlEdge` edge; "V?" is a dashed outline. It's a display element, so it never shares the pill shape of controls.
@@ -40,38 +40,40 @@ Overlay components live in `src/components/overlay/`: **HoldOutline, BetaDots, S
 
 ## Color
 
-**Three-color brand: cream, ink, tape orange.** Overlays need **maximum visibility on busy, colorful gym walls**.
+**Brand (decisions B1, B2): Apple's grouped look, ink text, one blue.** A light gray page with white rounded cards and inset grouped lists, like Settings, Health and Fitness; black page with dark-gray cards in dark mode. Overlays need **maximum visibility on busy, colorful gym walls**.
 
 | Brand color | Hex | Role |
 |---|---|---|
-| **Cream** | `#F4EFE6` | Light-mode background · dark-mode text |
-| **Ink** | `#141414` | Light-mode text · dark-mode background · text on orange |
-| **Tape orange** | `#FF5A1F` | The single accent: primary buttons, capture button, ghost avatar. Same in both modes |
+| **White** | `#FFFFFF` | Light-mode background and cards · text on blue |
+| **Ink** | `#141414` | Light-mode text · dark-mode background |
+| **Blue** | `#0A5CD8` light · `#4C8DF6` dark | The single accent: primary buttons, icons, capture button, the climber. The ghost overlay is always `#0A5CD8` |
+| **Mist** | `#F5F5F7` | Dark mode's "white": text and the light glass tints |
 
 **Color rules:**
-- Text on orange is **always ink**, never white (ink on orange ≈ 6:1 contrast, white ≈ 3:1 fails).
-- **Never orange body text.** Orange is for fills and shapes, not reading.
-- White `#FFFFFF` is used **only for cards on top of the cream background**, never as a page background.
-- Dark mode flips cream and ink. Orange stays the same.
+- Text on blue is **always white and 20 pt bold or larger** (D4): about 6:1 in light mode, about 3.3:1 in dark mode, which passes AA for large text only (tested).
+- **Never blue body text.** Blue is for fills and shapes, not reading.
+- Cards are white on the gray page: no border or shadow needed, as in iOS. 26-pt continuous corners. Fills use `surfaceAlt`.
+- **Lists:** `ListSection` + `ListRow` (inset grouped): optional bold `headline` header and footer note, a colored icon tile (`tileColors`, white glyph ≥ 3:1), label, trailing value, chevron when tappable, inset separators, destructive rows in red with no chevron. Labels wrap to two lines. `choice` makes a pick-one (checkmark) or on/off (circle) row; `link="external"` shows an "opens elsewhere" icon.
+- **Icons:** `Icon` (Ionicons, outline when idle, filled when active). No emoji or text glyphs as icons.
+- Dark mode: black page, dark-gray cards, mist text, and the brighter blue for both fills and icons.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `bg` | `#F4EFE6` cream | `#141414` ink | App background |
-| `surface` | `#FFFFFF` | `#1F1E1C` | Cards, sheets |
-| `surfaceAlt` | `#EAE3D6` | `#2A2926` | Inputs, chips |
-| `textPrimary` | `#141414` ink | `#F4EFE6` cream | Text |
-| `textSecondary` | `#5C574F` | `#B5AEA2` | Metadata |
-| `accent` | `#FF5A1F` | `#FF5A1F` | Primary actions, capture button, ghost avatar |
-| `onAccent` | `#141414` | `#141414` | Text/icons on orange |
+| `bg` | `#F2F2F7` grouped gray | `#000000` black | App background |
+| `surface` | `#FFFFFF` | `#1C1C1E` | Cards, grouped lists, sheets (no border, no shadow) |
+| `surfaceAlt` | `#E9E9EE` | `#2C2C2E` | Tracks, wells, disabled fills, avatar |
+| `textPrimary` | `#141414` ink | `#F5F5F7` mist | Text |
+| `textSecondary` | `#636366` | `#98989F` | Metadata (AA on page, card and fill, tested) |
+| `tint` | `#0A5CD8` | `#4C8DF6` | Blue glyphs and short links: active tab, row chevrons' neighbors, "Edit". Never paragraphs |
+| `accent` | `#0A5CD8` | `#4C8DF6` | Solid fills: primary button, capture button, slider. Always equals `tint` |
+| `onAccent` | `#FFFFFF` | `#FFFFFF` | Icons and large bold text on blue |
 | `success` / `warning` / `danger` | `#1F9D55` / `#C98A00` / `#D92D20` | `#34C26F` / `#F2B233` / `#F2574B` | Status only (icons, badges), not brand |
-| `hairline` | ink at 8% | cream at 10% | Card/field/chip edges, web hover wash. Decorative |
-| `controlEdge` | ink at 24% | cream at 28% | Edges of fields, grade tags, outlined secondary buttons, disabled slider fill |
-| `focusRing` | `#141414` ink | `#F4EFE6` cream | Keyboard focus ring (2 pt, 2 pt offset). Not orange: orange on cream is ~2.8:1, under the 3:1 a focus ring needs |
-
-The derived tokens (`surface` in dark mode, `surfaceAlt`, `textSecondary`) are tints of cream and ink, so the brand stays three colors.
+| `hairline` | ink at 8% | mist at 10% | Card/field edges, web hover wash. Decorative |
+| `controlEdge` | ink at 24% | mist at 28% | Edges of fields, grade tags, disabled slider fill |
+| `focusRing` | `#141414` ink | `#F5F5F7` mist | Keyboard focus ring (2 pt, 2 pt offset). One color that reads on every surface, blue included |
 
 ### Overlay palette
-Used on top of photos/video, always with a **dark outline + soft shadow** so they read on any wall color. The outline and shadow color is **ink `#141414`**, which keeps the brand at three colors.
+Used on top of photos/video, always with a **dark outline + soft shadow** so they read on any wall color. The outline and shadow color is **ink `#141414`**.
 
 | Element | Color | Shape |
 |---|---|---|
@@ -80,37 +82,54 @@ Used on top of photos/video, always with a **dark outline + soft shadow** so the
 | Sequence lines | White, 3 pt, dark outline | Dashed for feet, solid for hands |
 | Detected holds | White outline, 2 pt | Selected route holds: 3 pt outline + white wash at 28%; the rest step back to a 45% white outline |
 | User skeleton | White, 70% opacity | |
-| Ghost avatar | `accent`, 55% opacity | Glow |
+| Ghost avatar | `#0A5CD8`, 55% opacity, both modes | Glow |
 
 Hands vs feet are distinguished by **shape** (colorblind-safe). Every numbered marker is one cool white on every screen (decision D3); left vs right is given in text (move cards, screen-reader labels), not color.
 
 - **Contrast:** WCAG AA minimum for all text. Dark mode from day one.
 
-## Materials (glass), decision D1
+## Materials (Liquid Glass), decision D1 (amended Nov 29, 2026)
 
-Glass is for **chrome that floats over a photo or video**, never for content.
+Modeled on iOS 26. **Controls are glass; content is solid.** Glass is the layer you act with, floating over the layer you read (Apple's own rule).
 
 | Material | Light | Dark | Use |
 |---|---|---|---|
-| `glass.regular` | cream at 72%, blur 60 | ink at 76%, blur 60 | Toasts, tab bar (step 06), short sheets over media |
-| `glass.thin` | cream at 65%, blur 40 | ink at 70%, blur 40 | Small floating controls (`Button variant="glass"`) |
-| `solid` | `surface` | `surface` | Fallback, Reduce Transparency, everything else |
-| `sheen` | 1-pt white inset at 60% | at 14% | Top edge of glass surfaces. Not used on the orange primary any more (it rendered as a pale crescent on a pill; see `prominent`) |
+| `glass.regular` | `#ECECF1` at 60%, blur 20 | `#1C1C1E` at 70%, blur 20 | Toasts, tab bar, labels over photos |
+| `glass.thin` | `#ECECF1` at 60%, blur 14 | `#1C1C1E` at 70%, blur 14 | Every glass control (via `GlassLayer`), the segmented track |
+| `glass.sheet` | white at 90%, blur 80 | ink at 94%, blur 80 | Sheets (dense enough for `textSecondary` over the scrim) |
+| `liquid.selected` | thin glass + blue at 12% + blue edge | thin glass + dark-mode blue at 22% + blue edge | Selected chips and answers (`textPrimary` label) |
+| `liquid.lens` | ink at 10% | white at 10% | Selected segment, active tab (a shade, not a second pane) |
+| `liquid.thumb` | white | `#8E8E93` | Slider thumb at rest; clears to glass while held |
+| `solid` | `surface` | `surface` | Fallback and Reduce Transparency |
+
+**The optics** (`SheenOverlay`, on every glass surface): a bright line all round, stronger top-left and bottom-right, plus a soft inner shade so the edge looks curved. No top gloss. Keep blur low: on web, expo-blur adds a milky fill that grows with intensity and hides what's behind the glass. Glass floats on a small `liquid.lift` shadow.
+
+**Building a control:** `<PressableScale glass>` with `<GlassLayer tone="clear | selected | lens" />` as its first child. Pressing glass makes it **swell (1.04) and brighten** (a white wash), then settle with a small wobble (`liquid.spring`), like iOS 26. It never shrinks or fades.
+
+| Control | Look |
+|---|---|
+| Button | `primary` solid blue · `secondary` / `glass` clear glass · `ghost` text · `destructive` red 20 pt bold on `surfaceAlt` (confirmations only) · optional trailing `icon` or `iconOnly` · disabled = clear glass + quiet label |
+| SegmentedControl | glass track, one see-through shade that slides and stretches toward the new choice (`liquid.segmentStretch`) |
+| Slider | 6-pt track; a solid capsule thumb that swells and clears into glass while held, so the track shows through |
+| Chip / answer rows | clear glass; selected = blue wash + blue edge, label stays ink |
+| Tab bar | floating glass capsule; active tab on a shade with a filled blue icon and a bold label |
+| Back button | round glass button with a chevron |
+| Sheet | floating, inset 8 pt, 36-pt corners, `glass.sheet` by default (`material="solid"` for long forms) |
+| Footer actions | float over content; content fades out under them (scroll-edge effect) |
 
 **Rules:**
-- **Use:** tab bar, toasts, back/close/legend/scrubber controls over media, short sheets over media.
-- **Don't use:** cards, forms (text fields, chips, segmented controls), progress lists, body text, default sheets (they hold forms).
-- **Only `textPrimary` text on glass.** `textSecondary` fails AA over worst-case backdrops (tested in `src/theme/__tests__/material-test.ts`).
-- **Alpha floor:** light ≥ 0.65, dark ≥ 0.70. With that tint alone, main text passes AA even over pure black or white with no blur. The floor is needed because iPhone Safari can't report Reduce Transparency.
-- **Glass can't be dimmed.** Apple's glass disappears at opacity < 1, so glass controls show a press with a 0.97 scale, not opacity.
-- **Platforms:** Liquid Glass on iOS 26+, frosted blur on older iOS, web, and Android 12+, tint only on Android < 12, solid with Reduce Transparency (iOS setting, `prefers-reduced-transparency` on Chrome/Android).
-- **Android:** wrap the media behind glass in `<GlassBackdrop>` or it won't blur. Glass sheets show the tint only on Android, because a Modal is a separate window.
+- **Don't use glass for:** cards, text fields, lists, progress lists, grade tags, body text.
+- **Only `textPrimary` on glass**, except sheets (`glass.sheet`, tested with `textSecondary`) and disabled labels (WCAG exempts inactive controls).
+- **Every alpha is a contrast floor** proven in `src/theme/__tests__/material-test.ts` against worst-case backdrops with no blur.
+- **Glass can't be faded.** Apple's glass disappears at opacity < 1. Only the solid fill on the slider thumb fades, never the glass under it.
+- **Platforms:** Apple's Liquid Glass on iOS 26+ (clear style, with our tint as `tintColor`), frosted blur on older iOS, web, and Android 12+, tint only on Android < 12, solid with Reduce Transparency.
+- **Android:** wrap media behind glass in `<GlassBackdrop>` or it won't blur. Glass sheets show the tint only on Android, because a Modal is a separate window.
 
 ## Spacing, shape, touch
 - 8-pt grid (4, 8, 12, 16, 20, 24, 32, 40). Screen padding 16.
-- Radii: 8 (grade tags, foot markers), 14 (inputs), 20 (cards, toasts), 28 (sheets, Home hero), full (buttons, chips, segments, capture button).
+- Radii: 4 (16 pt foot swatches in legends, `radii.swatch`), 8 (grade tags, foot markers), 14 (inputs), 20 (cards, toasts), 28 (sheets, Home hero), full (buttons, chips, segments, capture button).
 - Borders: 1 (hairline), 2 (focus/error ring). Opacity: 0.4 disabled. **Pressed is a 0.97 scale on every control** (not a dim), so solid and glass controls press the same way.
-- Selected chips/segments invert (ink fill + cream text in light mode). The segmented control's fill is one thumb that springs between segments. Orange stays reserved for primary actions.
+- Selected chips and answers get a light blue wash and a blue edge (label stays ink); the segmented control's selection is one see-through shade that slides between segments. Blue stays reserved for primary actions.
 - Card shadow (light mode only): `0 1px 2px` ink at 4% + `0 12px 32px` ink at 7%. Dark mode uses the hairline alone.
 - Scrim behind sheets: ink at 40% (light) / black at 60% (dark). Raised shadow for toasts and slider thumb: `0 4px 12px` ink at 18%.
 - Fixed sizes: sheet handle 36×5, slider track 4, slider thumb 28 (touch area still 48), progress bar 4, stage dot 24.
