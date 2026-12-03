@@ -15,17 +15,16 @@ export const brand = {
 } as const;
 
 // --- Semantic colors. Screens use these names, never brand.* directly, so dark mode just works. ---
-// Apple's grouped layout (decision B1, amended Nov 29 2026): a light gray page with white
-// rounded cards on it, like Settings, Health and Fitness. Dark mode: true black page with
-// raised dark-gray cards. `accent` (fills) always equals `tint` (icons, links), so the main
+// Apple-style rounded cards (B2) over the mountain backdrop (B3). `bg` is the backdrop's sky:
+// white in light mode, ink in dark mode. Cards get a fine edge because they can match the sky. `accent` (fills) always equals `tint` (icons, links), so the main
 // button is exactly the icon blue in each mode.
 export const colors = {
   light: {
-    bg: '#F2F2F7', // iOS systemGroupedBackground
-    surface: brand.white, // cards and grouped lists sit on the gray page, no border needed
+    bg: brand.white, // the sky behind the mountains
+    surface: brand.white, // solid panels and fields; shadow.card separates panels from the sky
     surfaceAlt: '#E9E9EE', // fills: tracks, wells, the slider rail, disabled fills
     textPrimary: brand.ink,
-    textSecondary: '#636366', // ≥ 4.5:1 on the page, cards and fills
+    textSecondary: '#4E4E53', // ≥ 4.5:1 on cards, fills and every mountain layer
     // Blue for glyphs and links (tab icons, row icons, "Edit"). Same as accent in light mode.
     tint: brand.blue,
     accent: brand.blue,
@@ -44,11 +43,11 @@ export const colors = {
     focusRing: brand.ink,
   },
   dark: {
-    bg: '#000000', // iOS dark grouped background
+    bg: brand.ink, // the night sky behind the mountains
     surface: '#1C1C1E',
     surfaceAlt: '#2C2C2E',
     textPrimary: brand.mist,
-    textSecondary: '#98989F',
+    textSecondary: '#C8C8D0', // ≥ 4.5:1 on every mountain layer too
     // The brand blue is only ~2.9:1 on a dark card, so glyphs and links use a lighter blue
     // (≥ 4.5:1 on cards), like iOS's own dark-mode systemBlue.
     tint: brand.blueDark,
@@ -68,13 +67,34 @@ export const colors = {
 // Soft elevation for floating surfaces (toast, slider thumb). `boxShadow` works on web and native.
 export const shadow = {
   raised: '0px 4px 12px rgba(20, 20, 20, 0.18)',
-  // Cards in light mode: a tight contact shadow plus a wide, faint one, so a card looks like
-  // it rests on the page rather than hovering. Dark mode uses the hairline only (shadows
-  // vanish on ink).
-  card: '0px 1px 2px rgba(20, 20, 20, 0.04), 0px 12px 32px rgba(20, 20, 20, 0.07)',
+  // Cards: a fine edge drawn as a shadow (so it never changes layout). Light mode adds a tight
+  // contact shadow plus a wide, faint one; dark mode needs only the edge (shadows vanish on ink).
+  card: {
+    light:
+      '0px 0px 0px 1px rgba(20, 20, 20, 0.06), 0px 1px 2px rgba(20, 20, 20, 0.04), 0px 12px 32px rgba(20, 20, 20, 0.07)',
+    dark: '0px 0px 0px 1px rgba(245, 245, 247, 0.12)',
+  },
 } as const;
 
 export type ColorScheme = keyof typeof colors;
+
+// --- Mountain backdrop (decisions B3, D17): ridges as light as distant clouds, back to front. ---
+// Each color is a ridge's crest. Below the crest the ridge fades into the sky (`colors.bg`), so
+// the ridges never build up into a dark block. They look see-through but are painted solid, so
+// a nearer ridge still hides the ones behind it.
+export const scenery = {
+  // Alpine sky (D33): deeper, bluer ridges than D17's cloud-pale ones, still behind ink text at
+  // AA (tokens-test), over a sky that is blue at the top and fades to the page color.
+  layers: {
+    light: ['#E3ECFC', '#D2E1FA', '#C2D5F7'],
+    dark: ['#1A2236', '#1F2A44', '#253455'],
+  },
+  sky: { light: '#CFE2FF', dark: '#14213D' },
+  skyFade: 0.62, // where the sky has faded into the page color, as a share of the page
+  // How long each ridge takes to fade out, as a share of the scene's height. Shorter looks
+  // mistier, but hides the valleys. See ridgeFade for where it starts.
+  fade: 0.38,
+} as const;
 export type ColorToken = keyof typeof colors.light;
 export type ThemeColors = { [K in ColorToken]: string };
 
@@ -118,10 +138,10 @@ export const prominent = {
   minWidth: 220, // when not stretched (desktop), so it never shrinks to a stubby pill
 } as const;
 
-// --- Liquid Glass controls (decision D1, amended Nov 29 2026: Apple-faithful scope). ---
-// Every CONTROL is glass: buttons, segmented controls, slider thumbs, chips, answer rows, nav
-// buttons, the tab bar, sheets, toasts. CONTENT stays solid: cards, text, fields, lists. That's
-// Apple's own rule (glass is the layer you act with, floating over the layer you read).
+// --- Liquid Glass controls (decisions D1 and D6). ---
+// Controls are clear glass: buttons, segmented controls, slider thumbs, chips, answer rows, nav
+// buttons, the tab bar, sheets, toasts. Content boxes (cards, lists, Home tiles) are solid (D7),
+// and so are the primary button, text fields and grade tags.
 // On iOS 26 Apple's material does the optics. Everywhere else the look is built from layers:
 // tint (with a contrast floor) → backdrop blur → specular rim → top highlight → lift shadow.
 const glassTint = (color: string, alpha: number) => ({ color, alpha });
@@ -177,8 +197,51 @@ export const liquid = {
   // Release wobble: a touch of overshoot is what makes it feel liquid rather than rigid.
   spring: { duration: 380, dampingRatio: 0.68 },
   slider: { thumbWidth: 38, thumbHeight: 24, track: 6, dragScale: 1.35 },
+  // iOS 26 segmented control and tab bar, while held: the flat selection turns into a raised,
+  // clear lens that stands proud of the track, magnifies what's under it, and stretches with
+  // the finger's speed. Letting go drops it back in with a bounce.
+  held: {
+    scaleX: 1.14,
+    scaleY: 1.42,
+    magnify: 1.22,
+    stretch: 0.16, // most extra width at full drag speed (and as much less height, halved)
+    speedForFullStretch: 1600, // px/s
+    release: { duration: 520, dampingRatio: 0.52 },
+    press: { duration: 220, dampingRatio: 0.8 },
+    shadow: {
+      light: `0px 6px 18px ${withAlpha(brand.ink, 0.18)}, 0px 1px 3px ${withAlpha(brand.ink, 0.12)}`,
+      dark: `0px 6px 18px ${withAlpha(shadowBlack, 0.5)}`,
+    },
+    // A clear lens is mostly edge: a bright rim and a faint inner sheen, almost no fill.
+    fill: { light: withAlpha(brand.white, 0.28), dark: withAlpha(brand.white, 0.08) },
+  },
   segmentStretch: 1.07, // the segment thumb stretches toward where it's going, then settles
+  // The drip (iOS 26, decision D23): when the selection moves, its leading edge races ahead and
+  // its trailing edge follows on a looser spring, so the lens stretches like a drop of water,
+  // then the tail snaps in with a small wobble. The same two springs run the tab bar and every
+  // segmented control, for taps and drags alike.
+  drip: {
+    lead: { duration: 260, dampingRatio: 0.8 },
+    trail: { duration: 640, dampingRatio: 0.62 },
+    // While dragging, the edges chase the finger on quicker springs, so it still tracks 1:1-ish.
+    dragLead: { duration: 90, dampingRatio: 1 },
+    dragTrail: { duration: 240, dampingRatio: 0.7 },
+    squash: 0.5, // how much height it loses per unit of extra width (volume is kept, roughly)
+    minScaleY: 0.72,
+  },
   sheetRadius: 36,
+} as const;
+
+// --- The climber's pen (decisions D5 and D6): an accent, not the interface. ---
+// Uneven outlines belong to onboarding only: its wall, and the answers' drawings (D18).
+// Elsewhere the pen draws title underlines, icons, and the clean-edged climber and holds (D21). Geometry that uses these lives in src/components/sketch/.
+export const sketch = {
+  // `next` marks the hold to reach for next on the onboarding wall.
+  line: { card: 1.5, next: 3, drawing: 2 }, // `drawing`: the onboarding answers' pictures
+  chalkWash: 0.6, // how much chalk covers a hold you've used
+  wobble: 0.9, // how far a line may wander from true, in px
+  icon: { grid: 24, line: 1.8, washOpacity: 0.22 },
+  underline: { width: 96, height: 12, line: 2.5 },
 } as const;
 
 // --- Overlay palette: drawn on top of photos/video, same in both modes. ---
@@ -205,8 +268,9 @@ export const overlay = {
     // fade-in entrance animates).
     unselectedColor: withAlpha(brand.white, 0.45),
   },
-  skeleton: { color: brand.white, opacity: 0.7 },
-  ghost: { color: brand.blue, opacity: 0.55 },
+  // The Review figure (D30): a soft top-to-bottom gradient, `color` to `shade`.
+  skeleton: { color: brand.white, shade: '#D9DFEA', opacity: 0.78 },
+  ghost: { color: '#4C8DF6', shade: brand.blue, opacity: 0.62 },
 } as const;
 
 // --- Spacing: 8-pt grid. ---
@@ -263,6 +327,7 @@ export const size = {
   sliderTrack: 4,
   sliderThumb: 28, // visual size; the touch area is still touch.min
   progressBar: 4,
+  climbProgress: 8, // onboarding's one continuous bar
   stageDot: 24,
   betaDot: 28, // numbered hand/foot marker on a wall photo (overlay)
   jointDot: 10, // skeleton / ghost joints on a video frame (overlay)
@@ -270,6 +335,7 @@ export const size = {
   rowIcon: 30, // the colored icon tile at the start of a list row
   glyph: { sm: 17, md: 22, lg: 26, xl: 52 }, // icon sizes: in-row, tab bar, large, empty state
   avatar: 64,
+  weekDot: 34, // a day on Home's week card; all seven fit at 320 px
   pillarBar: 8, // technique pillar score bars
   reachFigure: 176, // height of the onboarding reach preview
   tabBar: 64, // bottom tab bar height (above the safe area)
@@ -290,6 +356,87 @@ export const tileColors = {
 } as const;
 export type TileColor = keyof typeof tileColors;
 
+// The palette rule (D33): white, ink, brand blue and a sky tint carry every screen. Grade
+// colors live only on grade cards and badges; red only on small alerts (recording, counts).
+
+// Sign-in buttons: each company's own colors, not ours. Apple's flips with the mode; the others
+// stay white in both, with Google's own edge and text colors.
+export const signIn = {
+  apple: {
+    light: { fill: '#000000', text: '#FFFFFF', edge: '#000000' },
+    dark: { fill: '#FFFFFF', text: '#000000', edge: '#FFFFFF' },
+  },
+  light: { fill: '#FFFFFF', text: '#1F1F1F', edge: '#747775' },
+  google: ['#EA4335', '#4285F4', '#FBBC05', '#34A853'],
+  facebook: '#1877F2',
+} as const;
+
+// Grade colors (decisions D21, D22), from V0 to V11+: rank cards, not chalk pastels. Deep,
+// saturated colors that heat up as the grade rises (emerald → blue → violet → ember → crimson →
+// black and gold), so a higher grade looks like a reward. [top, bottom] of a gradient, the same
+// in both modes; every stop passes 4.5:1 with WHITE text (`darkFrom` is 0). Color is never the
+// only clue: cards also show the tier name and rank pips.
+export const gradeCard = {
+  faces: [
+    ['#1B6B4E', '#0E4632'], // V0
+    ['#167A6A', '#0A4A42'], // V1
+    ['#1D5FC9', '#0B3480'], // V2
+    ['#2F4FD6', '#14247F'], // V3
+    ['#5B3BD9', '#2A1580'], // V4
+    ['#7E2FCF', '#3D0F7A'], // V5
+    ['#B0287A', '#5E0C3E'], // V6
+    ['#C0391B', '#6B1406'], // V7
+    ['#A3172E', '#4E0715'], // V8
+    ['#3A1F5C', '#120725'], // V9
+    ['#1E1E2A', '#06060A'], // V10
+    ['#0B0B12', '#1A1408', '#3A2A08'], // V11+: black into dark gold
+  ],
+  darkFrom: 0,
+  // Tiers group the grades. `from` is the first grade index in the tier. `glow` is the tier's
+  // accent: its name, rank pips and the picked card's edge (decorative, on the card's own color).
+  tiers: [
+    { name: 'Foundation', from: 0, glow: '#6BE6B0' },
+    { name: 'Developing', from: 2, glow: '#9CC2FF' },
+    { name: 'Strong', from: 4, glow: '#CDB2FF' },
+    { name: 'Advanced', from: 6, glow: '#FFB08A' },
+    { name: 'Expert', from: 8, glow: '#FF9AAE' },
+    { name: 'Elite', from: 10, glow: '#F2C14E' },
+  ],
+  // A soft diagonal sheen across every card, like light on a printed card.
+  sheen:
+    'linear-gradient(120deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.14) 48%, rgba(255, 255, 255, 0) 62%)',
+  // Holo foil (D29), after trading-card holos: a diagonal rainbow that blends over the card's
+  // own color (color-dodge, so it only lightens: the white text keeps its contrast), plus a fine
+  // sparkle. The rainbow band is three cards wide so it can slide as the card moves.
+  foil: {
+    rainbow:
+      'linear-gradient(115deg, rgba(255, 0, 132, 0) 0%, rgba(255, 92, 168, 0.9) 14%, rgba(255, 214, 102, 0.9) 24%, rgba(120, 255, 186, 0.9) 34%, rgba(92, 196, 255, 0.9) 44%, rgba(176, 120, 255, 0.9) 54%, rgba(255, 92, 168, 0.9) 64%, rgba(255, 214, 102, 0.9) 74%, rgba(120, 255, 186, 0.9) 84%, rgba(92, 196, 255, 0) 100%)',
+    rainbowOpacity: 0.34,
+    sparkle:
+      'radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.9) 0px, rgba(255, 255, 255, 0) 1.2px), radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.7) 0px, rgba(255, 255, 255, 0) 1px)',
+    sparkleSize: '14px 14px, 22px 22px',
+    sparkleOpacity: 0.35,
+  },
+  onCard: '#FFFFFF',
+  onCardMuted: 'rgba(255, 255, 255, 0.74)',
+  pipOff: 'rgba(255, 255, 255, 0.22)',
+  rule: 'rgba(255, 255, 255, 0.2)',
+} as const;
+
+// Logo tiles for the demo's made-up gyms, and climbers' initials in Crew (decision D21). Each passes 4.5:1 with white.
+export const gymBrand = {
+  blue: '#1857C4',
+  slate: '#4A5568',
+  green: '#1F7A3F',
+  orange: '#B8480B',
+  pink: '#B82468',
+  red: '#B3261E',
+  teal: '#0B7078',
+  black: '#2A2A2E',
+  indigo: '#4B47C9',
+  purple: '#7B3FB5',
+} as const;
+
 // Widest a readable column gets on tablet/desktop web (keeps lines ~45-75 characters).
 export const layout = {
   maxContent: 640,
@@ -304,6 +451,16 @@ export const layout = {
 export const webFontStack =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const fontFamily: string | undefined = Platform.OS === 'web' ? webFontStack : undefined;
+// Display face for big titles and hero numbers only (D33): Fraunces SemiBold, a soft, warm
+// serif, so titles feel friendly and a little storybook next to the system body text. The
+// family IS the weight, so these styles set fontWeight 'normal': asking Android for bold on
+// top drops the custom font. Slightly tight, as display serifs like.
+export const titleFamily = 'Fraunces-SemiBold';
+export const titleStyle: TextStyle = {
+  fontFamily: titleFamily,
+  fontWeight: 'normal',
+  letterSpacing: -0.4,
+};
 // SF Pro Rounded for numbers (as in Fitness and Health). `ui-rounded` reaches it in Safari;
 // other browsers fall back to the normal stack. Native keeps the system font for now.
 export const roundedFamily: string | undefined =
@@ -328,6 +485,24 @@ export const type = {
   callout: { fontSize: 16, lineHeight: 21, fontWeight: '400', letterSpacing: -0.2 },
   footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: 0 },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400', letterSpacing: 0 },
+  // The big live number above a slider. Same size as display, but always the system font:
+  // numbers are never handwritten (D5).
+  bigNumber: {
+    fontSize: 40,
+    lineHeight: 46,
+    fontWeight: '700',
+    letterSpacing: -0.8,
+    fontVariant: ['tabular-nums'],
+  },
+  // One answer filling the screen (onboarding height, wingspan, grade). System font, like
+  // bigNumber.
+  hero: {
+    fontSize: 64,
+    lineHeight: 72,
+    fontWeight: '700',
+    letterSpacing: -2,
+    fontVariant: ['tabular-nums'],
+  },
   // Fitness-style big stat (height, wingspan, scores): rounded where the platform has it.
   stat: {
     fontSize: 28,
@@ -348,6 +523,11 @@ export const type = {
 
 export type TypeVariant = keyof typeof type;
 
+// Small all-caps labels (grade tiers) are opened up so the capitals don't crowd.
+export const tracking = { caps: 1 } as const;
+
+export const handwritten: readonly TypeVariant[] = ['display', 'largeTitle', 'title1'];
+
 // Accessibility text size is respected everywhere; dense overlays cap it so labels don't collide.
 export const textScale = {
   denseMax: 1.4,
@@ -363,6 +543,15 @@ export const motion = {
   // the order reads before the numbers do. Short: the whole set lands in well under 0.5 s.
   betaDotIn: 160,
   betaStagger: 50,
+  sketchDraw: 420, // a title underline drawing itself, once (rare screens only)
+  // Onboarding finale (once per climber): wall dissolves, grip slips, climber and camera fall.
+  finaleFade: 450,
+  finaleSlip: 380,
+  finaleFall: 1250,
+  wallMove: 440, // one move of the climb that builds the onboarding report
+  wallHold: 700, // a beat at the top before the report appears
+  reportDraw: 900, // the report's style map growing into shape, once
+  pickBeat: 450, // a picked answer shows its reaction for this long before the move starts
 } as const;
 
 // Springs (Reanimated `withSpring` configs). Apple's model: damping ratio 1 = no overshoot;

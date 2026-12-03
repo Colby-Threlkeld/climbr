@@ -13,11 +13,12 @@ import {
 import { useTheme } from '@/theme/useTheme';
 
 import { Icon, type IconName } from './Icon';
+import { PanelLayer } from './Panel';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-// iOS "inset grouped" list (Settings, Health): a white rounded card of rows on the gray page,
-// with an optional bold header above (iOS 26 style) and footer note below. Content, so it's solid (D1).
+// iOS "inset grouped" list on one solid panel (decision D7), with an optional bold header
+// above and footer note below.
 export function ListSection({
   header,
   footer,
@@ -37,22 +38,25 @@ export function ListSection({
           {header}
         </Text>
       ) : null}
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
-        {rows.map((row, i) => (
-          <View key={row.key ?? i}>
-            {i > 0 ? (
-              // Inset separator: starts where the row's text starts, as in iOS.
-              <View
-                style={[
-                  styles.separator,
-                  { backgroundColor: colors.hairline },
-                  (row.props as { icon?: unknown }).icon ? styles.separatorIcon : null,
-                ]}
-              />
-            ) : null}
-            {row}
-          </View>
-        ))}
+      <View>
+        <PanelLayer />
+        <View style={styles.card}>
+          {rows.map((row, i) => (
+            <View key={row.key ?? i}>
+              {i > 0 ? (
+                // Inset separator: starts where the row's text starts.
+                <View
+                  style={[
+                    styles.separator,
+                    { backgroundColor: colors.hairline },
+                    (row.props as { icon?: unknown }).icon ? styles.separatorIcon : null,
+                  ]}
+                />
+              ) : null}
+              {row}
+            </View>
+          ))}
+        </View>
       </View>
       {footer ? (
         <Text variant="footnote" color="textSecondary" style={styles.header}>
@@ -118,7 +122,7 @@ export function ListRow({
         ) : null}
       </View>
       {typeof value === 'string' ? (
-        <Text variant="body" color="textSecondary" numberOfLines={1}>
+        <Text variant="body" color="textSecondary" numberOfLines={2} style={styles.value}>
           {value}
         </Text>
       ) : (
@@ -146,6 +150,7 @@ export function ListRow({
       onPress={onPress}
       style={styles.row}
       pressScale={1}
+      ringInside
     >
       {body}
     </PressableScale>
@@ -193,6 +198,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, minWidth: 0, gap: spacing.xxs },
+  // A long value wraps in its part of the row instead of pushing the label off it.
+  value: { flexShrink: 1, maxWidth: '40%', textAlign: 'right' },
   separator: { height: borderWidth.hairline, marginLeft: spacing.md },
   separatorIcon: { marginLeft: spacing.md + size.rowIcon + spacing.sm },
 });

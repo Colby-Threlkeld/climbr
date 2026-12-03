@@ -2,12 +2,15 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
 import {
   fontFamily,
+  handwritten,
   roundedFamily,
   textScale,
+  titleStyle,
   type,
   type ColorToken,
   type TypeVariant,
 } from '@/theme/tokens';
+import { useTitleFontReady } from '@/theme/TitleFont';
 import { useTheme } from '@/theme/useTheme';
 
 // Only colors meant for reading. `accent` is deliberately excluded: never blue body text.
@@ -30,27 +33,33 @@ export type TextProps = RNTextProps & {
   color?: TextColor;
   // Dense overlays (hold numbers, legends) cap accessibility scaling so labels don't collide.
   dense?: boolean;
+  // Keeps the system font on a size that's normally handwritten (Home's greeting, D19).
+  system?: boolean;
 };
 
 export function Text({
   variant = 'body',
   color = 'textPrimary',
   dense = false,
+  system = false,
   style,
   ...rest
 }: TextProps) {
   const theme = useTheme();
+  const titleFont = useTitleFontReady() && !system && handwritten.includes(variant);
   return (
     <RNText
       maxFontSizeMultiplier={dense ? textScale.denseMax : undefined}
       style={[
         type[variant],
         { color: theme.colors[textColorToken[color]] },
-        variant === 'stat' && roundedFamily
-          ? { fontFamily: roundedFamily }
-          : fontFamily
-            ? { fontFamily }
-            : null,
+        titleFont
+          ? titleStyle
+          : variant === 'stat' && roundedFamily
+            ? { fontFamily: roundedFamily }
+            : fontFamily
+              ? { fontFamily }
+              : null,
         style,
       ]}
       {...rest}

@@ -4,6 +4,7 @@ import {
   motion,
   overlay,
   radii,
+  scenery,
   spacing,
   spring,
   textScale,
@@ -28,11 +29,11 @@ describe('tokens match the design system', () => {
 
   it('light + dark semantic colors', () => {
     expect(colors.light).toEqual({
-      bg: '#F2F2F7',
+      bg: '#FFFFFF',
       surface: '#FFFFFF',
       surfaceAlt: '#E9E9EE',
       textPrimary: '#141414',
-      textSecondary: '#636366',
+      textSecondary: '#4E4E53',
       tint: '#0A5CD8',
       accent: '#0A5CD8',
       onAccent: '#FFFFFF',
@@ -45,11 +46,11 @@ describe('tokens match the design system', () => {
       focusRing: '#141414',
     });
     expect(colors.dark).toEqual({
-      bg: '#000000',
+      bg: '#141414',
       surface: '#1C1C1E',
       surfaceAlt: '#2C2C2E',
       textPrimary: '#F5F5F7',
-      textSecondary: '#98989F',
+      textSecondary: '#C8C8D0',
       tint: '#4C8DF6',
       accent: '#4C8DF6',
       onAccent: '#FFFFFF',
@@ -99,6 +100,14 @@ describe('tokens match the design system', () => {
       toast: 4000,
       betaDotIn: 160,
       betaStagger: 50,
+      sketchDraw: 420,
+      finaleFade: 450,
+      finaleSlip: 380,
+      finaleFall: 1250,
+      wallMove: 440,
+      wallHold: 700,
+      reportDraw: 900,
+      pickBeat: 450,
     });
     // No overshoot unless a gesture carried momentum (design-system.md, Motion).
     expect(spring.press.dampingRatio).toBe(1);
@@ -125,6 +134,8 @@ describe('tokens match the design system', () => {
       callout: [16, 21, '400', -0.2],
       footnote: [13, 18, '400', 0],
       caption: [12, 16, '400', 0],
+      bigNumber: [40, 46, '700', -0.8],
+      hero: [64, 72, '700', -2],
       stat: [28, 34, '700', -0.4],
       numeric: [17, 22, '600', 0],
     });
@@ -134,9 +145,11 @@ describe('tokens match the design system', () => {
 });
 
 describe('dark mode', () => {
-  it('grouped layout: white cards on a gray page, dark cards on black', () => {
+  it('white sky and cards in light mode, ink sky in dark mode', () => {
     const light = themeFor('light').colors;
     const dark = themeFor('dark').colors;
+    expect(light.bg).toBe(brand.white);
+    expect(dark.bg).toBe(brand.ink);
     expect(light.surface).toBe(brand.white);
     expect(light.textPrimary).toBe(brand.ink);
     expect(dark.textPrimary).toBe(brand.mist);
@@ -154,6 +167,27 @@ describe('dark mode', () => {
       }
     });
   }
+
+  // B3: page text scrolls over the mountains, so it has to read on every layer.
+  it.each(['light', 'dark'] as const)('%s: page text passes AA on every mountain', (scheme) => {
+    const c = themeFor(scheme).colors;
+    for (const face of scenery.layers[scheme]) {
+      for (const text of [c.textPrimary, c.textSecondary]) {
+        expect(contrastRatio(hexToRgb(text), hexToRgb(face))).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  // D17, D33: the mountains stay soft (deeper since D33's alpine sky, but never a hard
+  // graphic), and nearer ridges are always a bit stronger, so there's still depth.
+  it.each(['light', 'dark'] as const)('%s: mountains stay as light as clouds', (scheme) => {
+    const sky = hexToRgb(themeFor(scheme).colors.bg);
+    const steps = scenery.layers[scheme].map((crest) => contrastRatio(hexToRgb(crest), sky));
+    expect(steps[0]).toBeGreaterThan(1.05);
+    expect(steps[1]).toBeGreaterThan(steps[0]);
+    expect(steps[2]).toBeGreaterThan(steps[1]);
+    expect(steps[2]).toBeLessThan(1.6);
+  });
 
   it('the main button is exactly the icon blue, and its 20 pt bold label passes AA large', () => {
     for (const scheme of ['light', 'dark'] as const) {

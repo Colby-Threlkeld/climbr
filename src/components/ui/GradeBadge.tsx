@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { borderWidth, radii, size, spacing } from '@/theme/tokens';
+import { borderWidth, brand, gradeCard, radii, size, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { Material } from './Material';
@@ -32,10 +32,13 @@ export type GradeBadgeProps = {
 };
 
 // A display badge, not a control: it has no press states. Tabular figures so "V4" and "V10"
-// line up in lists. Ink/mist text, never blue (blue is for actions, CLAUDE.md rule 10).
+// line up in lists. A solid badge takes its grade's color (decision D21), with ink or white
+// text. Text is never blue (blue is for actions, CLAUDE.md rule 10).
 export function GradeBadge({ grade, size: badgeSize = 'md', material = 'solid' }: GradeBadgeProps) {
   const { colors } = useTheme();
   const label = grade ?? 'V?';
+  const index = grade ? GRADES.indexOf(grade) : -1;
+  const tinted = grade !== null && material === 'solid';
   const height = size.gradeBadge[badgeSize];
   // Squared "hang-tag" corners: a display element must not share the pill shape of controls.
   const shape = { minHeight: height, minWidth: height, borderRadius: radii.tag };
@@ -48,7 +51,9 @@ export function GradeBadge({ grade, size: badgeSize = 'md', material = 'solid' }
         styles.base,
         shape,
         material === 'solid' && {
-          backgroundColor: grade ? colors.surface : 'transparent',
+          backgroundImage: grade
+            ? `linear-gradient(165deg, ${gradeCard.faces[index].join(', ')})`
+            : undefined,
           borderWidth: borderWidth.hairline,
           borderColor: colors.controlEdge,
           // "Not graded yet" is an outline waiting to be filled in, not a grade of its own.
@@ -65,7 +70,10 @@ export function GradeBadge({ grade, size: badgeSize = 'md', material = 'solid' }
         variant={badgeSize === 'lg' ? 'headline' : 'numeric'}
         // Only textPrimary is allowed on glass (D1); "not set" is quieter on solid only.
         color={grade || material === 'glass' ? 'textPrimary' : 'textSecondary'}
-        style={styles.label}
+        style={[
+          styles.label,
+          tinted && { color: index >= gradeCard.darkFrom ? brand.white : brand.ink },
+        ]}
         dense
       >
         {label}

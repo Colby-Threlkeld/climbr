@@ -135,6 +135,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
+    maxWidth: '100%', // a long label shortens or wraps inside its parent, never spills out
     minHeight: touch.min,
     paddingHorizontal: spacing.xl,
     borderRadius: radii.full,

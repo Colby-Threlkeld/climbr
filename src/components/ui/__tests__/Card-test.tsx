@@ -1,21 +1,34 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
-import { brand } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
 import { Card } from '../Card';
+import { ListRow, ListSection } from '../List';
 import { Text } from '../Text';
 
-describe('<Card />', () => {
-  it('renders children on a white surface in light mode', async () => {
+const panelColor = () =>
+  StyleSheet.flatten(screen.getByTestId('panel', { includeHiddenElements: true }).props.style)
+    .backgroundColor;
+
+// Cards and lists hold content, so the mountains must never show through them (D7).
+describe('content boxes are solid', () => {
+  it('Card', async () => {
     await render(
-      <Card testID="card">
+      <Card>
         <Text>Inside</Text>
       </Card>,
     );
     expect(screen.getByText('Inside')).toBeTruthy();
-    expect(StyleSheet.flatten(screen.getByTestId('card').props.style).backgroundColor).toBe(
-      brand.white,
+    expect(panelColor()).toBe(colors.light.surface);
+  });
+
+  it('ListSection', async () => {
+    await render(
+      <ListSection>
+        <ListRow label="Home gym" />
+      </ListSection>,
     );
+    expect(panelColor()).toBe(colors.light.surface);
   });
 });

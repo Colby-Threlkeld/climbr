@@ -15,12 +15,15 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { isFocusVisible } from '@/lib/focusVisible';
+import { spaceToPress } from '@/lib/spaceToPress';
 import { borderWidth, liquid, opacity, press, size, spring } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { radiusOf } from './MaterialSurface';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+const RING_BAND = size.focusRingOffset * 2 + borderWidth.thick;
 
 export type Interaction = { hovered: boolean; focused: boolean; pressed: boolean };
 
@@ -40,6 +43,8 @@ export type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> & {
   darkenOnPress?: boolean;
   // Override the press size. List rows pass 1: content highlights instead of moving.
   pressScale?: number;
+  // Draw the focus ring just inside the edge, for controls whose parent clips (list rows).
+  ringInside?: boolean;
 };
 
 // The one press behavior every control shares (apple-design: respond on touch-DOWN, not on
@@ -54,6 +59,7 @@ export function PressableScale({
   glass = false,
   darkenOnPress = false,
   pressScale,
+  ringInside = false,
   hoverWash = !glass && !darkenOnPress,
   dimmed = !!disabled && !glass,
   onPressIn,
@@ -62,6 +68,7 @@ export function PressableScale({
   onHoverOut,
   onFocus,
   onBlur,
+  onKeyDown,
   ...rest
 }: PressableScaleProps) {
   const { colors, scheme } = useTheme();
@@ -110,6 +117,11 @@ export function PressableScale({
         set({ focused: false });
         onBlur?.(e);
       }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (disabled) return;
+        spaceToPress(e, rest.role ?? rest.accessibilityRole, () => rest.onPress?.(e as never));
+      }}
       style={[
         style,
         dimmed && styles.disabled,
@@ -117,7 +129,10 @@ export function PressableScale({
           outlineColor: colors.focusRing,
           outlineWidth: borderWidth.thick,
           outlineStyle: 'solid',
-          outlineOffset: size.focusRingOffset,
+          outlineOffset: ringInside ? -borderWidth.thick : size.focusRingOffset,
+          // A band in the page color on both sides of the ring, so it also shows up on photos.
+          // It replaces the control's own shadow while it's focused.
+          ...(ringInside ? null : { boxShadow: `0 0 0 ${RING_BAND}px ${colors.bg}` }),
         },
         animated,
       ]}

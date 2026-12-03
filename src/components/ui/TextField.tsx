@@ -4,6 +4,7 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { borderWidth, fontFamily, radii, spacing, touch, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
+import { Icon } from './Icon';
 import { Text } from './Text';
 
 export type TextFieldProps = Omit<TextInputProps, 'style' | 'keyboardType' | 'inputMode'> & {
@@ -26,12 +27,10 @@ export function TextField({
 }: TextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
-  // Ink/mist focus ring, not blue: one ring color that reads on every surface.
-  // At rest the field is a white (surface) well with a visible controlEdge, so it can't be
-  // mistaken for a chalk-filled chip or button.
+  // The focus ring is ink/mist, not blue: one ring color that reads on every surface.
+  // Solid, not glass, so what you type is easy to read. 1 pt edge at rest, 2 pt ring on focus
+  // or error. The padding gives back the difference, so the text never moves.
   const ringColor = error ? colors.danger : focused ? colors.focusRing : colors.controlEdge;
-  // 1 pt edge at rest, 2 pt ring on focus/error. The padding gives back the difference so the
-  // text never moves when the ring thickens.
   const ring = error || focused ? borderWidth.thick : borderWidth.hairline;
   const ringInset = { borderWidth: ring, paddingHorizontal: spacing.md + borderWidth.thick - ring };
 
@@ -62,14 +61,22 @@ export function TextField({
           ringInset,
           type.body,
           fontFamily ? { fontFamily } : null,
-          { backgroundColor: colors.surface, color: colors.textPrimary, borderColor: ringColor },
+          {
+            backgroundColor: colors.surface,
+            color: colors.textPrimary,
+            borderColor: ringColor,
+          },
         ]}
         {...rest}
       />
       {error ? (
-        <Text variant="footnote" color="danger">
-          {error}
-        </Text>
+        // Red icon, normal text: red words fail AA over the front mountains (B3).
+        <View style={styles.error}>
+          <Icon name="alert-circle" size="sm" color={colors.danger} />
+          <Text variant="footnote" style={styles.errorText}>
+            {error}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
@@ -77,8 +84,17 @@ export function TextField({
 
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs },
+  error: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  errorText: { flexShrink: 1 },
   input: {
+    // Needed on web: react-native-web leaves inputs unpositioned, and browsers paint positioned
+    // elements (like a card's glass layer) over those, which hides what you type.
+    position: 'relative',
     minHeight: touch.min,
     borderRadius: radii.control,
+    // The border is the focus ring. On web, the browser's own outline would cover it with a dark
+    // line, which you can't see in dark mode.
+    outlineStyle: 'solid',
+    outlineWidth: 0,
   },
 });
