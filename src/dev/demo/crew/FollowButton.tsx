@@ -1,0 +1,42 @@
+import { useState } from 'react';
+
+import { Button } from '@/components/ui';
+
+import { ConfirmSheet } from './ConfirmSheet';
+import { useCrew } from './CrewContext';
+import type { Climber } from './types';
+
+// Follow → Requested → Following. The demo never fakes the other person's approval.
+export function FollowButton({ climber }: { climber: Climber }) {
+  const { state, dispatch } = useCrew();
+  const [confirming, setConfirming] = useState(false);
+  const { id, name } = climber;
+  const status = state.following[id] ?? 'none';
+  const look = {
+    none: { label: 'Follow', spoken: `Follow ${name}` },
+    requested: { label: 'Requested', spoken: `Requested. Cancel follow request to ${name}` },
+    following: { label: 'Following', spoken: `Following. Unfollow ${name}` },
+  }[status];
+
+  return (
+    <>
+      <Button
+        label={look.label}
+        accessibilityLabel={look.spoken}
+        variant="secondary"
+        onPress={() => {
+          if (status === 'following') setConfirming(true);
+          else dispatch({ type: status === 'none' ? 'follow' : 'unfollow', id });
+        }}
+      />
+      <ConfirmSheet
+        visible={confirming}
+        onClose={() => setConfirming(false)}
+        title={`Unfollow ${name}?`}
+        message="You won't see their climbs. To follow them again, you'll need their approval."
+        action="Unfollow"
+        onConfirm={() => dispatch({ type: 'unfollow', id })}
+      />
+    </>
+  );
+}
