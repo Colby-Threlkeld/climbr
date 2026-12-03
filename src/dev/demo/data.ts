@@ -2,6 +2,8 @@ import type { BetaMove } from '@/components/overlay/BetaDots';
 import type { Grade } from '@/components/ui';
 
 import { daysAgo } from './format';
+import type { Crop } from './PhotoCrop';
+import type { Session } from './week';
 
 // Mock data for the dev-only product demo (app/_dev/demo). Nothing here comes from a model:
 // holds, sequences, scores and coaching are hand-written to show what each screen will hold.
@@ -241,6 +243,9 @@ export const climberPose: Pose = {
   rAnkle: RF_START,
 };
 
+// Zooms in on the climber, so the skeleton is big enough to read.
+export const climberCrop: Crop = { x: 0.32, y: 0.68, zoom: 1.9 };
+
 export type Moment = {
   id: string;
   at: number; // seconds into the trimmed clip
@@ -297,6 +302,17 @@ export const drill = {
     'Climb 3 easy problems placing every foot without a sound. It trains you to look at each foothold until your toe is on it.',
 };
 
+// --- Home: this week ---
+// Sample sessions on Monday and Wednesday, the same days as the history below.
+export const sessionLog: Session[] = [
+  { date: daysAgo(4), climbs: 5 },
+  { date: daysAgo(2), climbs: 7 },
+];
+export const weeklyGoal = 3;
+// Weeks in a row (before this one) where the weekly goal was met. A weekly streak, never a
+// daily one: rest days are part of training (D22), so a day off can't break it.
+export const weekStreak = 5;
+
 // --- Home history ---
 export type HistoryItem = {
   id: string;
@@ -305,7 +321,7 @@ export type HistoryItem = {
   gym: string;
   grade: Grade | null;
   date: Date;
-  detail: string;
+  crop: Crop; // which part of the sample photo its picture shows
 };
 
 export const history: HistoryItem[] = [
@@ -315,8 +331,8 @@ export const history: HistoryItem[] = [
     title: 'Yellow problem, attempt 2',
     gym: 'Chalk Yard',
     grade: 'V4',
-    date: daysAgo(1),
-    detail: '3 key moments · Footwork 72',
+    date: daysAgo(2),
+    crop: { x: 0.32, y: 0.62, zoom: 1.7 },
   },
   {
     id: 'h2',
@@ -324,8 +340,8 @@ export const history: HistoryItem[] = [
     title: 'Yellow problem',
     gym: 'Chalk Yard',
     grade: 'V4',
-    date: daysAgo(1),
-    detail: '3 suggested sequences',
+    date: daysAgo(2),
+    crop: { x: 0.26, y: 0.32, zoom: 2.4 },
   },
   {
     id: 'h3',
@@ -333,13 +349,28 @@ export const history: HistoryItem[] = [
     title: 'Red arête',
     gym: 'Granite Room',
     grade: null,
-    date: daysAgo(6),
-    detail: 'Saved holds, not solved yet',
+    date: daysAgo(4),
+    crop: { x: 0.79, y: 0.2, zoom: 2.4 },
   },
 ];
 
 // Fictional gyms for the picker (decision G6 uses `locations`).
 export const gyms = ['Chalk Yard', 'Granite Room', 'Northside Boulders'] as const;
+
+// What onboarding's gym search looks through. Also fictional; the first three are the same gyms.
+export type Gym = { name: string; area: string };
+export const gymDirectory: readonly Gym[] = [
+  { name: 'Chalk Yard', area: 'Riverside' },
+  { name: 'Granite Room', area: 'Old Town' },
+  { name: 'Northside Boulders', area: 'Northside' },
+  { name: 'The Volume Works', area: 'Harbor District' },
+  { name: 'Sloper Social', area: 'Riverside' },
+  { name: 'Campus & Crimp', area: 'University Quarter' },
+  { name: 'Pebble House', area: 'Eastfield' },
+  { name: 'Foundry Bouldering', area: 'Harbor District' },
+  { name: 'Topout Hall', area: 'Westgate' },
+  { name: 'Southpaw Bouldering Center', area: 'Southgate' },
+];
 
 export const styleOptions = [
   'Slab',
@@ -355,11 +386,4 @@ export const goalOptions = [
   'Better technique',
   'Fewer injuries',
   'Have fun',
-] as const;
-export const injuryOptions = [
-  'Fingers / pulleys',
-  'Shoulder',
-  'Elbow',
-  'Knee',
-  'Lower back',
 ] as const;
