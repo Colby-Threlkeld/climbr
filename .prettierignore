@@ -16,3 +16,6 @@ expo-env.d.ts
 .vscode/
 skills-lock.json
 .impeccable/
+
+# The project hub: screenshots, GIFs and bundled doc copies (generated)
+hub/
