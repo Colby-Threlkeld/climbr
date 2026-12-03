@@ -6,7 +6,10 @@ import type { Units } from './format';
 
 // In-memory profile for the demo: what onboarding fills in and Profile shows. Never persisted,
 // never logged (rule 7 applies to mock body data too, so habits form early).
+export type Limiter = 'grip' | 'reading' | 'feet' | 'nerves' | 'power' | 'unsure';
+
 export type DemoProfile = {
+  name: string; // profiles.display_name in the real app; no step asks for it yet
   email: string;
   birthYear: number | null;
   birthMonth: number | null;
@@ -14,14 +17,19 @@ export type DemoProfile = {
   wingspanCm: number | null; // null = skipped → treated as height (ape index 0)
   units: Units;
   experience: 'new' | '1-3y' | '3y+' | null; // null = not answered yet
-  grade: Grade | null;
+  grade: Grade | null; // hardest recent send
+  flashGrade: Grade | null; // usually done first try
+  targetGrade: Grade | null; // the climber's own goal, never a prediction
+  climbDays: number[]; // the days they climb, 0 = Monday (D22)
+  daysPerWeek: 1 | 2 | 3 | 4 | null; // 4 = four or more; follows climbDays
+  limiters: Limiter[]; // what usually stops them: pick any (Dec 2026, was one)
+  // Archetype scenario answers (D26): question key → option value. See climb/archetype.ts.
+  scenarios: Record<string, string>;
   gym: string | null;
   strengths: string[];
   weaknesses: string[];
   goals: string[];
   hand: 'left' | 'right' | 'unsure' | null;
-  injuries: string[];
-  injuryNote: string;
   disclaimerAccepted: boolean;
   trainingOptIn: boolean;
 };
@@ -31,21 +39,28 @@ const SAMPLE_HEIGHT_CM = 175;
 const SAMPLE_WINGSPAN_CM = 180;
 
 export const defaultProfile: DemoProfile = {
+  name: 'Sam',
   email: '',
   birthYear: null,
   birthMonth: null,
   heightCm: SAMPLE_HEIGHT_CM,
   wingspanCm: SAMPLE_WINGSPAN_CM,
-  units: 'metric',
+  // Feet and inches first (Dec 2026): most of the first climbers are in the US. Metric is one
+  // tap away on every body question, and storage stays metric (rule 14).
+  units: 'imperial',
   experience: '1-3y',
   grade: 'V4',
+  flashGrade: 'V2',
+  targetGrade: 'V6',
+  climbDays: [1, 3, 5],
+  daysPerWeek: 3,
+  limiters: ['feet'],
+  scenarios: { steep: 'try', stuck: 'feet', small: 'solid', high: 'nervous', start: 'read' },
   gym: 'Chalk Yard',
   strengths: ['Crimps'],
   weaknesses: ['Slab'],
   goals: ['Better technique'],
   hand: 'right',
-  injuries: [],
-  injuryNote: '',
   disclaimerAccepted: false,
   trainingOptIn: false,
 };
