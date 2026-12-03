@@ -1,8 +1,13 @@
 import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { ErrorPanel, LoadingPanel, StatePicker, useAiState } from '@/dev/demo/AiStates';
+import { climberCrop, climberPose, moments } from '@/dev/demo/data';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
+import { MomentTimeline } from '@/dev/demo/MomentTimeline';
+import { Skeleton, WallPhoto } from '@/dev/demo/Overlays';
+import { spacing } from '@/theme/tokens';
 
 const stages = [
   { key: 'upload', label: 'Uploading video' },
@@ -32,12 +37,10 @@ export default function Processing() {
         <>
           <LoadingPanel
             stages={stages}
-            hint="Usually about a minute."
+            hint="About a minute. We'll tell you when it's ready."
+            preview={(done) => <SoFar done={done} />}
             onDone={() => router.replace('/_dev/demo/review/results')}
           />
-          <Text variant="body" color="textSecondary">
-            We&apos;ll let you know when it&apos;s ready, so go try your next problem.
-          </Text>
         </>
       ) : (
         <ErrorPanel
@@ -48,3 +51,23 @@ export default function Processing() {
     </DemoScreen>
   );
 }
+
+// The video, gaining each piece as its stage finishes and never before: the tracked climber,
+// then the key moments.
+function SoFar({ done }: { done: number }) {
+  const tracked = done > stages.findIndex((s) => s.key === 'pose');
+  const found = done > stages.findIndex((s) => s.key === 'moments');
+  return (
+    <View style={styles.soFar}>
+      <WallPhoto
+        crop={climberCrop}
+        label={tracked ? 'Your video, with your movement tracked' : 'Your video'}
+      >
+        {tracked ? <Skeleton pose={climberPose} /> : null}
+      </WallPhoto>
+      <MomentTimeline count={found ? moments.length : 0} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ soFar: { gap: spacing.xs } });

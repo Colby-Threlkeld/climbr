@@ -11,10 +11,13 @@ import {
   StatePicker,
   useAiState,
 } from '@/dev/demo/AiStates';
-import { climberPose, drill, moments, pillars, wentWell, type Moment } from '@/dev/demo/data';
+import { crewAllowed } from '@/dev/demo/crew/state';
+import { climberCrop, climberPose, drill, moments, wentWell, type Moment } from '@/dev/demo/data';
+import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { formatTimestamp } from '@/dev/demo/format';
 import { ChipRow, Group } from '@/dev/demo/Group';
+import { MomentTimeline } from '@/dev/demo/MomentTimeline';
 import { Skeleton, WallPhoto } from '@/dev/demo/Overlays';
 import { borderWidth, overlay, radii, size, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -24,10 +27,11 @@ const stages = [
   { key: 'feedback', label: 'Writing your feedback' },
 ] as const;
 
-// Screen 14: what went well first, pillar bars (never one overall grade), at most 3 key
-// moments with "Show me" ghost, one drill, thumbs up/down per point (rule 8, technique-review.md).
+// Screen 14: what went well first, then at most 3 key moments (no technique scores: a number
+// out of 100 read as a rating of you, Dec 2026) with "Show me" ghost, one drill, thumbs up/down per point (rule 8, technique-review.md).
 export default function Results() {
   const [state, setState] = useAiState('ready');
+  const { age } = useDemo();
   const retake = () => router.replace('/_dev/demo/capture');
 
   return (
@@ -61,6 +65,14 @@ export default function Results() {
         />
       ) : null}
       {state === 'ready' ? <Review /> : null}
+      {/* Opens New post with the clip, title, gym and grade. Nothing is shared until they tap Share. */}
+      {state === 'ready' && crewAllowed(age) ? (
+        <Button
+          label="Share this climb"
+          variant="secondary"
+          onPress={() => router.push('/_dev/demo/crew/new?from=review')}
+        />
+      ) : null}
     </DemoScreen>
   );
 }
@@ -72,41 +84,15 @@ function Review() {
   return (
     <>
       <View style={styles.videoGroup}>
-        <WallPhoto
-          label={
-            shown
-              ? `Video at ${formatTimestamp(shown.at)}, your pose in white and the suggested position in blue`
-              : 'Your climbing video with a skeleton overlay'
-          }
-        >
-          {skeleton || shown ? <Skeleton pose={climberPose} /> : null}
-          {shown ? <Skeleton key={shown.id} pose={shown.ghost} ghost /> : null}
-          <Material variant="regular" style={styles.time}>
-            <Text variant="numeric">{formatTimestamp(shown?.at ?? 0)}</Text>
-          </Material>
-        </WallPhoto>
+        <Comparison moment={shown} skeleton={skeleton} />
+        <MomentTimeline
+          count={moments.length}
+          active={shown ? moments.indexOf(shown) : null}
+          onPick={(i) => setShown(shown === moments[i] ? null : moments[i])}
+        />
         <View style={styles.videoBar}>
           <Chip label="Skeleton" selected={skeleton} onToggle={setSkeleton} />
-          {shown ? (
-            <View
-              style={styles.legend}
-              accessible
-              aria-label="Legend: white is you, blue ghost is the suggested position"
-            >
-              {/* Swatches use the overlay's own colors, so they match what's on the photo. */}
-              <View
-                aria-hidden
-                style={[styles.swatch, { backgroundColor: overlay.skeleton.color }]}
-              />
-              <Text variant="footnote" color="textSecondary">
-                You
-              </Text>
-              <View aria-hidden style={[styles.swatch, { backgroundColor: overlay.ghost.color }]} />
-              <Text variant="footnote" color="textSecondary">
-                Better
-              </Text>
-            </View>
-          ) : null}
+          {shown ? <Legend /> : null}
         </View>
       </View>
 
@@ -117,22 +103,9 @@ function Review() {
         </Card>
       </Group>
 
-      <Group title="Technique" note="Scored from your movement, 0–100. Not a grade on you.">
-        <Card style={styles.card}>
-          {pillars.map((p) => (
-            <PillarBar key={p.key} label={p.label} score={p.score} />
-          ))}
-        </Card>
-      </Group>
-
       <Group title="3 things to try">
-        {moments.map((m) => (
-          <MomentCard
-            key={m.id}
-            moment={m}
-            active={shown?.id === m.id}
-            onShow={() => setShown(shown?.id === m.id ? null : m)}
-          />
+        {moments.map((m, i) => (
+          <MomentCard key={m.id} number={i + 1} moment={m} />
         ))}
       </Group>
 
@@ -148,44 +121,65 @@ function Review() {
   );
 }
 
-function PillarBar({ label, score }: { label: string; score: number }) {
-  const { colors } = useTheme();
+// One frame with the climber's pose in white. With a moment, a blue ghost starts in that pose
+// and moves into the suggested one.
+function Comparison({ moment, skeleton = true }: { moment: Moment | null; skeleton?: boolean }) {
+  return (
+    <WallPhoto
+      crop={climberCrop}
+      badge={
+        <Material variant="regular" style={styles.time}>
+          <Text variant="numeric">{formatTimestamp(moment?.at ?? 0)}</Text>
+        </Material>
+      }
+      label={
+        moment
+          ? `Video at ${formatTimestamp(moment.at)}, your pose in white and the suggested position in blue`
+          : `Your climbing video${skeleton ? ' with your movement drawn on it' : ''}`
+      }
+    >
+      {skeleton || moment ? <Skeleton pose={climberPose} /> : null}
+      {moment ? <Skeleton key={moment.id} pose={moment.ghost} from={climberPose} ghost /> : null}
+    </WallPhoto>
+  );
+}
+
+// The swatches use the overlay's own colors, so they match what's on the photo.
+function Legend() {
   return (
     <View
-      style={styles.pillar}
+      style={styles.legend}
       accessible
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={score}
+      aria-label="Legend: white is you, the blue ghost is the suggested position"
     >
-      <View style={styles.pillarHead}>
-        <Text variant="subhead">{label}</Text>
-        <Text variant="numeric">{score}</Text>
-      </View>
-      <View style={[styles.track, { backgroundColor: colors.surfaceAlt }]}>
-        {/* Tinted like Health's charts: the bar is the data, on a gray rail. */}
-        <View style={[styles.fill, { width: `${score}%`, backgroundColor: colors.tint }]} />
-      </View>
+      <View aria-hidden style={[styles.swatch, { backgroundColor: overlay.skeleton.color }]} />
+      <Text variant="footnote" color="textSecondary">
+        You
+      </Text>
+      <View aria-hidden style={[styles.swatch, { backgroundColor: overlay.ghost.color }]} />
+      <Text variant="footnote" color="textSecondary">
+        Suggested
+      </Text>
     </View>
   );
 }
 
-function MomentCard({
-  moment,
-  active,
-  onShow,
-}: {
-  moment: Moment;
-  active: boolean;
-  onShow: () => void;
-}) {
+// "Show me" opens the comparison inside the card, because by the time you get down here the
+// video at the top is off screen.
+function MomentCard({ moment, number }: { moment: Moment; number: number }) {
+  const { colors } = useTheme();
   const toast = useToast();
+  const [active, setActive] = useState(false);
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   return (
     <Card style={styles.card}>
       <View style={styles.momentHead}>
+        {/* The same number as its dot on the timeline. */}
+        <View aria-hidden style={[styles.number, { backgroundColor: colors.accent }]}>
+          <Text variant="headline" dense color="onAccent">
+            {number}
+          </Text>
+        </View>
         <Text variant="headline" style={styles.momentTitle}>
           {moment.title}
         </Text>
@@ -196,6 +190,12 @@ function MomentCard({
       <Text variant="body" color="textSecondary">
         {moment.detail}
       </Text>
+      {active ? (
+        <View style={styles.videoGroup}>
+          <Comparison moment={moment} />
+          <Legend />
+        </View>
+      ) : null}
       <View style={styles.momentActions}>
         <Button
           label={active ? 'Hide' : 'Show me'}
@@ -204,7 +204,7 @@ function MomentCard({
           accessibilityLabel={
             active ? `Hide the suggested position for ${moment.title}` : `Show me: ${moment.title}`
           }
-          onPress={onShow}
+          onPress={() => setActive(!active)}
         />
         <ChipRow label="Was this right?" single>
           <Chip
@@ -254,11 +254,14 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.hairline,
     borderColor: overlay.outline,
   },
+  number: {
+    width: size.betaDot,
+    height: size.betaDot,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+  },
   card: { gap: spacing.xs },
-  pillar: { gap: spacing.xxs },
-  pillarHead: { flexDirection: 'row', justifyContent: 'space-between' },
-  track: { height: size.pillarBar, borderRadius: radii.full, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radii.full },
   momentHead: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   momentTitle: { flex: 1 },
   momentActions: {
