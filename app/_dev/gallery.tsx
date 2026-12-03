@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MountainBackdrop } from '@/components/scenery/MountainBackdrop';
 import {
   Button,
   Card,
@@ -41,7 +42,7 @@ const routeStages = [
 ] as const;
 
 function Gallery() {
-  const { colors, scheme } = useTheme();
+  const { scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const [picked, setPicked] = useState<Set<string>>(new Set(['Slab']));
   const [capture, setCapture] = useState<'photo' | 'video'>('photo');
@@ -57,8 +58,8 @@ function Gallery() {
   const heightError = height !== '' && !/^\d+(\.\d+)?$/.test(height) ? 'Enter a number in cm' : '';
 
   return (
-    // Glass controls need something to refract: a fixed, faint brand light behind the page.
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1 }}>
+      <MountainBackdrop />
       <ScrollView
         contentContainerStyle={{
           gap: spacing.xl,

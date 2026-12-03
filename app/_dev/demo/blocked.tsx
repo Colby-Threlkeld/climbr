@@ -8,6 +8,8 @@ import { DemoScreen } from '@/dev/demo/DemoScreen';
 export default function Blocked() {
   return (
     <DemoScreen
+      pinned
+      title="Cruxshot is for climbers 13 and up"
       back={false}
       footer={
         <Button
@@ -17,9 +19,6 @@ export default function Blocked() {
         />
       }
     >
-      <Text variant="largeTitle" role="heading" aria-level={1}>
-        Cruxshot is for climbers 13 and up
-      </Text>
       <Text variant="body" color="textSecondary">
         Thanks for wanting to climb with us. We can&apos;t make an account for you yet, and we
         haven&apos;t kept any of your details. See you on the wall in a few years.

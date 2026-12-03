@@ -13,16 +13,18 @@ export default function Guardian() {
   const ok = /^\S+@\S+\.\S+$/.test(email.trim());
   return (
     <DemoScreen
+      pinned
       title="Ask a parent or guardian"
       footer={
-        <Button
-          label="Send consent link"
-          disabled={!ok}
-          onPress={() => {
-            toast({ message: `Consent link sent to ${email.trim()}.`, tone: 'success' });
-            router.push('/_dev/demo/terms');
-          }}
-        />
+        ok ? (
+          <Button
+            label="Send consent link"
+            onPress={() => {
+              toast({ message: `Consent link sent to ${email.trim()}.`, tone: 'success' });
+              router.push('/_dev/demo/terms');
+            }}
+          />
+        ) : undefined
       }
     >
       <Text variant="body" color="textSecondary">

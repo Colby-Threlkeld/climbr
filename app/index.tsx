@@ -3,6 +3,7 @@ import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BetaDots, type BetaMove } from '@/components/overlay/BetaDots';
+import { MountainBackdrop } from '@/components/scenery/MountainBackdrop';
 import { Button, GlassBackdrop, GradeBadge, Material, Text, useToast } from '@/components/ui';
 import { borderWidth, layout, radii, size, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -33,15 +34,14 @@ const steps = [
 ] as const;
 
 export default function Index() {
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   // Tablet landscape / desktop: hero beside the copy instead of a stretched phone column.
   const wide = useWindowDimensions().width >= layout.wideBreakpoint;
 
   return (
-    // Glass controls need something to refract: a fixed, faint brand light behind the page.
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={styles.root}>
+      <MountainBackdrop />
       <ScrollView
         contentContainerStyle={[
           styles.page,
@@ -189,6 +189,7 @@ function EmptyWallHero() {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   page: { flexGrow: 1, paddingHorizontal: spacing.screen },
   // Desktop: center the two-column block vertically instead of pinning it to the top.
   pageWide: { justifyContent: 'center', paddingHorizontal: spacing.xxxl },

@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastProvider } from '@/components/ui';
+import { TitleFontProvider } from '@/theme/TitleFont';
 import { useTheme } from '@/theme/useTheme';
 
 // Root layout: every screen in app/ renders inside this Stack.
@@ -15,12 +16,14 @@ export default function RootLayout() {
   const { colors, isDark } = useTheme();
   return (
     <GestureHandlerRootView style={styles.root}>
-      <ToastProvider>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
-        />
-      </ToastProvider>
+      <TitleFontProvider>
+        <ToastProvider>
+          <StatusBar style={isDark ? 'light' : 'dark'} />
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+          />
+        </ToastProvider>
+      </TitleFontProvider>
     </GestureHandlerRootView>
   );
 }
