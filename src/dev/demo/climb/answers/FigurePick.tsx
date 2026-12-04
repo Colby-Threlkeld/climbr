@@ -83,13 +83,15 @@ export function FigurePick({
   );
 }
 
+const STAGE = 150; // room for the standing climber
+
 const styles = StyleSheet.create({
   root: { gap: spacing.sm },
   pair: { flexDirection: 'row', gap: spacing.sm },
   tile: { flex: 1, alignItems: 'center', gap: spacing.sm, padding: spacing.sm },
   stage: {
     alignSelf: 'stretch',
-    height: 150,
+    height: STAGE,
     borderRadius: radii.tile,
     borderCurve: 'continuous',
     alignItems: 'center',
@@ -98,6 +100,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   small: { paddingVertical: spacing.sm, gap: spacing.xxs },
-  row: { gap: 2, padding: spacing.md },
+  row: { gap: spacing.hair, padding: spacing.md },
   center: { textAlign: 'center' },
 });

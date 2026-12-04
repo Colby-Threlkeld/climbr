@@ -166,21 +166,30 @@ function Shortcut({
   );
 }
 
+const REVIEW_BADGE = 40; // a review's score badge
+const MOMENT_ICON = 24; // the box a key-moment icon sits in
+const SHORTCUT_ICON = 44; // the icon square on a shortcut tile
+
 const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: spacing.sm },
   review: { gap: spacing.md },
   reviewHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  reviewTitle: { flex: 1, gap: 2 },
+  reviewTitle: { flex: 1, gap: spacing.hair },
   badge: {
-    width: 40,
-    height: 40,
+    width: REVIEW_BADGE,
+    height: REVIEW_BADGE,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   moments: { gap: spacing.xs },
   moment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  momentIcon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  momentIcon: {
+    width: MOMENT_ICON,
+    height: MOMENT_ICON,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   number: { borderRadius: radii.full },
   momentText: { flex: 1 },
   bold: { fontWeight: type.headline.fontWeight },
@@ -192,8 +201,8 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
   },
   shortcutIcon: {
-    width: 44,
-    height: 44,
+    width: SHORTCUT_ICON,
+    height: SHORTCUT_ICON,
     borderRadius: radii.control,
     borderCurve: 'continuous',
     alignItems: 'center',

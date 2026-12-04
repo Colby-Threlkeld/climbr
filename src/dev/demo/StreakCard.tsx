@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Icon, Text } from '@/components/ui';
-import { radii, size, spacing } from '@/theme/tokens';
+import { borderWidth, radii, size, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { type Week } from './week';
@@ -59,8 +59,10 @@ export function StreakCard({ streak, week, goal }: { streak: number; week: Week;
                 d.climbed
                   ? { backgroundColor: colors.accent }
                   : { backgroundColor: d.isFuture ? 'transparent' : colors.surfaceAlt },
-                d.isFuture && !d.climbed && { borderColor: colors.hairline, borderWidth: 1 },
-                d.isToday && !d.climbed && { borderColor: colors.accent, borderWidth: 2 },
+                d.isFuture &&
+                  !d.climbed && { borderColor: colors.hairline, borderWidth: borderWidth.hairline },
+                d.isToday &&
+                  !d.climbed && { borderColor: colors.accent, borderWidth: borderWidth.thick },
               ]}
             >
               {d.climbed ? <Icon name="checkmark" size="sm" color={colors.onAccent} /> : null}
@@ -88,17 +90,20 @@ export function StreakCard({ streak, week, goal }: { streak: number; week: Week;
   );
 }
 
+const FLAME = 52; // the streak badge
+const SEGMENT = 6; // one day's bar in the week strip
+
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flame: {
-    width: 52,
-    height: 52,
+    width: FLAME,
+    height: FLAME,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headText: { flex: 1, gap: 2 },
+  headText: { flex: 1, gap: spacing.hair },
   numbers: { fontVariant: ['tabular-nums'] },
   days: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: spacing.xxs },
@@ -111,5 +116,5 @@ const styles = StyleSheet.create({
   },
   bold: { fontWeight: '700' },
   goal: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
-  seg: { flex: 1, height: 6, borderRadius: radii.full },
+  seg: { flex: 1, height: SEGMENT, borderRadius: radii.full },
 });

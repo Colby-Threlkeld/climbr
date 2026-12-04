@@ -300,6 +300,8 @@ function TraitBars({
 const DOT = 16; // px
 const RANK_W = 104; // px: the grade's rank card
 
+const TRACK = 10; // score bars in the report
+
 const styles = StyleSheet.create({
   page: { flex: 1 },
   column: { width: '100%', maxWidth: layout.maxContent, alignSelf: 'center' },
@@ -316,7 +318,7 @@ const styles = StyleSheet.create({
   traits: { gap: spacing.md },
   trait: { gap: spacing.xxs },
   traitHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  track: { height: 10, borderRadius: radii.full, overflow: 'hidden' },
+  track: { height: TRACK, borderRadius: radii.full, overflow: 'hidden' },
   fillBar: { height: '100%', borderRadius: radii.full },
   bold: { fontWeight: '700' },
   standing: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },

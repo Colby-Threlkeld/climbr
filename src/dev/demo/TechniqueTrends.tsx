@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import { Card, Text } from '@/components/ui';
-import { spacing } from '@/theme/tokens';
+import { spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { pillarHistory, pillars } from './data';
@@ -78,10 +78,13 @@ export function TechniqueTrends() {
   );
 }
 
+const SCORE_W = 28; // room for "100" in tabular figures
+const CHANGE_W = 30; // room for "+12"
+
 const styles = StyleSheet.create({
   card: { paddingVertical: spacing.xxs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: touch.min },
   label: { flex: 1 },
-  score: { width: 28, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  change: { width: 30, textAlign: 'right', fontWeight: '700', fontVariant: ['tabular-nums'] },
+  score: { width: SCORE_W, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  change: { width: CHANGE_W, textAlign: 'right', fontWeight: '700', fontVariant: ['tabular-nums'] },
 });

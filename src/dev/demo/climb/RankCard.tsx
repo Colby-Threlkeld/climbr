@@ -151,6 +151,8 @@ export function RankCard({
   );
 }
 
+const MINI_PIP = 3; // the small card's progress pips
+
 const styles = StyleSheet.create({
   card: { borderCurve: 'continuous' },
   face: {
@@ -163,13 +165,17 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderCurve: 'continuous',
   },
-  miniFace: { padding: spacing.xxs + 2, borderRadius: radii.control, borderWidth: 1 },
+  miniFace: {
+    padding: spacing.xxs + 2,
+    borderRadius: radii.control,
+    borderWidth: borderWidth.hairline,
+  },
   top: { alignSelf: 'stretch', alignItems: 'center', gap: spacing.xs },
-  miniTop: { gap: 0, paddingHorizontal: 2 },
+  miniTop: { gap: 0, paddingHorizontal: spacing.hair },
   tierName: { fontWeight: '700', letterSpacing: tracking.caps },
   pips: { flexDirection: 'row', alignSelf: 'stretch', gap: spacing.xxs },
   pip: { flex: 1, height: size.progressBar, borderRadius: radii.full },
-  miniPip: { height: 3 },
+  miniPip: { height: MINI_PIP },
   key: {
     alignSelf: 'stretch',
     alignItems: 'center',

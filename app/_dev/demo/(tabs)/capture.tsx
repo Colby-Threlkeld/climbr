@@ -46,15 +46,16 @@ import { PhotoCrop } from '@/dev/demo/PhotoCrop';
 import { ThemeToggle } from '@/dev/demo/ThemeToggle';
 import { haptics } from '@/lib/haptics';
 import {
+  borderWidth,
   brand,
   layout,
   liquid,
   motion,
   overlay,
   radii,
+  shadow,
   size,
   spacing,
-  shadow,
   spring,
   tileColors,
   touch,
@@ -560,6 +561,9 @@ function FramingGuide() {
 
 const line = size.sequenceLine;
 const shade = (alpha: number) => withAlpha(brand.ink, alpha);
+const MODES_MAX = 360; // the photo/video switch stops widening here
+const ZOOM_PAD = 3; // the zoom pill hugs its stops
+
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden', gap: spacing.sm },
   flash: { backgroundColor: brand.white },
@@ -622,7 +626,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
   },
   modeBlock: { alignSelf: 'stretch', alignItems: 'center', gap: spacing.xs },
-  modes: { alignSelf: 'stretch', maxWidth: 360, width: '100%' },
+  modes: { alignSelf: 'stretch', maxWidth: MODES_MAX, width: '100%' },
   modeNote: { textAlign: 'center' },
   controls: {
     alignSelf: 'stretch',
@@ -639,7 +643,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: radii.control,
     borderCurve: 'continuous',
-    borderWidth: 2,
+    borderWidth: borderWidth.thick,
   },
   round: {
     width: SIDE,
@@ -652,7 +656,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -6,
-    paddingHorizontal: 5,
+    paddingHorizontal: size.countBadge.pad,
     borderRadius: radii.full,
   },
   timerText: { color: brand.white, fontWeight: '700' },
@@ -676,8 +680,8 @@ const styles = StyleSheet.create({
     bottom: spacing.sm,
     alignSelf: 'center',
     flexDirection: 'row',
-    padding: 3,
-    gap: 2,
+    padding: ZOOM_PAD,
+    gap: spacing.hair,
     borderRadius: radii.full,
   },
   zoomTrack: { borderRadius: radii.full },

@@ -74,7 +74,7 @@ Overlay components live in `src/components/overlay/`: **HoldOutline, BetaDots, S
 |---|---|---|
 | **White** | `#FFFFFF` | Light-mode background and cards · text on blue |
 | **Ink** | `#141414` | Light-mode text · dark-mode background |
-| **Blue** | `#0A5CD8` light · `#4C8DF6` dark | The single accent: primary buttons, icons, capture button, the climber. The ghost overlay is always `#0A5CD8` |
+| **Blue** | `#0A5CD8` light · `#4C8DF6` dark | The single accent: primary buttons, icons, capture button, the climber. The ghost overlay is always the same blue gradient, in both modes (D30) |
 | **Mist** | `#F5F5F7` | Dark mode's "white": text and the light glass tints |
 
 **Color rules:**
@@ -109,8 +109,8 @@ Used on top of photos/video, always with a **dark outline + soft shadow** so the
 | Foot (left or right) | `#EEF4FA` cool white | **Rounded square** with ink number |
 | Sequence lines | White, 3 pt, dark outline | Dashed for feet, solid for hands |
 | Detected holds | White outline, 2 pt | Selected route holds: 3 pt outline + white wash at 28%; the rest step back to a 45% white outline |
-| User skeleton | White, 70% opacity | |
-| Ghost avatar | `#0A5CD8`, 55% opacity, both modes | Glow |
+| User skeleton | White to `#D9DFEA` gradient, 78% opacity (D30) | |
+| Ghost avatar | `#4C8DF6` to `#0A5CD8` gradient, 62% opacity, both modes (D30) | Glow |
 
 Hands vs feet are distinguished by **shape** (colorblind-safe). Every numbered marker is one cool white on every screen (decision D3); left vs right is given in text (move cards, screen-reader labels), not color.
 
@@ -175,13 +175,13 @@ Modeled on iOS 26. **Controls are glass; content boxes are solid (D7).**
 - **Android:** wrap media behind glass in `<GlassBackdrop>` or it won't blur. Glass sheets show the tint only on Android, because a Modal is a separate window.
 
 ## Spacing, shape, touch
-- 8-pt grid (4, 8, 12, 16, 20, 24, 32, 40). Screen padding 16.
+- 8-pt grid (4, 8, 12, 16, 20, 24, 32, 40). Screen padding 16. Plus `spacing.hair` (2) for the tight gap between a title and the line under it.
 - Radii: 4 (16 pt foot swatches in legends, `radii.swatch`), 8 (grade tags, foot markers), 14 (inputs), 20 (cards, toasts), 28 (sheets, Home hero), full (buttons, chips, segments, capture button).
-- Borders: 1 (hairline), 2 (focus/error ring). Opacity: 0.4 disabled. **Pressed is a 0.97 scale on every control** (not a dim), so solid and glass controls press the same way.
+- Borders: 1 (hairline), 1.5 (`medium`: planned but not done, like a planned day), 2 (focus/error ring). Opacity: 0.4 disabled, 0.5 `faint` for decoration that isn't here yet (future days; never on glass or text). **Pressed is a 0.97 scale on every control** (not a dim), so solid and glass controls press the same way.
 - Selected chips and answers get a light blue wash and a blue edge (label stays ink); the segmented control's selection is one see-through shade that slides between segments. Blue stays reserved for primary actions.
 - Card shadow (light mode only): `0 1px 2px` ink at 4% + `0 12px 32px` ink at 7%. Dark mode uses the hairline alone.
 - Scrim behind sheets: ink at 40% (light) / black at 60% (dark). Raised shadow for toasts and slider thumb: `0 4px 12px` ink at 18%.
-- Fixed sizes: sheet handle 36×5, slider track 4, slider thumb 28 (touch area still 48), progress bar 4, stage dot 24.
+- Fixed sizes: sheet handle 36×5, slider track 4, slider thumb 28 (touch area still 48), progress bar 4, stage dot 24, count badge 22 (18 small, 6 side padding).
 - Toasts appear at the **top** (below the notch) so they never cover bottom actions, and stay 4 s. Status color goes on the dot, never the text.
 - **Minimum touch target 48 pt** everywhere (decision C5). Capture button 76 pt. Tappable holds are expanded to at least 48 pt hit areas even when the hold is small.
 - Primary actions at the **bottom**. Respect safe areas (notch/home indicator) on web too.

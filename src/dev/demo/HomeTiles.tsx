@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Icon, Text, type Grade } from '@/components/ui';
-import { radii, spacing } from '@/theme/tokens';
+import { borderWidth, opacity, radii, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { RankCard } from './climb/RankCard';
@@ -167,7 +167,7 @@ export function DaysTile({ days, weeks }: { days: readonly number[]; weeks: Week
                     d.climbed
                       ? { backgroundColor: colors.accent }
                       : planned
-                        ? { borderWidth: 1.5, borderColor: colors.tint }
+                        ? { borderWidth: borderWidth.medium, borderColor: colors.tint }
                         : { backgroundColor: colors.surfaceAlt },
                     d.isFuture && !planned ? styles.future : null,
                     d.isToday
@@ -198,30 +198,35 @@ const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satu
 // px. 7 cells of 16 + 6 gaps of 4 = 136, which fits a half-width tile on a 320 pt phone.
 const CELL = 16;
 
+const BARS_MIN = 64; // the bar chart never squashes below this
+const BAR_GAP = 3;
+const DAY_RADIUS = 5; // a heatmap day: square-ish, like a calendar cell
+const PILL_PAD = 3;
+
 const styles = StyleSheet.create({
   tile: { flex: 1, gap: spacing.sm },
   cardSlot: { flex: 1, justifyContent: 'center' },
   climbs: { flex: 1, gap: spacing.xxs },
   number: { fontVariant: ['tabular-nums'] },
-  bars: { flex: 1, minHeight: 64, flexDirection: 'row', gap: 3, marginTop: spacing.xs },
+  bars: { flex: 1, minHeight: BARS_MIN, flexDirection: 'row', gap: BAR_GAP, marginTop: spacing.xs },
   barCol: { flex: 1, alignItems: 'center', gap: spacing.xxs },
   barWell: { flex: 1, alignSelf: 'stretch', justifyContent: 'flex-end' },
   bar: { alignSelf: 'stretch', borderRadius: radii.full },
   bold: { fontWeight: '700' },
   daysHead: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
-  grid: { gap: 4, alignSelf: 'center', marginVertical: 'auto' },
-  gridRow: { flexDirection: 'row', gap: 4 },
+  grid: { gap: spacing.xxs, alignSelf: 'center', marginVertical: 'auto' },
+  gridRow: { flexDirection: 'row', gap: spacing.xxs },
   cell: { width: CELL, height: CELL, alignItems: 'center', justifyContent: 'center' },
-  day: { borderRadius: 5, borderCurve: 'continuous' },
-  future: { opacity: 0.5 },
+  day: { borderRadius: DAY_RADIUS, borderCurve: 'continuous' },
+  future: { opacity: opacity.faint },
   zone: { alignSelf: 'center' },
   standing: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xxs },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xxs,
     paddingHorizontal: spacing.xs,
-    paddingVertical: 3,
+    paddingVertical: PILL_PAD,
     borderRadius: radii.full,
   },
   pillText: { fontWeight: '700', fontVariant: ['tabular-nums'] },

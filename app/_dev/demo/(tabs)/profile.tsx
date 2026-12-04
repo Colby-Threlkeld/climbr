@@ -241,15 +241,18 @@ export default function Profile() {
   );
 }
 
+const AVATAR = 120; // the climber in the profile circle
+const FIGURE_SINK = 10; // lets the climber sit a little low in the circle
+
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.xs, paddingBottom: spacing.sm },
   avatar: {
-    width: 120,
-    height: 120,
+    width: AVATAR,
+    height: AVATAR,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 10,
+    paddingBottom: FIGURE_SINK,
     overflow: 'hidden',
     marginBottom: spacing.xs,
   },

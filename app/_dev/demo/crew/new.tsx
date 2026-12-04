@@ -307,27 +307,31 @@ function NewPost() {
 }
 
 const GRADE_H = touch.min + spacing.xs;
+const CLIP_W = 72; // the clip slot: a phone video, portrait
+const CLIP_H = 88;
+const SWATCH = 8; // a grade's colour dot
+
 const styles = StyleSheet.create({
   composer: { padding: spacing.md },
   composeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   composeText: { flex: 1, gap: 0 },
   clip: {
-    width: 72,
-    height: 88,
+    width: CLIP_W,
+    height: CLIP_H,
     borderRadius: radii.tile,
     borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: spacing.hair,
     overflow: 'hidden',
   },
   clipFill: { position: 'absolute', inset: 0, borderRadius: 0 },
   clipBadge: {
     position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 22,
-    height: 22,
+    top: spacing.xxs,
+    right: spacing.xxs,
+    width: size.countBadge.md,
+    height: size.countBadge.md,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
@@ -362,14 +366,14 @@ const styles = StyleSheet.create({
     borderRadius: radii.control,
     borderCurve: 'continuous',
   },
-  swatch: { width: 8, height: 8, borderRadius: radii.full },
+  swatch: { width: SWATCH, height: SWATCH, borderRadius: radii.full },
   count: {
     position: 'absolute',
     top: -6,
     right: -4,
-    minWidth: 22,
-    height: 22,
-    paddingHorizontal: 5,
+    minWidth: size.countBadge.md,
+    height: size.countBadge.md,
+    paddingHorizontal: size.countBadge.pad,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',

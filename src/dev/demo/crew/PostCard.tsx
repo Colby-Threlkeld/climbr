@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.control,
   },
   shrink: { flexShrink: 1 },
-  who: { flex: 1, gap: 2 },
+  who: { flex: 1, gap: spacing.hair },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   media: { gap: spacing.xxs },
   clip: { aspectRatio: 2 },
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
     marginBottom: -spacing.xs,
   },
-  peek: { gap: 2, marginTop: -spacing.xs, borderRadius: radii.control },
+  peek: { gap: spacing.hair, marginTop: -spacing.xs, borderRadius: radii.control },
   bold: { fontWeight: '700' },
   actions: {
     flexDirection: 'row',

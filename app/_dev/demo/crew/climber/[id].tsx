@@ -14,7 +14,7 @@ import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { GymLogo } from '@/dev/demo/GymLogo';
 import { HardestTile } from '@/dev/demo/HomeTiles';
-import { radii, shadow, size, spacing } from '@/theme/tokens';
+import { borderWidth, radii, shadow, size, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 export default function ClimberPage() {
@@ -188,22 +188,25 @@ function Count({
   );
 }
 
+const AVATAR = 108; // the climber in someone's profile circle
+const LOCK = 72; // the circle around a private climber's lock
+
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.xs },
   avatar: {
-    width: 108,
-    height: 108,
+    width: AVATAR,
+    height: AVATAR,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 8,
+    paddingBottom: spacing.xs,
     overflow: 'hidden',
     marginBottom: spacing.xxs,
   },
   center: { textAlign: 'center' },
   gym: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   counts: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
-  count: { flex: 1, alignItems: 'center', gap: 2 },
+  count: { flex: 1, alignItems: 'center', gap: spacing.hair },
   rule: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   tiles: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
   sends: { flex: 1, gap: spacing.xxs, justifyContent: 'space-between' },
@@ -217,10 +220,10 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   lock: {
-    width: 72,
-    height: 72,
+    width: LOCK,
+    height: LOCK,
     borderRadius: radii.full,
-    borderWidth: 2,
+    borderWidth: borderWidth.thick,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,

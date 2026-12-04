@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { GRADES, GradeBadge, Icon, Text, type Grade } from '@/components/ui';
-import { gradeCard, radii, spacing } from '@/theme/tokens';
+import { borderWidth, gradeCard, radii, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { resultLabel } from './data';
@@ -100,26 +100,29 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
+const COL_MAX = 40; // a grade column stops widening on big screens
+const BLOCK_PAD = 3;
+
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xxs },
   strip: {
     height: STRIP_H,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 4,
+    gap: spacing.xxs,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  col: { flex: 1, maxWidth: 40, alignItems: 'stretch' },
+  col: { flex: 1, maxWidth: COL_MAX, alignItems: 'stretch' },
   block: {
     borderTopLeftRadius: radii.tag,
     borderTopRightRadius: radii.tag,
     alignItems: 'center',
-    paddingTop: 3,
+    paddingTop: BLOCK_PAD,
   },
-  project: { borderWidth: 2, borderStyle: 'dashed', borderBottomWidth: 0 },
-  labels: { flexDirection: 'row', gap: 4 },
-  label: { flex: 1, maxWidth: 40, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  project: { borderWidth: borderWidth.thick, borderStyle: 'dashed', borderBottomWidth: 0 },
+  labels: { flexDirection: 'row', gap: spacing.xxs },
+  label: { flex: 1, maxWidth: COL_MAX, textAlign: 'center', fontVariant: ['tabular-nums'] },
   stats: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.lg },
-  stat: { alignItems: 'flex-start', gap: 2 },
+  stat: { alignItems: 'flex-start', gap: spacing.hair },
   figure: { fontVariant: ['tabular-nums'] },
 });

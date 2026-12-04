@@ -275,6 +275,7 @@ export const overlay = {
 
 // --- Spacing: 8-pt grid. ---
 export const spacing = {
+  hair: 2, // between a title and the line under it, and other hairline-tight gaps
   xxs: 4,
   xs: 8,
   sm: 12,
@@ -300,6 +301,7 @@ export const radii = {
 
 export const borderWidth = {
   hairline: 1,
+  medium: 1.5, // an outlined day or chip that's planned but not done yet
   thick: 2, // focus / error rings
 } as const;
 
@@ -313,6 +315,7 @@ export const press = {
 export const opacity = {
   pressed: 0.7,
   disabled: 0.4,
+  faint: 0.5, // decoration that isn't here yet (future days); never on glass or text
 } as const;
 
 // Decision C5: nothing tappable smaller than 48 pt (chalky fingers, one hand busy).
@@ -342,6 +345,7 @@ export const size = {
   sequenceLine: 3,
   gradeBadge: { md: 32, lg: 44 }, // min height of the V-grade badge
   focusRingOffset: 2, // gap between a control and its focus ring
+  countBadge: { sm: 18, md: 22, pad: 6 }, // the little count bubble on a button, row or tile
 } as const;
 
 // Icon tiles in list rows, as in iOS Settings: a white glyph on a colored square. Each passes

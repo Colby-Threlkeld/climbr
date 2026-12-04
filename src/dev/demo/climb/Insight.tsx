@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Icon, Text } from '@/components/ui';
-import { radii, shadow, spacing } from '@/theme/tokens';
+import { brand, radii, shadow, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { STUDY } from './analysis';
@@ -77,7 +77,7 @@ export function Insight() {
               entering={FadeIn.duration(300).reduceMotion(ReduceMotion.System)}
               style={[styles.badge, { backgroundColor: colors.accent }]}
             >
-              <Icon name="flash" size="sm" color="#FFFFFF" />
+              <Icon name="flash" size="sm" color={colors.onAccent} />
               <Text variant="footnote" style={styles.badgeText}>
                 Fewer stops · less guessing
               </Text>
@@ -149,6 +149,9 @@ function Lane({
   );
 }
 
+const TRACK = 14; // the comparison bars
+const BADGE_ROW = 32; // kept for the badge so nothing jumps when it appears
+
 const styles = StyleSheet.create({
   page: { flexGrow: 1, gap: spacing.sm, justifyContent: 'center' },
   card: {
@@ -162,9 +165,9 @@ const styles = StyleSheet.create({
   laneHead: { flexDirection: 'row', justifyContent: 'space-between' },
   time: { fontVariant: ['tabular-nums'] },
   rider: { width: RIDER, height: RIDER, marginBottom: -6, zIndex: 1 },
-  track: { height: 14, borderRadius: radii.full, overflow: 'hidden' },
+  track: { height: TRACK, borderRadius: radii.full, overflow: 'hidden' },
   fill: { ...StyleSheet.absoluteFill, borderRadius: radii.full },
-  perks: { alignItems: 'center', minHeight: 32 },
+  perks: { alignItems: 'center', minHeight: BADGE_ROW },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -173,7 +176,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radii.full,
   },
-  badgeText: { color: '#FFFFFF', fontWeight: '700' },
-  badgeSpace: { height: 32 },
+  badgeText: { color: brand.white, fontWeight: '700' },
+  badgeSpace: { height: BADGE_ROW },
   source: { textAlign: 'center' },
 });

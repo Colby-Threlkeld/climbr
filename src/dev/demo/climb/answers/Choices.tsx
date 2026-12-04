@@ -536,6 +536,9 @@ const TILTS = [-3, 2.5, 2, -2.5]; // degrees
 const PIN = 18;
 const HAND_W = 132;
 const PRINT_SHIFT = 10;
+const ICON_TILE_MIN = 132; // icon answers stay square-ish on narrow phones
+const ICON_BADGE = 44; // the circle behind an answer icon
+
 const styles = StyleSheet.create({
   solid: { borderRadius: radii.card },
   // Over the box, so picking one never moves what's inside.
@@ -608,19 +611,19 @@ const styles = StyleSheet.create({
   iconTile: {
     flexBasis: '45%',
     flexGrow: 1,
-    minHeight: 132,
+    minHeight: ICON_TILE_MIN,
     padding: spacing.md,
     gap: spacing.sm,
     justifyContent: 'space-between',
   },
   iconBadge: {
-    width: 44,
-    height: 44,
+    width: ICON_BADGE,
+    height: ICON_BADGE,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconWords: { gap: 2 },
+  iconWords: { gap: spacing.hair },
   scenario: {
     minHeight: touch.min + spacing.lg,
     flexDirection: 'row',

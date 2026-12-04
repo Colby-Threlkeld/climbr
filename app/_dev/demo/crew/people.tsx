@@ -14,7 +14,7 @@ import { findClimber } from '@/dev/demo/crew/state';
 import type { Climber, CrewState } from '@/dev/demo/crew/types';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { haptics } from '@/lib/haptics';
-import { radii, spacing, touch } from '@/theme/tokens';
+import { borderWidth, radii, size, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 type View_ = 'find' | 'requests' | 'followers';
@@ -343,12 +343,18 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     borderRadius: radii.control,
   },
-  text: { flex: 1, gap: 1 },
+  text: { flex: 1, gap: spacing.hair },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   stack: { width: touch.min, height: touch.min },
   // Two faces overlapping corner to corner, as on Instagram. Each sits on a solid disc, since
   // the avatar's own fill is a see-through wash.
-  stacked: { position: 'absolute', left: 0, top: 0, borderWidth: 2, borderRadius: radii.full },
+  stacked: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    borderWidth: borderWidth.thick,
+    borderRadius: radii.full,
+  },
   second: { left: touch.min - STACK, top: touch.min - STACK },
   emptyFace: {
     width: touch.min,
@@ -358,9 +364,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badge: {
-    minWidth: 22,
-    height: 22,
-    paddingHorizontal: 6,
+    minWidth: size.countBadge.md,
+    height: size.countBadge.md,
+    paddingHorizontal: size.countBadge.pad,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',

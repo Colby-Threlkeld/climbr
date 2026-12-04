@@ -44,14 +44,16 @@ export function SmallButton({
   );
 }
 
+const MIN_W = 84; // "Follow" and "Following" end up the same width
+
 const styles = StyleSheet.create({
   button: {
     height: HEIGHT,
-    minWidth: 84,
+    minWidth: MIN_W,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: spacing.hair,
     paddingHorizontal: spacing.md,
     borderRadius: radii.full,
   },

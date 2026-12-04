@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { GlassLayer, Icon, PressableScale, Text } from '@/components/ui';
-import { brand, liquid, radii, tileColors, touch } from '@/theme/tokens';
+import { brand, liquid, radii, size, spacing, tileColors, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { useCrew } from './CrewContext';
@@ -52,9 +52,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -2,
     right: -2,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
+    minWidth: size.countBadge.sm,
+    height: size.countBadge.sm,
+    paddingHorizontal: spacing.xxs,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.full,

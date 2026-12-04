@@ -1,7 +1,7 @@
 import { useState, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { fontFamily, spacing, type } from '@/theme/tokens';
+import { borderWidth, fontFamily, spacing, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 // A borderless text field for composers (Log a session, comments), the way Instagram and
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   input: {
     position: 'relative',
     paddingVertical: spacing.xs,
-    borderBottomWidth: 2,
+    borderBottomWidth: borderWidth.thick,
     outlineStyle: 'solid',
     outlineWidth: 0,
   },

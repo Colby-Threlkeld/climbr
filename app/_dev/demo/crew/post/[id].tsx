@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   comment: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   avatar: { borderRadius: radii.full },
-  bubble: { flex: 1, gap: 2, paddingTop: 2 },
+  bubble: { flex: 1, gap: spacing.hair, paddingTop: spacing.hair },
   bold: { fontWeight: '700' },
   composer: {
     flexDirection: 'row',
