@@ -1,6 +1,6 @@
 > ⚠️ **ARCHIVED — do not edit, do not use as a source.** This is the frozen v3 spec (November 2026). Its content was split into `docs/` and the audit decisions in `docs/product/decisions.md` override it where they differ. Start at `docs/README.md`.
 
-# PROJECT CONTEXT: AI Climbing Coach (working name: **Cruxshot**)
+# PROJECT CONTEXT: AI Climbing Coach (name: **Rok**)
 
 > **What this file is:** the single source of truth for this project. Give it to any AI coding assistant (Claude, Cursor, Copilot) or any collaborator *before* asking them to build anything. It explains what the app is, who it's for, how it works, why each decision was made, and what's still undecided.
 >
@@ -14,7 +14,7 @@
 
 ## 0. TL;DR
 
-**Cruxshot is a personal AI climbing coach in your pocket.** It does three things, all personalized to *your* body:
+**Rok is a personal AI climbing coach in your pocket.** It does three things, all personalized to *your* body:
 
 1. **Route Reader.** Photograph a boulder problem → the app detects the holds → it draws **numbered dots and lines showing a suggested sequence** sized to your height and reach → an **animated avatar climbs the route on your photo** to show you how.
 2. **Technique Review.** Film yourself climbing → the app tracks your body → it gives you **specific, timestamped feedback** on what you did well and what to improve → a **"ghost" avatar overlays your video showing the better body position** at exactly the moment it's talking about.
@@ -49,7 +49,7 @@ AI climbing apps already exist. As of late 2026 there are apps that **detect hol
 
 **What this means:**
 - ✅ **Demand is validated.** People are building and paying for this.
-- ⚠️ **"AI beta" alone is not a differentiator.** Testing has to find out what makes Cruxshot clearly better.
+- ⚠️ **"AI beta" alone is not a differentiator.** Testing has to find out what makes Rok clearly better.
 - **Differentiators** (confirmed, to validate with climbers):
   1. **One loop, not two tools:** see the suggested beta → try it → film it → get coached *against that beta* → see the avatar correction. Competitors do one half.
   2. **Truly body-aware:** sequences and corrections change based on *your* height and ape index, and the app **says so** ("At 5'4" with a +1 ape index, this cross is out of reach, so match instead").
@@ -502,7 +502,7 @@ app_feedback (id, user_id, message, screenshot_path, app_version, platform, crea
 ## 11. Project structure (monorepo)
 
 ```
-cruxshot/
+rok/
 ├─ app/                              # Expo Router screens
 │  ├─ _layout.tsx
 │  ├─ (auth)/welcome.tsx, sign-in.tsx
@@ -548,7 +548,7 @@ cruxshot/
 ## 12. Development environment (Windows)
 
 1. Install **Node.js LTS**, **Git**, **VS Code**, **Python 3.11+**.
-2. App: `npx create-expo-app@latest cruxshot` (TypeScript, Expo Router).
+2. App: `npx create-expo-app@latest rok` (TypeScript, Expo Router).
 3. Create a free **Supabase** project. Put the URL + anon key in `.env`.
 4. Worker: Python virtual env, `pip install ultralytics fastapi modal opencv-python numpy anthropic`. Create **Modal** and **Anthropic** accounts. API keys go **only** in the worker's secrets, never in the app.
 5. Develop the worker **locally on CPU first** (slow but fine for testing). Deploy to Modal GPU when it works.
@@ -672,7 +672,7 @@ cruxshot/
 | Engineering defaults | Accepted as written in `CLAUDE.md` |
 
 **Still open:**
-1. **Real app name.** "Cruxshot" is a working name. Check App Store, domain, and trademark.
+1. **App name: Rok** (chosen Dec 3, 2026, D40). Still to check: App Store, domain, and trademark.
 2. **Wingspan photo needs a full-body shot** (head to toe in frame), because the math depends on knowing the user's height in the photo. Flag it if that's a problem.
 
 ---

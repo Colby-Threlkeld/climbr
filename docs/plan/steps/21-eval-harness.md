@@ -11,7 +11,7 @@
 - `docs/ai/llm-coaching.md` (safety suite structure)
 
 ## In scope
-- `worker/eval/run.py`: CLI with `--suite holds|beta|pose|coach|wingspan|all`, `--data <path>` (default from an env var, e.g. `CRUXSHOT_EVAL_DATA`), JSON + Markdown output.
+- `worker/eval/run.py`: CLI with `--suite holds|beta|pose|coach|wingspan|all`, `--data <path>` (default from an env var, e.g. `ROK_EVAL_DATA`), JSON + Markdown output.
 - Manifest format (documented in `worker/eval/README.md`) for photos, videos, labels, and expected constraints. Labels may be committed if they contain no personal data; media never.
 - Evaluator interface + a dummy evaluator with a tiny synthetic dataset so the harness is testable in CI.
 - Register the wingspan evaluator from step 19 if it exists.

@@ -1,14 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
+import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { size } from '@/theme/tokens';
+import { size, sketch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-// One icon set for the whole app. Ionicons' iOS-style outline/filled pairs are the closest
-// cross-platform match to SF Symbols, and they work on web, Android and Expo Go with no
-// native build (SF Symbols via expo-symbols are iOS-only; a later step can swap them in there).
-export type IconName = ComponentProps<typeof Ionicons>['name'];
+import { customGlyphs, type IconName } from './glyphs';
 
+export type { IconName };
+
+// One clean icon set for the whole app (Ionicons, plus our chalk bag). Screens only ever use
+// <Icon name=…/>, so the set can change again without touching them.
 export function Icon({
   name,
   size: glyph = 'md',
@@ -17,20 +19,36 @@ export function Icon({
 }: {
   name: IconName;
   size?: keyof typeof size.glyph;
-  // A resolved color; defaults to the primary text color. Inside glass, prefer `tint` or the
-  // default: they resolve inside the glass's light scope, a color passed in from outside won't.
+  // A resolved color; defaults to the primary text color.
   color?: string;
   tint?: boolean;
 }) {
   const { colors } = useTheme();
+  const px = size.glyph[glyph];
+  const ink = color ?? (tint ? colors.tint : colors.textPrimary);
+  const custom: { d: string; wash?: string } | null =
+    name in customGlyphs ? customGlyphs[name as keyof typeof customGlyphs] : null;
   return (
-    <Ionicons
-      name={name}
-      size={size.glyph[glyph]}
-      color={color ?? (tint ? colors.tint : colors.textPrimary)}
-      aria-hidden
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-    />
+    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no">
+      {custom ? (
+        <Svg width={px} height={px} viewBox={`0 0 ${sketch.icon.grid} ${sketch.icon.grid}`}>
+          {custom.wash ? <Path d={custom.wash} fill={ink} /> : null}
+          <Path
+            d={custom.d}
+            fill="none"
+            stroke={ink}
+            strokeWidth={(sketch.icon.line * sketch.icon.grid) / px}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      ) : (
+        <Ionicons
+          name={name as Exclude<IconName, keyof typeof customGlyphs>}
+          size={px}
+          color={ink}
+        />
+      )}
+    </View>
   );
 }

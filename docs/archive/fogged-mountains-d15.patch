@@ -1,0 +1,310 @@
+diff --git a/src/components/scenery/MountainBackdrop.tsx b/src/components/scenery/MountainBackdrop.tsx
+index 0738d14..e40cc58 100644
+--- a/src/components/scenery/MountainBackdrop.tsx
++++ b/src/components/scenery/MountainBackdrop.tsx
+@@ -1,23 +1,26 @@
+-import { memo } from 'react';
++import { memo, useId } from 'react';
+ import { StyleSheet, useWindowDimensions, View } from 'react-native';
+ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+-import Svg, { G, Path } from 'react-native-svg';
++import Svg, { G, Mask, Path, Rect } from 'react-native-svg';
+ 
+-import { scenery } from '@/theme/tokens';
++import { brand, scenery } from '@/theme/tokens';
+ import { useTheme } from '@/theme/useTheme';
+ 
+-import { RIDGES, ridgePath, sceneHeight } from './ridges';
++import { fogStrokes, RIDGES, ridgePath, sceneHeight } from './ridges';
+ 
+-// The page background (decision B3): three mountain ridges like thin sheets of cut paper.
+-// Put it first inside a page's root View; it stays still while the content scrolls over it.
+-// Every page draws its own (instead of one behind the navigator) so pages stay opaque and
++const FOG = fogStrokes(scenery.fog.radius, scenery.fog.steps);
++
++// The page background (decisions B3, D11, D15): three mountain ridges, as if seen through fogged
++// glass. Put it first inside a page's root View; it stays still while the content scrolls over
++// it. Every page draws its own (instead of one behind the navigator) so pages stay opaque and
+ // never show through each other during a transition.
+ //
+-// Each sheet is drawn in three steps, back to front:
+-//   1. a soft shadow on the sheet behind it: a few wide, faint outlines. SVG blur filters
+-//      don't work the same on every platform, and outlines do.
+-//   2. the sheet in its edge color, which is the paper's thickness catching the light
+-//   3. the same shape a hair lower in its face color, so only a thin edge of step 2 shows
++// Each ridge is one flat color, and its edge fades out gradually (see fogStrokes). A faint crest
++// line, drawn on top of the fog, hints at the ridge's shape without thinning the fog. Nothing is
++// blurred while the app runs. The fade is built as a white mask, then the color goes on once
++// through it. Building it in the ridge's own color tinted the fog purple and green: neighboring
++// ridges are only a few shades apart, so each faint layer was rounded to the nearest shade, and
++// red, green and blue rounded differently. The mask has 255 levels, so rounding doesn't show.
+ //
+ // `sink` (optional) lowers the mountains by that share of their height, for camera moves. Without
+ // it they stay put.
+@@ -29,9 +32,11 @@ export const MountainBackdrop = memo(function MountainBackdrop({
+   const { colors, scheme } = useTheme();
+   const { width, height: pageHeight } = useWindowDimensions();
+   const height = sceneHeight(width, pageHeight);
+-  const { layers, shadow, edgeWidth } = scenery;
+-  // Room above the tallest peak so its shadow isn't clipped.
+-  const top = shadow.widths[0];
++  // Room above the tallest peak so its fog isn't clipped.
++  const top = scenery.fog.radius;
++  // Mask ids are shared by the whole web page, and several pages can be mounted at once. useId
++  // adds punctuation that can break url(#id), so keep only letters and numbers.
++  const id = `fog${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+   const sinkStyle = useAnimatedStyle(() => ({
+     transform: [{ translateY: (sink ? sink.get() : 0) * height }],
+   }));
+@@ -45,23 +50,41 @@ export const MountainBackdrop = memo(function MountainBackdrop({
+       <Animated.View style={sinkStyle}>
+         <Svg width={width} height={height + top}>
+           {RIDGES.map((ridge, i) => {
+-            const { face, edge } = layers[scheme][i];
+-            const outline = ridgePath(ridge, width, height, top);
++            const color = scenery.layers[scheme][i];
++            // Half the fog's width lower, so the middle of the fade is where the ridge was.
++            const d = ridgePath(ridge, width, height, top, scenery.fog.radius / 2);
+             return (
+-              <G key={face}>
+-                {shadow.widths.map((w) => (
+-                  <Path
+-                    key={w}
+-                    d={outline}
+-                    fill="none"
+-                    stroke={shadow.color[scheme]}
+-                    strokeOpacity={shadow.opacity[scheme]}
+-                    strokeWidth={w}
+-                    strokeLinejoin="round"
+-                  />
+-                ))}
+-                <Path d={outline} fill={edge} />
+-                <Path d={ridgePath(ridge, width, height, top, edgeWidth)} fill={face} />
++              <G key={color}>
++                <Mask
++                  id={`${id}${i}`}
++                  maskUnits="userSpaceOnUse"
++                  x={0}
++                  y={0}
++                  width={width}
++                  height={height + top}
++                >
++                  {FOG.map((stroke) => (
++                    <Path
++                      key={stroke.width}
++                      d={d}
++                      fill="none"
++                      stroke={brand.white}
++                      strokeOpacity={stroke.opacity}
++                      strokeWidth={stroke.width}
++                      strokeLinejoin="round"
++                    />
++                  ))}
++                  <Path d={d} fill={brand.white} />
++                </Mask>
++                <Rect width={width} height={height + top} fill={color} mask={`url(#${id}${i})`} />
++                {/* Outside the mask, so it stays crisp. Nearer ridges still cover it. */}
++                <Path
++                  d={d}
++                  fill="none"
++                  stroke={scenery.crest[scheme][i]}
++                  strokeWidth={scenery.crestWidth}
++                  strokeLinejoin="round"
++                />
+               </G>
+             );
+           })}
+diff --git a/src/components/scenery/__tests__/MountainBackdrop-test.tsx b/src/components/scenery/__tests__/MountainBackdrop-test.tsx
+index e55a0e7..844adaa 100644
+--- a/src/components/scenery/__tests__/MountainBackdrop-test.tsx
++++ b/src/components/scenery/__tests__/MountainBackdrop-test.tsx
+@@ -4,14 +4,16 @@ import { scenery } from '@/theme/tokens';
+ import { setSchemeOverride } from '@/theme/schemeOverride';
+ 
+ import { MountainBackdrop } from '../MountainBackdrop';
+-import { RIDGES, ridgePath, sceneHeight } from '../ridges';
++import { fogStrokes, RIDGES, ridgePath, sceneHeight } from '../ridges';
+ 
+ afterEach(() => setSchemeOverride(null));
+ 
+ describe('mountain ridges', () => {
+-  it('has one ridge per color layer in both modes', () => {
++  it('has one ridge per color layer and crest line in both modes', () => {
+     expect(scenery.layers.light).toHaveLength(RIDGES.length);
+     expect(scenery.layers.dark).toHaveLength(RIDGES.length);
++    expect(scenery.crest.light).toHaveLength(RIDGES.length);
++    expect(scenery.crest.dark).toHaveLength(RIDGES.length);
+   });
+ 
+   it('runs past both page edges and closes below the page', () => {
+@@ -30,6 +32,28 @@ describe('mountain ridges', () => {
+   });
+ });
+ 
++describe('fog', () => {
++  const { radius, steps } = scenery.fog;
++  const strokes = fogStrokes(radius, steps);
++
++  it('fades from clear to nearly solid in small, even steps, so no line shows', () => {
++    let covered = 0;
++    for (const { opacity } of strokes) {
++      const next = 1 - (1 - covered) * (1 - opacity);
++      expect(next).toBeGreaterThan(covered);
++      expect(next - covered).toBeLessThan(0.13);
++      covered = next;
++    }
++    expect(1 - covered).toBeLessThan(0.05); // almost no jump where the solid shape starts
++  });
++
++  it('narrows from the full fade to the ridge', () => {
++    expect(strokes[0].width).toBe(radius * 2);
++    strokes.slice(1).forEach((s, i) => expect(s.width).toBeLessThan(strokes[i].width));
++    expect(strokes[steps - 1].width).toBeGreaterThan(0);
++  });
++});
++
+ describe('<MountainBackdrop />', () => {
+   it.each(['light', 'dark'] as const)('renders in %s mode, hidden from readers', async (scheme) => {
+     setSchemeOverride(scheme);
+diff --git a/src/components/scenery/ridges.ts b/src/components/scenery/ridges.ts
+index 657935e..904b4c0 100644
+--- a/src/components/scenery/ridges.ts
++++ b/src/components/scenery/ridges.ts
+@@ -4,7 +4,7 @@ export type Point = readonly [x: number, y: number];
+ 
+ // Ridge lines, back to front, traced from the approved reference art. x runs 0–1 across the
+ // page; y runs 0 (the tallest peak) to 1 (bottom of the scene). Each starts and ends past the
+-// page edge, so a sheet's lit edge never shows as a vertical line at the side.
++// page edge, so a ridge's soft edge never shows down the side of the page.
+ export const RIDGES: readonly (readonly Point[])[] = [
+   [
+     [-0.06, 0.4],
+@@ -29,10 +29,26 @@ export const RIDGES: readonly (readonly Point[])[] = [
+   ],
+ ];
+ 
++// Soft edges without a blur. Blur filters don't work the same on every platform, and a live blur
++// would slow down every page. Instead, the ridge's mask is outlined several times, widest
++// first, and each outline shows a little more of the ridge, so it fades in smoothly. Opacities
++// are worked out so the total follows a smooth S-curve from clear to solid at the ridge.
++export function fogStrokes(radius: number, steps: number): { width: number; opacity: number }[] {
++  const total = (k: number) => {
++    const t = k / (steps + 1);
++    return t * t * (3 - 2 * t);
++  };
++  return Array.from({ length: steps }, (_, i) => ({
++    // An outline is centered on the ridge, so only half of its width shows outside it.
++    width: 2 * radius * (1 - i / steps),
++    opacity: 1 - (1 - total(i + 1)) / (1 - total(i)),
++  }));
++}
++
+ const CORNER = 22; // how much of each peak and valley is rounded off, px
+ 
+ // A closed shape: along the ridge with rounded corners, then down and around the bottom.
+-// `dy` slides the whole sheet down, which is how its thin edge is left showing on top.
++// `dy` slides the whole ridge down, which makes room for its fog to fade out above it.
+ export function ridgePath(
+   points: readonly Point[],
+   width: number,
+diff --git a/src/dev/demo/DemoScreen.tsx b/src/dev/demo/DemoScreen.tsx
+index ccf4d5c..f927334 100644
+--- a/src/dev/demo/DemoScreen.tsx
++++ b/src/dev/demo/DemoScreen.tsx
+@@ -62,7 +62,7 @@ export function DemoScreen({
+   }));
+   const { scheme } = useTheme();
+   // Content fades into the front mountain, not a flat page color that would cover it.
+-  const ground = scenery.layers[scheme][scenery.layers[scheme].length - 1].face;
++  const ground = scenery.layers[scheme][scenery.layers[scheme].length - 1];
+   const insets = useSafeAreaInsets();
+   // The footer floats over the content (iOS 26), so the scroll view reserves its height.
+   const [footerHeight, setFooterHeight] = useState(0);
+diff --git a/src/theme/__tests__/tokens-test.ts b/src/theme/__tests__/tokens-test.ts
+index a31f779..9457368 100644
+--- a/src/theme/__tests__/tokens-test.ts
++++ b/src/theme/__tests__/tokens-test.ts
+@@ -166,19 +166,23 @@ describe('dark mode', () => {
+   }
+ 
+   // B3: page text scrolls over the mountains, so it has to read on every layer.
+-  it.each(['light', 'dark'] as const)('%s: page text passes AA on every mountain', (scheme) => {
+-    const c = themeFor(scheme).colors;
+-    for (const { face } of scenery.layers[scheme]) {
+-      for (const text of [c.textPrimary, c.textSecondary]) {
+-        expect(contrastRatio(hexToRgb(text), hexToRgb(face))).toBeGreaterThanOrEqual(4.5);
++  it.each(['light', 'dark'] as const)(
++    '%s: page text passes AA on every mountain and crest line',
++    (scheme) => {
++      const c = themeFor(scheme).colors;
++      for (const face of [...scenery.layers[scheme], ...scenery.crest[scheme]]) {
++        for (const text of [c.textPrimary, c.textSecondary]) {
++          expect(contrastRatio(hexToRgb(text), hexToRgb(face))).toBeGreaterThanOrEqual(4.5);
++        }
+       }
+-    }
+-  });
++    },
++  );
+ 
+-  it('mountain colors match the approved reference', () => {
+-    const faces = (s: 'light' | 'dark') => scenery.layers[s].map((l) => l.face);
+-    expect(faces('light')).toEqual(['#EFF2FC', '#D8E0F7', '#BBC8F1']);
+-    expect(faces('dark')).toEqual(['#1D2333', '#2A375D', '#384E8C']);
++  it('mountain colors match the fogged-glass palette (D13, D15)', () => {
++    expect(scenery.layers.light).toEqual(['#E2E9FA', '#D4DEF7', '#C5D1F4']);
++    expect(scenery.layers.dark).toEqual(['#222C43', '#2A3659', '#324273']);
++    expect(scenery.crest.light).toEqual(['#D7E0F8', '#C8D5F5', '#BBC9F2']);
++    expect(scenery.crest.dark).toEqual(['#2B3751', '#324066', '#394A7E']);
+   });
+ 
+   it('the main button is exactly the icon blue, and its 20 pt bold label passes AA large', () => {
+diff --git a/src/theme/tokens.ts b/src/theme/tokens.ts
+index b760f8d..109c11b 100644
+--- a/src/theme/tokens.ts
++++ b/src/theme/tokens.ts
+@@ -78,28 +78,26 @@ export const shadow = {
+ 
+ export type ColorScheme = keyof typeof colors;
+ 
+-// --- Mountain backdrop (decisions B3, D16): thin sheets of cut paper, listed back to front. ---
+-// `face` colors are sampled from the approved reference. `edge` is the lit rim of each sheet.
++// --- Mountain backdrop (decisions B3, D10–D15): ridges behind fogged glass, back to front. ---
++// One flat color per ridge, with a soft fade and a faint line along its crest (D14, D15), but no
++// shadows. Keep the color steps clear (D12). The biggest step is from the sky to the back ridge,
++// so the far peaks stand out (D13). They're solid, not opacity, so ridges don't show through
++// each other.
+ export const scenery = {
+   layers: {
+-    light: [
+-      { face: '#EFF2FC', edge: '#FFFFFF' },
+-      { face: '#D8E0F7', edge: '#F5F8FF' },
+-      { face: '#BBC8F1', edge: '#E3EAFD' },
+-    ],
+-    dark: [
+-      { face: '#1D2333', edge: '#36405A' },
+-      { face: '#2A375D', edge: '#465787' },
+-      { face: '#384E8C', edge: '#5C75BA' },
+-    ],
++    light: ['#E2E9FA', '#D4DEF7', '#C5D1F4'],
++    dark: ['#222C43', '#2A3659', '#324273'],
+   },
+-  edgeWidth: 1.5,
+-  // Widest first. Overlapping faint outlines build up toward the ridge like a soft shadow.
+-  shadow: {
+-    widths: [16, 11, 7, 3],
+-    color: { light: '#384E8C', dark: '#000000' },
+-    opacity: { light: 0.05, dark: 0.13 },
++  // Crest lines, back to front: a slightly stronger shade of each ridge (darker in light mode, lighter in
++  // dark). Page text scrolls over them too, so they must pass the same contrast test as layers.
++  crest: {
++    light: ['#D7E0F8', '#C8D5F5', '#BBC9F2'],
++    dark: ['#2B3751', '#324066', '#394A7E'],
+   },
++  crestWidth: 1.5,
++  // How far each ridge fades out (px), and in how many steps. More radius looks foggier, but
++  // hides the peaks.
++  fog: { radius: 12, steps: 12 },
+ } as const;
+ export type ColorToken = keyof typeof colors.light;
+ export type ThemeColors = { [K in ColorToken]: string };

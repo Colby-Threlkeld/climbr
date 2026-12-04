@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -111,25 +111,31 @@ export function LoadingPanel({
   stages,
   hint,
   onDone,
+  preview,
 }: {
   stages: readonly ProgressStage[];
   hint: string;
   onDone?: () => void;
+  preview?: (done: number) => ReactNode; // what's ready, once `done` stages have finished
 }) {
   const job = useFakeJob(stages, true, onDone);
   return (
-    <Card style={styles.panel}>
-      <ProgressSteps
-        variant="stages"
-        stages={stages}
-        activeIndex={job.index}
-        percent={job.percent}
-        accessibilityLabel="Analysis progress"
-      />
-      <Text variant="subhead" color="textSecondary">
-        {hint}
-      </Text>
-    </Card>
+    <>
+      <Card style={styles.panel}>
+        <ProgressSteps
+          variant="stages"
+          stages={stages}
+          activeIndex={job.index}
+          percent={job.percent}
+          accessibilityLabel="Analysis progress"
+        />
+        <Text variant="subhead" color="textSecondary">
+          {hint}
+        </Text>
+      </Card>
+      {/* After the stages: real progress has to be on screen at every size (rule 11). */}
+      {preview?.(job.index)}
+    </>
   );
 }
 

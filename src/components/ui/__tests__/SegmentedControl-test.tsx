@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SegmentedControl } from '../SegmentedControl';
 
@@ -9,30 +11,31 @@ const options = [
   { value: 'video', label: 'Video' },
 ] as const;
 
-describe('<SegmentedControl />', () => {
-  it('marks the selected segment', async () => {
-    await render(
+// The liquid lens drags with a GestureDetector, which must sit inside a GestureHandlerRootView
+// (the app's root layout provides one; a test has to add its own, as in Slider-test).
+const renderControl = (props: Partial<ComponentProps<typeof SegmentedControl>> = {}) =>
+  render(
+    <GestureHandlerRootView>
       <SegmentedControl
         accessibilityLabel="Capture type"
         options={options}
         value="photo"
         onChange={() => {}}
-      />,
-    );
+        {...props}
+      />
+    </GestureHandlerRootView>,
+  );
+
+describe('<SegmentedControl />', () => {
+  it('marks the selected segment', async () => {
+    await renderControl();
     expect(screen.getByRole('radio', { name: 'Route photo' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Video' })).not.toBeChecked();
   });
 
   it('calls onChange with the new value, not for the current one', async () => {
     const onChange = jest.fn();
-    await render(
-      <SegmentedControl
-        accessibilityLabel="Capture type"
-        options={options}
-        value="photo"
-        onChange={onChange}
-      />,
-    );
+    await renderControl({ onChange });
     await fireEvent.press(screen.getByRole('radio', { name: 'Route photo' }));
     expect(onChange).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('radio', { name: 'Video' }));

@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Cruxshot",
-    "slug": "cruxshot",
+    "name": "Rok",
+    "slug": "rok",
     "version": "0.1.0",
-    "scheme": "cruxshot",
+    "scheme": "rok",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

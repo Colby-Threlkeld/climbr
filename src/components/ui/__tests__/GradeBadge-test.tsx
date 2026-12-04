@@ -27,7 +27,7 @@ describe('<GradeBadge />', () => {
   it('never uses blue text', async () => {
     await render(<GradeBadge grade="V10" size="lg" />);
     const color = StyleSheet.flatten(screen.getByText('V10').props.style).color;
-    expect(color).toBe(colors.light.textPrimary);
+    expect(color).toBe(brand.white); // V9 and up are dark
     expect(color).not.toBe(brand.blue);
   });
 

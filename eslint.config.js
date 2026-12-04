@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
 
 module.exports = defineConfig([
-  globalIgnores(['dist/*', 'web-build/*', '.expo/*', 'coverage/*']),
+  globalIgnores(['dist/*', 'web-build/*', '.expo/*', 'coverage/*', 'hub/*']),
   expoConfig,
   prettierConfig,
   {

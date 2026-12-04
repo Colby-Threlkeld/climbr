@@ -1,38 +1,49 @@
 import { router } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   Button,
   Card,
-  GradeBadge,
   Icon,
-  ListRow,
-  ListSection,
+  PanelLayer,
   PressableScale,
   Text,
   type IconName,
 } from '@/components/ui';
 import { EmptyPanel, StatePicker, useAiState } from '@/dev/demo/AiStates';
-import { history, wallPhoto } from '@/dev/demo/data';
+import { drill, history, moments, sessionLog, weeklyGoal, weekStreak } from '@/dev/demo/data';
+import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
-import { formatDay } from '@/dev/demo/format';
-import { radii, size, spacing, tileColors, type, type TileColor } from '@/theme/tokens';
+import { ClimbsTile, HardestTile } from '@/dev/demo/HomeTiles';
+import { sampleToday } from '@/dev/demo/format';
+import { StreakCard } from '@/dev/demo/StreakCard';
+import { weekOf } from '@/dev/demo/week';
+import { radii, spacing, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-// Home tab (screen 15), laid out like Apple's Fitness/Health summary: the one thing to do next
-// as a featured card, two shortcut tiles, then history as an inset grouped list.
+// Home tab (screen 15), alpine sky (D33): a greeting, the weekly streak card (back by request,
+// Dec 3: it shows the actual days, which the ring hero didn't), where you stand (hardest grade and this week's climbs), the review waiting for you, and the two cameras.
+// History now lives on Profile, with the rest of "you" (Dec 2026).
 export default function Home() {
   const [state, setState] = useAiState('ready');
   const empty = state === 'empty';
   const latest = history[0];
+  const { profile } = useDemo();
+  const { colors } = useTheme();
+  // A new climber sees their empty week, but not a row of zeros.
+  const week = weekOf(sampleToday(), empty ? [] : sessionLog);
 
   return (
     <DemoScreen
-      title="Home"
+      title={profile.name ? `Hey ${profile.name}` : 'Hey there'}
+      systemTitle
       back={false}
       tabBarInset
+      arrival
       headerRight={<StatePicker value={state} onChange={setState} states={['ready', 'empty']} />}
     >
+      <StreakCard streak={empty ? 0 : weekStreak} week={week} goal={weeklyGoal} />
+
       {empty ? (
         <EmptyPanel
           icon="images-outline"
@@ -42,86 +53,93 @@ export default function Home() {
         />
       ) : (
         <>
-          <Card style={styles.featured}>
-            <Kicker icon="videocam" label="Technique review" />
-            <Text variant="title2">{latest.title}</Text>
-            <Text variant="subhead" color="textSecondary">
-              Your review is ready: 3 key moments and one drill.
-            </Text>
-            <Button
-              label="Open review"
-              onPress={() => router.push('/_dev/demo/review/results')}
-              style={styles.featuredAction}
-            />
+          <View style={styles.tiles}>
+            {profile.grade ? <HardestTile grade={profile.grade} /> : null}
+            <ClimbsTile week={week} />
+          </View>
+
+          {/* The review that's waiting, as text: the moments ARE the news, not a photo of them. */}
+          <Card style={styles.review}>
+            <View style={styles.reviewHead}>
+              <View style={[styles.badge, { backgroundColor: colors.surfaceAlt }]}>
+                <Icon name="videocam" size="sm" tint />
+              </View>
+              <View style={styles.reviewTitle}>
+                <Text variant="footnote" color="textSecondary">
+                  Technique review · ready
+                </Text>
+                <Text variant="headline">{latest.title}</Text>
+              </View>
+            </View>
+            <View style={styles.moments}>
+              {moments.map((m, i) => (
+                <View key={m.id} style={styles.moment}>
+                  <MomentNumber n={i + 1} />
+                  <Text variant="subhead" style={styles.momentText} numberOfLines={1}>
+                    {m.title}
+                  </Text>
+                </View>
+              ))}
+              <View style={styles.moment}>
+                <View style={styles.momentIcon}>
+                  <Icon name="barbell-outline" size="sm" color={colors.textSecondary} />
+                </View>
+                <Text
+                  variant="subhead"
+                  color="textSecondary"
+                  style={styles.momentText}
+                  numberOfLines={1}
+                >
+                  Drill: {drill.title}
+                </Text>
+              </View>
+            </View>
+            <Button label="Open review" onPress={() => router.push('/_dev/demo/review/results')} />
           </Card>
 
           <View style={styles.tiles}>
             <Shortcut
-              icon="scan"
-              color="indigo"
+              icon="scan-outline"
               title="Read a route"
               note="Photo → suggested beta"
-              onPress={() => router.push('/_dev/demo/capture')}
+              onPress={() => router.push('/_dev/demo/capture?mode=photo')}
             />
             <Shortcut
-              icon="videocam"
-              color="teal"
+              icon="videocam-outline"
               title="Review a climb"
               note="Video → 3 key moments"
-              onPress={() => router.push('/_dev/demo/capture')}
+              onPress={() => router.push('/_dev/demo/capture?mode=video')}
             />
           </View>
-
-          <ListSection header="History">
-            {history.map((item) => {
-              const kind = item.kind === 'route' ? 'Route scan' : 'Technique review';
-              return (
-                <ListRow
-                  key={item.id}
-                  label={item.title}
-                  detail={`${kind} · ${item.gym} · ${formatDay(item.date)}`}
-                  accessibilityLabel={`${kind}: ${item.title}, ${item.gym}, ${formatDay(item.date)}`}
-                  leading={
-                    <Image source={wallPhoto} style={styles.thumb} resizeMode="cover" alt="" />
-                  }
-                  value={<GradeBadge grade={item.grade} />}
-                  onPress={() =>
-                    router.push(
-                      item.kind === 'route' ? '/_dev/demo/route/beta' : '/_dev/demo/review/results',
-                    )
-                  }
-                />
-              );
-            })}
-          </ListSection>
         </>
       )}
     </DemoScreen>
   );
 }
 
-// The small tinted label at the top of a Health/Fitness card: icon + category.
-function Kicker({ icon, label }: { icon: IconName; label: string }) {
+function MomentNumber({ n }: { n: number }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.kicker}>
-      <Icon name={icon} size="sm" color={colors.tint} />
-      <Text variant="subhead" color="tint" style={styles.kickerText}>
-        {label}
+    <View
+      aria-hidden
+      style={[styles.momentIcon, styles.number, { backgroundColor: colors.accent }]}
+    >
+      <Text variant="caption" dense color="onAccent" style={styles.bold}>
+        {n}
       </Text>
     </View>
   );
 }
 
+// The two cameras. Solid panels like every Home tile, with the brand blue on the icon only:
+// the old indigo and teal faces were colors nothing else in the app used.
 function Shortcut({
   icon,
-  color,
   title,
   note,
   onPress,
 }: {
   icon: IconName;
-  color: TileColor;
   title: string;
   note: string;
   onPress: () => void;
@@ -132,10 +150,11 @@ function Shortcut({
       accessibilityRole="button"
       accessibilityLabel={`${title}: ${note}`}
       onPress={onPress}
-      style={[styles.shortcut, { backgroundColor: colors.surface }]}
+      style={styles.shortcut}
     >
-      <View style={[styles.tile, { backgroundColor: tileColors[color] }]}>
-        <Icon name={icon} size="md" color={colors.onAccent} />
+      <PanelLayer />
+      <View style={[styles.shortcutIcon, { backgroundColor: colors.accent }]}>
+        <Icon name={icon} size="lg" color={colors.onAccent} />
       </View>
       <View style={styles.shortcutText}>
         <Text variant="headline">{title}</Text>
@@ -147,12 +166,33 @@ function Shortcut({
   );
 }
 
+const REVIEW_BADGE = 40; // a review's score badge
+const MOMENT_ICON = 24; // the box a key-moment icon sits in
+const SHORTCUT_ICON = 44; // the icon square on a shortcut tile
+
 const styles = StyleSheet.create({
-  featured: { gap: spacing.xs },
-  featuredAction: { marginTop: spacing.sm },
-  kicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
-  kickerText: { fontWeight: type.headline.fontWeight, flex: 1 },
   tiles: { flexDirection: 'row', gap: spacing.sm },
+  review: { gap: spacing.md },
+  reviewHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  reviewTitle: { flex: 1, gap: spacing.hair },
+  badge: {
+    width: REVIEW_BADGE,
+    height: REVIEW_BADGE,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moments: { gap: spacing.xs },
+  moment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  momentIcon: {
+    width: MOMENT_ICON,
+    height: MOMENT_ICON,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  number: { borderRadius: radii.full },
+  momentText: { flex: 1 },
+  bold: { fontWeight: type.headline.fontWeight },
   shortcut: {
     flex: 1,
     gap: spacing.md,
@@ -160,19 +200,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderCurve: 'continuous',
   },
-  tile: {
-    width: size.avatar * 0.625,
-    height: size.avatar * 0.625,
+  shortcutIcon: {
+    width: SHORTCUT_ICON,
+    height: SHORTCUT_ICON,
     borderRadius: radii.control,
     borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
   },
   shortcutText: { gap: spacing.xxs },
-  thumb: {
-    width: size.thumbnail * 0.75,
-    height: size.thumbnail * 0.75,
-    borderRadius: radii.tile * 1.5,
-    borderCurve: 'continuous',
-  },
 });

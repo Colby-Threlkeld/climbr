@@ -21,13 +21,15 @@ export default function Terms() {
   const [agreed, setAgreed] = useState(false);
   return (
     <DemoScreen
+      pinned
       title="The short version"
       footer={
-        <Button
-          label="Accept and continue"
-          disabled={!agreed}
-          onPress={() => router.push('/_dev/demo/onboarding')}
-        />
+        agreed ? (
+          <Button
+            label="Accept and continue"
+            onPress={() => router.push('/_dev/demo/onboarding')}
+          />
+        ) : undefined
       }
     >
       <Card style={styles.card}>

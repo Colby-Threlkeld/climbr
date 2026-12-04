@@ -34,6 +34,15 @@ export function formatTimestamp(seconds: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+// The demo's "today" is always a Friday (the latest one), so the sample week has climbing days
+// behind it and rest days ahead, and Home's week and history always agree.
+export function sampleToday(now = new Date()): Date {
+  const sinceFriday = (now.getDay() + 2) % 7;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - sinceFriday, 12);
+}
+
 export function daysAgo(n: number): Date {
-  return new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+  const date = sampleToday();
+  date.setDate(date.getDate() - n);
+  return date;
 }

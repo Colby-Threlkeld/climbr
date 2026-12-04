@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rok Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a studio's project binder, precise and calm
+   IDEA   the app's own design system pinned to one board: phone frames, rank cards, the blue
+   PICTURE a fan of real phone screens across the first screen
+   COLOUR white / ink #141414 / Rok blue #0A5CD8, grade-card purple as the one accent
+   TYPE   Bricolage Grotesque (the app's title face) + Inter
+   LAYOUT title and facts left, fan of phones right; phone: title, fan, facts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#141414,#f2f2f5);--mute:light-dark(#56565c,#a5a5ad);--line:light-dark(#e6e6ea,#2a2a2f);--card:light-dark(#ffffff,#1b1b1f);--well:light-dark(#f3f4f8,#19191d);--blue:light-dark(#0a5cd8,#4c8df6);--purple:#5b3bd9;--ok:#1f9d55;--warn:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:19px}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.alt{background:var(--well)}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:6px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto}
+nav.top b{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin-right:12px;white-space:nowrap}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px}
+nav.top a:hover,nav.top a:focus-visible{background:var(--well);outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:18px;color:var(--mute);max-width:36em;margin:16px 0 22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.fact{background:var(--well);border-radius:18px;padding:14px 16px}
+.fact strong{display:block;font:800 30px/1.1 "Bricolage Grotesque",sans-serif}
+.fact span{font-size:13px;color:var(--mute)}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.fan{position:relative;height:clamp(360px,42vw,520px);overflow:hidden;margin:-20px;padding:20px}
+.fan img{position:absolute;bottom:34px;left:50%;width:clamp(120px,13vw,196px);border-radius:24px;border:6px solid #141414;background:#141414;box-shadow:0 18px 40px rgba(20,20,20,.22);transform-origin:50% 120%}
+.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sec-head p{margin:6px 0 0;color:var(--mute);max-width:44em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip:focus-visible,.shot:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.shot{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.shot img{width:100%;aspect-ratio:375/812;object-fit:cover;object-position:top;border-radius:20px;border:5px solid #141414;background:#141414;transition:transform .2s}
+.shot:hover img{transform:translateY(-3px)}
+.shot b{font-size:14px}.shot span{font-size:13px;color:var(--mute);margin-top:-6px}
+.anims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px}
+.anim{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.anim img{width:100%;border-radius:16px;background:#141414}
+.anim p{margin:0;font-size:14px;color:var(--mute)}
+.wide{grid-column:1/-1}.wide img{max-width:520px}
+.plan-bar{display:grid;grid-template-columns:repeat(44,minmax(0,1fr));gap:3px;margin:4px 0 18px}
+.plan-bar i{height:28px;border-radius:5px;background:var(--line)}
+.plan-bar i.done{background:var(--ok)}.plan-bar i.doing{background:var(--warn)}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row code{font:600 13px ui-monospace,Menlo,monospace;color:var(--mute)}
+.row small{color:var(--mute);font-size:13px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.t-done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.t-doing{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.t-todo{background:var(--well);color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+input[type=search]{font:16px Inter,sans-serif;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
+details.dec{border-bottom:1px solid var(--line);padding:10px 0}
+details.dec summary{cursor:pointer;display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px}
+details.dec p{margin:8px 0 0 calc(3.6em + 12px);font-size:14px;color:var(--mute)}
+.list{max-height:640px;overflow:auto;padding-right:6px}
+.docs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.doc-nav{position:sticky;top:72px;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+.doc-nav h4{margin:14px 0 4px;font-size:12px;color:var(--mute);font-weight:600}
+.doc-nav button{all:unset;display:block;cursor:pointer;padding:6px 10px;border-radius:10px;width:100%;box-sizing:border-box}
+.doc-nav button[aria-current=true]{background:var(--blue);color:#fff}
+.doc-nav button:hover:not([aria-current=true]){background:var(--well)}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,36px)}
+.doc .path{font:13px ui-monospace,Menlo,monospace;color:var(--mute);margin-bottom:10px;overflow-wrap:anywhere}
+.md{max-width:74ch}
+.md h1{font-size:34px;margin:0 0 16px}.md h2{font-size:24px;margin:28px 0 10px}.md h3{margin:22px 0 8px}
+.md table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.md pre{background:var(--well);padding:14px;border-radius:12px;overflow-x:auto;font-size:13px}
+.md code{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.md :not(pre)>code{background:var(--well);padding:1px 5px;border-radius:6px}
+.md blockquote{margin:0;padding-left:14px;border-left:0;background:var(--well);border-radius:12px;padding:10px 14px}
+.cmd{position:relative}
+.cmd pre{background:#141414;color:#f2f2f5;border-radius:18px;padding:18px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,monospace;margin:0}
+.copy{position:absolute;top:10px;right:10px;font:600 13px Inter,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
+ul.todo{margin:0;padding-left:20px}ul.todo li{margin:6px 0}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(10,10,12,.88);display:none;align-items:center;justify-content:center;gap:16px;padding:16px}
+.lb.on{display:flex}
+.lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;max-height:100%}
+.lb img{max-height:calc(100vh - 110px);max-width:min(92vw,420px);border-radius:24px;border:6px solid #000}
+.lb button{font:600 15px Inter,sans-serif;background:#fff;color:#141414;border:0;border-radius:999px;min-width:44px;min-height:44px;cursor:pointer}
+.lb .x{position:absolute;top:14px;right:14px;padding:0 16px}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr)}.doc-nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.doc-nav h4{width:100%}.doc-nav button{width:auto}}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.fan{height:330px}.fan img{width:118px}.plan-bar i{height:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.lb .prev,.lb .next{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap">
+  <b>Rok</b>
+  <a href="#screens">Screens</a><a href="#animations">Animations</a><a href="#plan">Build plan</a><a href="#decisions">Decisions</a><a href="#docs">Docs</a><a href="#commands">Commands</a><a href="#open">Open items</a>
+</div></nav>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>Rok hub</h1>
+    <p class="lead">Every screen, animation, decision and doc for the AI bouldering coach, in one place. Screens are from the dev demo at <code>/_dev/demo</code> with sample data, captured Dec 2, 2026.</p>
+    <div class="facts" id="facts"></div>
+    <div class="status">
+      <span class="pill"><i></i>Branch feat/apple-look</span>
+      <span class="pill"><i style="background:var(--warn)"></i>Step 05b in progress</span>
+      <span class="pill"><i style="background:var(--line)"></i>Next: step 06, tab shell</span>
+    </div>
+  </div>
+  <div class="fan" id="fan" aria-label="Four app screens: profile, home, your route and log a session" role="img"></div>
+</div></header>
+
+<section class="band alt" id="screens"><div class="wrap">
+  <div class="sec-head"><div><h2>Screens</h2><p>Tap any screen to see it large. Arrow keys step through the set.</p></div>
+  <div class="chips" id="groups" role="group" aria-label="Screen group"></div></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" id="animations"><div class="wrap">
+  <div class="sec-head"><div><h2>Animations</h2><p>Key frames captured from the running demo and played back as GIFs. They step between real frames, so they are choppier than the app.</p></div></div>
+  <div class="anims" id="anims"></div>
+</div></section>
+
+<section class="band alt" id="plan"><div class="wrap">
+  <div class="sec-head"><div><h2 id="plan-title">Build plan</h2><p>From <code>docs/plan/BUILD_PLAN.md</code>. One block per step, in order.</p></div></div>
+  <div class="plan-bar" id="planbar" aria-hidden="true"></div>
+  <div class="rows" id="planrows"></div>
+</div></section>
+
+<section class="band" id="decisions"><div class="wrap">
+  <div class="sec-head"><div><h2>Decisions</h2><p>From <code>docs/product/decisions.md</code>, which wins over every other doc. Open one for the full text.</p></div></div>
+  <label for="dq" class="sr" style="position:absolute;left:-9999px">Search decisions</label>
+  <input type="search" id="dq" placeholder="Search decisions, e.g. glass, grade, minors">
+  <div class="list" id="declist"></div>
+</div></section>
+
+<section class="band alt" id="docs"><div class="wrap">
+  <div class="sec-head"><div><h2>Docs</h2><p>Every project doc, rendered. The repo files stay the source of truth.</p></div></div>
+  <div class="docs"><div class="doc-nav" id="docnav"></div><article class="doc"><div class="path" id="docpath"></div><div class="md" id="docbody"></div></article></div>
+</div></section>
+
+<section class="band" id="commands"><div class="wrap two">
+  <div>
+    <h2>Commands</h2>
+    <p style="color:var(--mute)">Windows PowerShell, from <code>C:\dev\cruxshot</code>. Full reference in <code>docs/dev/setup-windows.md</code>.</p>
+    <div class="cmd"><button class="copy" id="copycmd" type="button">Copy</button><pre id="cmds">cd C:\dev\cruxshot
+npm install
+npx expo start -c                 # w = web, scan the QR for Expo Go
+npm run lint; npm run typecheck; npm test
+npm run format                    # fixes Prettier and line endings
+
+# Demo screens: http://localhost:8081/_dev/demo
+# Component gallery: http://localhost:8081/_dev/gallery</pre></div>
+  </div>
+  <div id="open">
+    <h2>Open items</h2>
+    <ul class="todo">
+      <li><b>Hub screens</b> other than Home and Profile were captured just before titles switched to Fraunces; they still show Bricolage titles.</li>
+      <li><b>Roll the alpine-sky look</b> to Crew, Capture, Review and onboarding (Home and Profile are done).</li>
+      <li><b>H1, Home's numbers.</b> Streak, climbs this week and the percentiles are sample data until a climb log is decided.</li>
+      <li><b>Archetype answers (D26)</b> aren't in the schema yet, and the drills need a coach's review.</li>
+      <li><b>Re-record the GIFs.</b> Three still show older animations (the pop, the drip, the fall).</li>
+      <li><b>Real-device checks:</b> Expo Go, haptics, Liquid Glass on iOS 26, holo blend modes, frame rate.</li>
+      <li><b>Run</b> <code>npm run lint && npm test</code> on Windows: not run since the Dec 2 rounds.</li>
+      <li><b>App name: Rok</b> (D40). Still to check: the App Store, domain and trademark.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Built from the rok repo on Dec 2, 2026. Screens show sample data. Gym photo: Strubbl, CC BY-SA 4.0 (Wikimedia Commons). Title face: Fraunces (SIL OFL), Bricolage Grotesque before Dec 2.</div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screen preview">
+  <button class="x" type="button" id="lbx">Close</button>
+  <button class="prev" type="button" id="lbp" aria-label="Previous screen">‹</button>
+  <figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure>
+  <button class="next" type="button" id="lbn" aria-label="Next screen">›</button>
+</div>
+
+<script src="data/plan.js"></script>
+<script src="data/docs.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const SCREENS=[
+ ['Sign up','01-welcome','Welcome','Climb scene, then one promise'],
+ ['Sign up','02-sign-in','Sign in','Fanned holo rank cards, one-tap sign-in'],
+ ['Sign up','03-birth-date','Birth date','Month and year wheels'],
+ ['Sign up','04-guardian','Guardian (13–17)','What unlocks after consent'],
+ ['Sign up','05-blocked','Under 13','Kind block, nothing kept'],
+ ['Sign up','06-terms','Terms','The short version'],
+ ['Onboarding','10-onb-height','Height','Ruler in feet and inches'],
+ ['Onboarding','11-onb-wingspan','Wingspan','Arms follow the tape'],
+ ['Onboarding','12-onb-research','Research','Know the moves: 17% faster (D31)'],
+ ['Onboarding','13-onb-experience','Experience','Shoes from new to worn'],
+ ['Onboarding','14-onb-days','Climbing days','Climb or rest for each day, weekly load'],
+ ['Onboarding','15-onb-grade','Hardest grade','Swipe the holo rank cards'],
+ ['Onboarding','16-onb-strengths','Strengths','Pick up to three'],
+ ['Onboarding','17-onb-improve','To work on','Pinboard notes'],
+ ['Onboarding','18-onb-stops','What stops you','Pick any that fit'],
+ ['Onboarding','18b-onb-scenario','Archetype question','One tap, with a ? that explains it (D26)'],
+ ['Onboarding','19-onb-goals','Goals','Pinboard notes'],
+ ['Onboarding','20-onb-hand','Stronger hand','Chalky hands'],
+ ['Onboarding','21-onb-gym','Home gym','Search or pick'],
+ ['Onboarding','22-onb-safety','Safety','Risk notice and training opt-in'],
+ ['Onboarding','23-onb-report','Report','Archetype and five trait bars'],
+ ['App','30-home','Home','Sky hero: climber in this week’s ring (D33)'],
+ ['App','31-home-route','Home, your route','Grades as holds, flash to goal'],
+ ['App','31b-home-lower','Home, lower','Waiting review and the two cameras'],
+ ['App','32-crew','Crew','Session cards (D25)'],
+ ['App','33-capture','Capture','Light camera page, framed viewfinder'],
+ ['App','34-profile','Profile','Hero: climber, name, archetype'],
+ ['App','35-profile-mid','Profile, middle','Body, holo grade card, week ring'],
+ ['App','36-profile-settings','Profile, settings','Gym, units, video retention'],
+ ['Crew','40-crew-new','Log a session','Tap grades, preview fills in'],
+ ['Crew','41-crew-post','Session','Stats, grade strip, highlight'],
+ ['Crew','42-crew-people','Climbers','Find, requests, followers'],
+ ['Crew','43-crew-climber','Climber you follow','Holo hardest card, sends shared'],
+ ['Crew','44-crew-private','Private climber','Follow to see climbs'],
+ ['Route Reader','50-route-holds','Pick your problem','Holds detected on the photo'],
+ ['Route Reader','51-route-beta','Suggested beta','Static, dynamic, short reach'],
+ ['Technique Review','60-review-trim','Trim','First move to the top'],
+ ['Technique Review','61-review-processing','Processing','Real progress stages'],
+ ['Technique Review','62-review-results','Results','Tapered silhouette over your video (D30)'],
+ ['Technique Review','63-review-moment','Show me','Suggested position in blue'],
+ ['Dark mode','70-dark-home','Home','Night sky'],
+ ['Dark mode','71-dark-sign-in','Sign in','Dark'],
+ ['Dark mode','72-dark-profile','Profile','Dark'],
+];
+const ANIMS=[
+ ['welcome-climb.gif','Welcome climb','The scene scans the wall, numbers the suggested beta, then follows the climber up.'],
+ ['answer-climb.gif','One move per answer','Earlier recording. Since D27 the wall pops up full screen between questions and the climber moves more naturally.'],
+ ['top-out-report.gif','Top out, then the report','After the last question the climber reaches the finish jug and the report rises over the wall. Since D28, Start climbing lowers the report and the climber falls into Home.'],
+ ['grade-swipe.gif','Rank card swipe','Dragging moves the cards. The middle one is your answer and the button names it.'],
+ ['liquid-lens.gif','Liquid glass lens','Earlier recording. Since D23 the lens drips: its front edge races ahead and the tail catches up, the same in the tab bar and every segmented control.',true],
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plan=window.PLAN||[],decs=window.DECISIONS||[],docs=window.DOCS||[];
+const st=s=>s.includes('✅')?'done':s.includes('🟨')?'doing':'todo';
+const done=plan.filter(p=>st(p.status)==='done').length,doing=plan.filter(p=>st(p.status)==='doing').length;
+
+$('facts').innerHTML=[[SCREENS.length,'screens'],[ANIMS.length,'animations'],[done+' / '+plan.length,'build steps done'],[decs.length,'decisions'],[docs.length,'docs']].map(([n,l])=>`<div class="fact"><strong>${esc(n)}</strong><span>${esc(l)}</span></div>`).join('');
+
+const fan=['34-profile','30-home','31-home-route','40-crew-new'],ang=[-12,-4,4,12],dx=[-88,-30,30,88];
+$('fan').innerHTML=fan.map((f,i)=>`<img src="screens/${f}.jpg" alt="" style="transform:translateX(calc(-50% + ${dx[i]}%)) rotate(${ang[i]}deg);z-index:${i===1||i===2?2:1}">`).join('');
+
+const groups=['All',...new Set(SCREENS.map(s=>s[0]))];let cur='All',shown=[];
+function renderGroups(){$('groups').innerHTML=groups.map(g=>`<button class="chip" type="button" aria-pressed="${g===cur}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}
+function renderGrid(){shown=SCREENS.filter(s=>cur==='All'||s[0]===cur);$('grid').innerHTML=shown.map((s,i)=>`<button class="shot" type="button" data-i="${i}" aria-label="${esc(s[2])}: ${esc(s[3])}"><img loading="lazy" src="screens/${s[1]}.jpg" alt=""><b>${esc(s[2])}</b><span>${esc(cur==='All'?s[0]+' · '+s[3]:s[3])}</span></button>`).join('')}
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.g;renderGroups();renderGrid()});
+renderGroups();renderGrid();
+
+let li=0;const lb=$('lb');
+function show(i){li=(i+shown.length)%shown.length;const s=shown[li];$('lbimg').src='screens/'+s[1]+'.jpg';$('lbimg').alt=s[2];$('lbcap').textContent=s[0]+' · '+s[2]+' · '+s[3]}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b)return;show(+b.dataset.i);lb.classList.add('on');$('lbx').focus()});
+$('lbx').onclick=()=>lb.classList.remove('on');$('lbp').onclick=()=>show(li-1);$('lbn').onclick=()=>show(li+1);
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(li-1);if(e.key==='ArrowRight')show(li+1)});
+
+$('anims').innerHTML=ANIMS.map(a=>`<figure class="anim${a[3]?' wide':''}" style="margin:0"><img loading="lazy" src="animations/${a[0]}" alt="${esc(a[1])}"><h3>${esc(a[1])}</h3><p>${esc(a[2])}</p></figure>`).join('');
+
+$('plan-title').textContent=`Build plan: ${done} of ${plan.length} steps done`+(doing?`, ${doing} in progress`:'');
+$('planbar').innerHTML=plan.map(p=>`<i class="${st(p.status)}" title="${esc(p.id)}"></i>`).join('');
+$('planrows').innerHTML=plan.map(p=>{const s=st(p.status);return `<div class="row"><code>${esc(p.id)}</code><div>${esc(p.name)}${p.note?` <small>${esc(p.note.replace(/[👤]/g,'').trim())}</small>`:''}<br><small>${p.deps&&p.deps!=='—'?'Needs '+esc(p.deps):'No dependencies'}</small></div><span class="tag t-${s}">${s==='done'?'Done':s==='doing'?'In progress':'Not started'}</span></div>`}).join('');
+
+function renderDecs(q){q=(q||'').toLowerCase();const list=decs.filter(d=>!q||(d.id+' '+d.text+' '+d.section).toLowerCase().includes(q));$('declist').innerHTML=list.length?list.map(d=>`<details class="dec"><summary><code>${esc(d.id)}</code><span>${esc(d.title)}<br><small style="color:var(--mute)">${esc(d.section)}</small></span></summary><p>${esc(d.text)}</p></details>`).join(''):'<p style="color:var(--mute)">No decision matches that search.</p>'}
+$('dq').addEventListener('input',e=>renderDecs(e.target.value));renderDecs('');
+
+let gs='';$('docnav').innerHTML=docs.map((d,i)=>{const h=d.group!==gs?`<h4>${esc(d.group)}</h4>`:'';gs=d.group;return h+`<button type="button" data-d="${i}">${esc(d.title)}</button>`}).join('');
+function openDoc(i){const d=docs[i];if(!d)return;$('docpath').textContent=d.path;try{$('docbody').innerHTML=window.marked?marked.parse(d.md):'<pre>'+esc(d.md)+'</pre>'}catch(e){$('docbody').innerHTML='<pre>'+esc(d.md)+'</pre>'}for(const b of $('docnav').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.d==String(i))}
+$('docnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openDoc(+b.dataset.d)});
+openDoc(0);window.addEventListener('load',()=>openDoc(docs.findIndex(d=>$('docpath').textContent===d.path)));
+
+$('copycmd').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmds').textContent);$('copycmd').textContent='Copied'}catch(e){$('copycmd').textContent='Select and copy'}setTimeout(()=>$('copycmd').textContent='Copy',1600)});
+}
+</script>
+</body>
+</html>

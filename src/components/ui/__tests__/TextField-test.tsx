@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { TextField } from '../TextField';
 
@@ -15,6 +16,12 @@ describe('<TextField />', () => {
     await render(<TextField label="Height" error="Enter a number" />);
     expect(screen.getByText('Enter a number')).toBeTruthy();
     expect(screen.getByLabelText('Height, Enter a number')).toBeTruthy();
+  });
+
+  it('is positioned, so a glass layer can never paint over typed text on web', async () => {
+    await render(<TextField label="Name" />);
+    const style = StyleSheet.flatten(screen.getByLabelText('Name').props.style);
+    expect(style.position).toBe('relative');
   });
 
   it('uses the number pad when numeric', async () => {

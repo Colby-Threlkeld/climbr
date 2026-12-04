@@ -78,6 +78,8 @@ describe('<Material /> on iOS 26+ (Liquid Glass)', () => {
     const g = material.light.thin;
     expect(view.props.tintColor).toBe(withAlpha(g.tint, g.alpha));
     expect(view.props.glassEffectStyle).toBe('clear');
+    // Apple's own optics only: our drawn rim would sit on top of the real one.
+    expect(JSON.stringify(screen.toJSON())).not.toContain(liquid.rim.light);
     glass.isGlassEffectAPIAvailable.mockReturnValue(false);
     glass.isLiquidGlassAvailable.mockReturnValue(false);
   });

@@ -96,6 +96,18 @@ describe('tinted glass controls keep labels readable (WCAG AA)', () => {
   }
 });
 
+// Content boxes are solid (D7), so their small blue and red text can meet AA.
+describe('text on solid content boxes (WCAG AA)', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    it(`${scheme}: every text color ≥ 4.5:1`, () => {
+      const c = colors[scheme];
+      for (const text of [c.textPrimary, c.textSecondary, c.tint, c.danger]) {
+        expect(contrastRatio(hexToRgb(text), hexToRgb(c.surface))).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+});
+
 // colors.*.scrim is rgba(r, g, b, a): composite it over a backdrop.
 function scrimOver(scheme: 'light' | 'dark', bg: ReturnType<typeof hexToRgb>) {
   const [r, g, b, a] = colors[scheme].scrim.match(/[\d.]+/g)!.map(Number);

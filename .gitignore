@@ -66,3 +66,8 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+
+# Local-only (Dec 2026): personal Claude settings, scratch work, hub files waiting to be deleted
+.claude/settings.local.json
+.posework/
+hub/_to_delete/

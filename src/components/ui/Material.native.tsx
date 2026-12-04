@@ -7,8 +7,6 @@ import { useTheme } from '@/theme/useTheme';
 
 import {
   BlurSurface,
-  radiusOf,
-  SheenOverlay,
   SolidSurface,
   type MaterialMode,
   type MaterialProps,
@@ -26,7 +24,8 @@ export function useMaterialMode(variant: MaterialVariant = 'regular'): MaterialM
   return liquidGlass ? 'liquid-glass' : 'blur';
 }
 
-// iOS 26+: Apple's Liquid Glass, tinted with our brand color at the same contrast floor.
+// iOS 26+: Apple's Liquid Glass, tinted with our brand color at the same contrast floor. Apple
+// draws its own rim and highlights, so ours (`sheen`) are only for the fallbacks (D20).
 // Older iOS and Android: frosted blur. Reduce Transparency: solid.
 export function Material({
   variant = 'regular',
@@ -61,7 +60,6 @@ export function Material({
       {...rest}
     >
       {children}
-      {sheen ? <SheenOverlay style={radiusOf(style)} /> : null}
     </GlassView>
   );
 }

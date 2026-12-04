@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { Button, Chip, Material, Slider, Text } from '@/components/ui';
 import {
@@ -14,6 +14,7 @@ import {
 import { holdColors, holds, type HoldColor } from '@/dev/demo/data';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { ChipRow, Group } from '@/dev/demo/Group';
+import { HoldPicker } from '@/dev/demo/HoldPicker';
 import { HoldOutlines, WallPhoto } from '@/dev/demo/Overlays';
 import { radii, spacing } from '@/theme/tokens';
 
@@ -22,16 +23,23 @@ const stages = [
   { key: 'holds', label: 'Finding holds' },
 ] as const;
 
+const MIN_HOLDS = 2; // a problem needs a start and a finish
+const idsOf = (color: HoldColor) =>
+  new Set(holds.filter((h) => h.color === color).map((h) => h.id));
+
 // Screen 9: holds detected → pick the route by color → scale check (route-reader.md 2–4).
 // Starts in Loading so the "results appear piece by piece" order is visible.
 export default function Holds() {
   const [state, setState] = useAiState('loading');
   const [color, setColor] = useState<HoldColor>('yellow');
   const [wallM, setWallM] = useState(4.2);
-  const selected = useMemo(
-    () => new Set(holds.filter((h) => h.color === color).map((h) => h.id)),
-    [color],
-  );
+  const [selected, setSelected] = useState(() => idsOf('yellow'));
+  const toggle = (id: string) =>
+    setSelected((before) => {
+      const next = new Set(before);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   const retake = () => router.replace('/_dev/demo/capture');
   const ready = state === 'ready';
@@ -43,7 +51,11 @@ export default function Holds() {
       headerRight={<StatePicker value={state} onChange={setState} />}
       footer={
         ready ? (
-          <Button label="Suggest beta" onPress={() => router.push('/_dev/demo/route/beta')} />
+          <Button
+            label="Suggest beta"
+            disabled={selected.size < MIN_HOLDS}
+            onPress={() => router.push('/_dev/demo/route/beta')}
+          />
         ) : undefined
       }
     >
@@ -89,20 +101,23 @@ export default function Holds() {
 
       {ready ? (
         <>
-          <WallPhoto
-            label={`Wall photo with ${holds.length} holds outlined; the ${color} holds are selected`}
-          >
-            <HoldOutlines holds={holds} selected={selected} />
-            <Material variant="regular" style={styles.count}>
-              <Text variant="footnote">
-                {holds.length} holds · {selected.size} {color}
-              </Text>
-            </Material>
-          </WallPhoto>
+          <View>
+            <WallPhoto
+              label={`Wall photo with ${holds.length} holds outlined, ${selected.size} in your problem`}
+            >
+              <HoldOutlines holds={holds} selected={selected} />
+              <Material variant="regular" style={styles.count}>
+                <Text variant="footnote">
+                  {selected.size} of {holds.length} holds
+                </Text>
+              </Material>
+            </WallPhoto>
+            <HoldPicker holds={holds} selected={selected} onToggle={toggle} />
+          </View>
 
           <Group
             title="Which color is your problem?"
-            note="Gym problems are color-coded. Tap holds to add or remove any we missed."
+            note="Then tap any hold on the photo to add or remove it."
           >
             <ChipRow label="Hold color" single>
               {holdColors.map((c) => (
@@ -110,7 +125,10 @@ export default function Holds() {
                   key={c.value}
                   label={c.label}
                   selected={color === c.value}
-                  onToggle={() => setColor(c.value)}
+                  onToggle={() => {
+                    setColor(c.value);
+                    setSelected(idsOf(c.value));
+                  }}
                   single
                 />
               ))}
