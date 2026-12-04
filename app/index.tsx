@@ -60,7 +60,7 @@ export default function Index() {
                 Stuck on a problem?
               </Text>
               <Text variant="body" color="textSecondary" style={styles.lede}>
-                Point your camera at the wall. Cruxshot finds the holds and suggests beta that fits
+                Point your camera at the wall. Rok finds the holds and suggests beta that fits
                 your reach.
               </Text>
             </View>

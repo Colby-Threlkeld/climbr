@@ -3,7 +3,7 @@
 Read this every session. Then read **only** the docs your current step lists. Index of all docs: `docs/README.md`.
 
 ## Project
-**Cruxshot** (working name) is a startup building an AI climbing coach for **indoor bouldering gyms only** (no outdoor, no ropes).
+**Rok** is a startup building an AI climbing coach for **indoor bouldering gyms only** (no outdoor, no ropes).
 - **Route Reader:** wall photo → hold detection → body-aware suggested beta (numbered dots + 2D avatar).
 - **Technique Review:** video → pose tracking → 3 timestamped key moments + ghost-avatar correction.
 - **Climber Profile:** height, wingspan, and level drive all personalization.

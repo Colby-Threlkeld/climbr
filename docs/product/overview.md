@@ -3,11 +3,11 @@
 > Read this when you need the "why" behind the product, the target user, or what's in/out of scope. Feature details live in `docs/features/`.
 
 **Scope:** **indoor bouldering gyms only.** No outdoor climbing, no rope climbing.
-**Working name:** Cruxshot (not final, see `decisions.md` → Still open). **Intent:** a **startup**: build for real users, real quality, and eventual scale.
+**Name:** Rok (D40; App Store, domain and trademark checks still open, see `decisions.md`). **Intent:** a **startup**: build for real users, real quality, and eventual scale.
 
 ## TL;DR
 
-**Cruxshot is a personal AI climbing coach in your pocket.** It does three things, all personalized to *your* body:
+**Rok is a personal AI climbing coach in your pocket.** It does three things, all personalized to *your* body:
 
 1. **Route Reader.** Photograph a boulder problem → the app detects the holds → it draws **numbered dots and lines showing a suggested sequence** sized to your height and reach → an **animated avatar climbs the route on your photo** to show you how. → `docs/features/route-reader.md`
 2. **Technique Review.** Film yourself climbing → the app tracks your body → it gives you **specific, timestamped feedback** on what you did well and what to improve → a **"ghost" avatar overlays your video showing the better body position** at exactly the moment it's talking about. → `docs/features/technique-review.md`
@@ -35,7 +35,7 @@
 AI climbing apps already exist. As of late 2026 there are apps that **detect holds from a wall photo and give beta advice** (e.g. Visionclimb), apps that **analyze climbing video with pose tracking** (e.g. BetterClimber, Bouldering AI: Coach), and at least one that offers **"ghost beta" guidance** (VBeta). Spray-wall apps (Sprai, Crux) do hold detection for setting climbs.
 
 - ✅ **Demand is validated.** People are building and paying for this.
-- ⚠️ **"AI beta" alone is not a differentiator.** Testing has to find out what makes Cruxshot clearly better.
+- ⚠️ **"AI beta" alone is not a differentiator.** Testing has to find out what makes Rok clearly better.
 - **Differentiators** (confirmed, to validate with climbers):
   1. **One loop, not two tools:** see the suggested beta → try it → film it → get coached *against that beta* → see the avatar correction. Competitors do one half.
   2. **Truly body-aware:** sequences and corrections change based on *your* height and ape index, and the app **says so** ("At 5'4" with a +1 in ape index, this cross is out of reach, so match instead").

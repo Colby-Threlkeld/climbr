@@ -9,7 +9,7 @@ export default function Blocked() {
   return (
     <DemoScreen
       pinned
-      title="Cruxshot is for climbers 13 and up"
+      title="Rok is for climbers 13 and up"
       back={false}
       footer={
         <Button

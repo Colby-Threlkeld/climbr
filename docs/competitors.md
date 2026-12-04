@@ -1,6 +1,6 @@
 # Competitor teardown
 
-> **Human task (Phase 0).** Download and try the top 3–4 competitors before Phase 1. Note what's slow, wrong, or confusing. The goal is to find out what makes Cruxshot clearly better (see differentiators in `docs/product/overview.md`).
+> **Human task (Phase 0).** Download and try the top 3–4 competitors before Phase 1. Note what's slow, wrong, or confusing. The goal is to find out what makes Rok clearly better (see differentiators in `docs/product/overview.md`).
 
 Known competitors (late 2026): Visionclimb (hold detection + beta), BetterClimber and Bouldering AI: Coach (video pose analysis), VBeta ("ghost beta"), Sprai and Crux (spray-wall hold detection).
 

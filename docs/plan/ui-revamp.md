@@ -4,7 +4,7 @@
 
 ## Prompt (what was asked)
 
-> Revamp the Cruxshot UI with `/ui-workflow fluid`. Keep every rule in `CLAUDE.md` and every decision in `docs/product/decisions.md` (brand colors, system font G11, glass D1, 48 pt targets C5). Give the app a distinct identity drawn from indoor bouldering itself, not a generic cream-and-accent kit. Make it feel physical: springs, interruptible gestures, press feedback. Prove it with screenshots at 375 / 768 / 1440 px, in light and dark mode.
+> Revamp the Rok UI with `/ui-workflow fluid`. Keep every rule in `CLAUDE.md` and every decision in `docs/product/decisions.md` (brand colors, system font G11, glass D1, 48 pt targets C5). Give the app a distinct identity drawn from indoor bouldering itself, not a generic cream-and-accent kit. Make it feel physical: springs, interruptible gestures, press feedback. Prove it with screenshots at 375 / 768 / 1440 px, in light and dark mode.
 
 ## What "the UI" is today
 

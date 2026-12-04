@@ -1,4 +1,4 @@
-# Cruxshot hub
+# Rok hub
 
 One place for everything about the app: every demo screen, the animations, the build plan, every decision and every doc.
 

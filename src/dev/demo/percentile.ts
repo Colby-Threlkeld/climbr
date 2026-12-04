@@ -3,7 +3,7 @@ import { GRADES, type Grade } from '@/components/ui';
 // Where you sit among other climbers, for Home's tiles. SAMPLE numbers only (decision H1 is
 // pending, and nothing logs climbs yet): a rough shape of indoor bouldering, where most
 // climbers top out around V3–V5 and a typical week is one or two sessions of 5–8 climbs.
-// The real app would compute these from Cruxshot's own climbers, by gym and by age group.
+// The real app would compute these from Rok's own climbers, by gym and by age group.
 
 // Share of climbers whose hardest send is BELOW each grade (V0 … V11+), in %.
 const BELOW_GRADE = [0, 12, 28, 45, 62, 75, 84, 90, 94, 97, 98.5, 99.4] as const;

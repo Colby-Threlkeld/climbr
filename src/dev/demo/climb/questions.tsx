@@ -263,7 +263,7 @@ export const climbSteps: ClimbStep[] = [
     // Dec 2 2026 (D31): a result people want, then why the app helps. Knowing the moves is
     // what Read a route and Review a climb give you, so the stat is the pitch.
     title: 'Know the moves before you touch the wall.',
-    note: 'When climbers already knew a route’s moves, they climbed it faster, with fewer stops. Cruxshot shows you suggested moves before you start, and what to change after.',
+    note: 'When climbers already knew a route’s moves, they climbed it faster, with fewer stops. Rok shows you suggested moves before you start, and what to change after.',
     body: () => <Insight />,
     go: (ctx) => goIf(ctx, true),
     tag: () => null,
@@ -517,7 +517,7 @@ export const climbSteps: ClimbStep[] = [
       // Rule 9: under-18s never see the training opt-in (also enforced server-side).
       ctx.minor ? null : (
         <View style={styles.optIn}>
-          <Text variant="headline">Help improve Cruxshot?</Text>
+          <Text variant="headline">Help improve Rok?</Text>
           <Text variant="subhead" color="textSecondary">
             Let us train our models on your photos and videos. Off unless you turn it on.
           </Text>

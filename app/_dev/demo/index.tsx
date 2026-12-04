@@ -82,7 +82,7 @@ export default function DemoHub() {
   return (
     <DemoScreen
       title="Product demo"
-      subtitle="Cruxshot · dev only"
+      subtitle="Rok · dev only"
       footer={
         <Button
           label="Start from Welcome"
