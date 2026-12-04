@@ -3,6 +3,8 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 
 import { useTheme } from '@/theme/useTheme';
 
+import { useFigure } from '../DemoContext';
+
 import { FOREARM, UPPER_ARM } from './pose';
 import { armsOutPose, FIGURE_HEIGHT, SHOULDER_Y, SOLE } from './stand';
 
@@ -28,6 +30,11 @@ const art = {
     body: require('../../../../assets/dev/climber/dark/span-body.png'),
   },
 } satisfies Record<'light' | 'dark', Record<string, ImageSourcePropType>>;
+// The woman's body layer (her head and top, D37). The arms and back are shared.
+const womanBody = {
+  light: require('../../../../assets/dev/climber/woman/light/span-body.png'),
+  dark: require('../../../../assets/dev/climber/woman/dark/span-body.png'),
+} satisfies Record<'light' | 'dark', ImageSourcePropType>;
 
 // Figure units, matching build.py and closeup.js.
 const BODY = { w: 90, h: 157 };
@@ -61,7 +68,9 @@ export function SpanFigure({
   width: number;
 }) {
   const { scheme } = useTheme();
+  const figure = useFigure();
   const a = art[scheme];
+  const bodyArt = figure === 'woman' ? womanBody[scheme] : a.body;
   const k = (spanScale(width, heightCm) * heightCm) / FIGURE_HEIGHT; // px per figure unit
   const rig = { span, heightCm, k };
   const body = { left: width / 2 - (BODY.w / 2) * k, width: BODY.w * k, height: BODY.h * k };
@@ -84,7 +93,7 @@ export function SpanFigure({
           <Arm key={side} rig={rig} side={side} upper={a.upper} fore={a.fore} />
         ))}
       </View>
-      <Image source={a.body} alt="" style={[styles.abs, body]} />
+      <Image source={bodyArt} alt="" style={[styles.abs, body]} />
     </View>
   );
 }

@@ -71,7 +71,7 @@ function Choice({
 }
 
 // A solid answer box (D19). Picked: a blue edge and a check, so it's never color alone.
-function SolidChoice({
+export function SolidChoice({
   style,
   children,
   ...rest

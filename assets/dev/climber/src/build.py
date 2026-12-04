@@ -1,7 +1,10 @@
 """Draws the onboarding climber's body parts (original art) and writes one SVG per part + scheme.
 
-Usage: python assets/dev/climber/src/build.py <out-dir>
+Usage: python assets/dev/climber/src/build.py <out-dir> [man|woman]
 Then:  node assets/dev/climber/src/render.js <out-dir> assets/dev/climber   (SVG -> 4x PNG)
+The woman (D37) shares every part with the man except the head (smooth hair and a high
+ponytail) and the top (a racerback tank). Render her into assets/dev/climber/woman; the app
+only loads the parts that differ from there.
 
 Why parts: the climber is a cut-out puppet. Each part is a small image that the app only moves
 and rotates, which is cheaper every frame than redrawing paths, on web and native.
@@ -182,6 +185,44 @@ def shoe(p):
             + pen(p, "M9 8 C11 8.8 13 9 15.2 8.6 M8.8 11.2 C11.2 11.8 13.8 11.8 16.4 11.2", 1.3, p["on_shirt"]))
 
 
+def head_woman(p):
+    # 44 x 44, centre (22,22). From behind: smooth hair pulled up into a high ponytail with a
+    # blue tie, the tail falling down the back of the head. Same pen strokes as the curls, but
+    # long and combed instead of looping.
+    ears = "".join(outlined(p, f"M{x} 23 C{x + s * 3.2} 21.8 {x + s * 3.8} 28.6 {x + s * .6} 28.6 Z", p["skin"], 1.5)
+                   for x, s in ((12.6, -1), (31.4, 1)))
+    nape = outlined(p, "M15.4 24 C15.8 31 18.2 34.8 22 35 C25.8 34.8 28.2 31 28.6 24 Z", p["skin"], 1.6)
+    cap = ("M10.6 21.8 C10 14.4 14.8 8.6 22 8.4 C29.2 8.6 34 14.4 33.4 21.8 "
+           "C33 26.6 31 29.6 28.4 31 C24.4 32.4 19.6 32.4 15.6 31 C13 29.6 11 26.6 10.6 21.8 Z")
+    # The tail: from the tie, a soft S down past the nape. Thick at the top, a point at the end.
+    tail = ("M19.2 14.8 C16.8 19.4 16.8 24.8 18.6 29.6 C19.8 33.4 20.4 37.4 20.6 42.4 "
+            "C23.4 39.4 26 35.4 26.8 30.6 C27.6 25.4 27.2 19.6 24.8 14.8 Z")
+    combed = ("M13.2 22.4 C13.6 17.4 16.4 14.2 19.6 13.2 M30.8 22.4 C30.4 17.4 27.6 14.2 24.4 13.2 "
+              "M15.6 27.4 C15.4 23.4 16 20 17.4 17.4 M28.4 27.4 C28.6 23.4 28 20 26.6 17.4")
+    strands = "M21.6 19 C20.8 25 21.6 31 21.8 38.6 M24 19.4 C24.6 24.4 24.2 29.4 23.2 34"
+    tie = outlined(p, "M18.4 13.6 C20.2 11.6 23.8 11.6 25.6 13.6 C25.8 15.2 25.4 16.6 24.6 17.6 C22.8 18.4 21.2 18.4 19.4 17.6 C18.6 16.6 18.2 15.2 18.4 13.6 Z", p["shirt"], 1.4)
+    # The tail gets a light edge inside its ink one, so it reads against the dark hair too.
+    tail_drawn = (f'<path d="{tail}" fill="{p["hair"]}" stroke="{p["line"]}" stroke-width="3.6" stroke-linejoin="round"/>'
+                  f'<path d="{tail}" fill="{p["hair"]}" stroke="{p["curl"]}" stroke-width="1.1" stroke-linejoin="round"/>')
+    return (ears + nape + outlined(p, cap, p["hair"], 2) + pen(p, combed, 1, p["curl"])
+            + tail_drawn + pen(p, strands, 1, p["curl"]) + tie)
+
+
+# The woman's top: a racerback tank. The straps run in from the neck and meet in a narrow panel
+# between the shoulder blades, so more of the back shows than on the man's tank.
+TANK_WOMAN = ("M27 13.4 C27.6 17.6 28.4 21.4 29.4 25.2 C27.6 28.6 24 31.4 19.6 33.4 "
+              "C19.9 37 20 39.6 19.9 42 C19.9 45.6 19.7 48.6 19.4 51.6 "
+              "C23.4 53.4 28 53.9 32 53.8 C36.2 53.9 40.8 53.2 44.6 51.5 C44.3 48.6 44.1 45.6 44.1 42 "
+              "C44 39.6 44.1 37 44.4 33.4 C40 31.4 36.4 28.6 34.6 25.2 C35.6 21.4 36.4 17.6 37 13.4 "
+              "C34.6 15.4 29.4 15.4 27 13.4 Z")
+
+
+def tank_woman(p):
+    return (outlined(p, TANK_WOMAN, p["shirt"])
+            + pen(p, "M32 28.4 C31.5 33.4 32.5 38.4 31.9 44.4", 1.3, p["on_shirt"])
+            + pen(p, "M23.6 48.8 C25.2 49.6 26.8 50 28.6 50.2", 1, p["on_shirt"]))
+
+
 solids = {
     "back-ink": (64, 72, lambda p: ink(p, BACK)),
     "back-fill": (64, 72, back_fill),
@@ -195,6 +236,9 @@ solids = {
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    if len(sys.argv) > 2 and sys.argv[2] == "woman":
+        solids["head"] = (44, 44, head_woman)
+        solids["tank"] = (64, 72, tank_woman)
     for scheme, p in SCHEMES.items():
         os.makedirs(os.path.join(out, scheme), exist_ok=True)
         files = {name: (w, h, draw(p)) for name, (w, h, draw) in solids.items()}

@@ -8,6 +8,8 @@ import { formatApeIndex, formatLength, type Units } from '@/dev/demo/format';
 import { borderWidth, radii, shadow, sketch, spacing, withAlpha } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
+import { useFigure } from '../../DemoContext';
+
 import { SpanFigure, spanScale, spanZoom } from '../SpanFigure';
 import { FIGURE_HEIGHT, SHOULDER_Y, SOLE } from '../stand';
 import { clamp, CM_PER_INCH, lengthStep, type Range } from './drag';
@@ -24,6 +26,10 @@ const CLOSEUP = {
     h: 157,
     light: require('../../../../../assets/dev/climber/light/closeup-stand.png'),
     dark: require('../../../../../assets/dev/climber/dark/closeup-stand.png'),
+    woman: {
+      light: require('../../../../../assets/dev/climber/woman/light/closeup-stand.png'),
+      dark: require('../../../../../assets/dev/climber/woman/dark/closeup-stand.png'),
+    },
   },
 } as const;
 
@@ -63,7 +69,9 @@ function Closeup({
   top: number;
 }) {
   const { scheme } = useTheme();
-  const { w, h, [scheme]: source } = CLOSEUP[art];
+  const figure = useFigure();
+  const { w, h, [scheme]: man, woman } = CLOSEUP[art];
+  const source = figure === 'woman' ? woman[scheme] : man;
   return (
     <Image
       source={source}

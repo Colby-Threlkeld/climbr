@@ -8,6 +8,7 @@ import {
   SHIN,
   STEP,
   THIGH,
+  TORSO,
   UPPER_ARM,
   type Pose,
 } from '../pose';
@@ -72,13 +73,27 @@ describe('climb pose', () => {
     }
   });
 
-  it('never stretches a limb absurdly mid-move', () => {
+  // Measured from the shoulder and hip each limb hangs from, against its own bones (D38: the
+  // old bound was STEP-based, which stopped meaning anything when the holds moved closer).
+  it('never stretches a limb past its bones mid-move', () => {
+    const arm = UPPER_ARM + FOREARM;
+    const leg = THIGH + SHIN;
     for (let f = 0; f <= 1; f += 0.05) {
       const pose = climberPose(2 + f, 0, 10);
-      expect(dist(pose.neck, pose.lHand)).toBeLessThan(STEP * 1.1);
-      expect(dist(pose.neck, pose.rHand)).toBeLessThan(STEP * 1.1);
-      expect(dist(pose.pelvis, pose.lFoot)).toBeLessThan(STEP * 1.1);
-      expect(dist(pose.pelvis, pose.rFoot)).toBeLessThan(STEP * 1.1);
+      expect(dist(pose.lShoulder, pose.lHand)).toBeLessThan(arm);
+      expect(dist(pose.rShoulder, pose.rHand)).toBeLessThan(arm);
+      expect(dist(pose.lHip, pose.lFoot)).toBeLessThan(leg);
+      expect(dist(pose.rHip, pose.rFoot)).toBeLessThan(leg);
+    }
+  });
+
+  // The low hand rests at the belly or higher, never down by the hips (D38: hands that hung at
+  // hip height folded the arms out like a spider's).
+  it('keeps a resting low hand well above the hips', () => {
+    for (let k = 1; k < 9; k++) {
+      const pose = climberPose(k, 0, 10);
+      const low = Math.min(pose.lHand.y, pose.rHand.y);
+      expect(low).toBeGreaterThan(pose.pelvis.y + TORSO / 3);
     }
   });
 

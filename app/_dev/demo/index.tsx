@@ -4,6 +4,11 @@ import { Button, ListRow, ListSection, Text } from '@/components/ui';
 import { useCrew } from '@/dev/demo/crew/CrewContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { useDemo } from '@/dev/demo/DemoContext';
+import { climbSteps } from '@/dev/demo/climb/questions';
+
+// Worked out, so adding a question never leaves these pointing at the wrong screen.
+const stepOf = (key: string) => climbSteps.findIndex((s) => s.key === key);
+const CLIMB_STEP = climbSteps.length;
 
 // Demo hub: start the full journey from Welcome, or jump straight to any screen.
 const sections: { title: string; note: string; screens: { label: string; href: Href }[] }[] = [
@@ -24,9 +29,9 @@ const sections: { title: string; note: string; screens: { label: string; href: H
     note: 'The questions, then a climb past your answers, then your report',
     screens: [
       { label: 'From the first question', href: '/_dev/demo/onboarding' },
-      { label: 'Jump to: hardest grade', href: '/_dev/demo/onboarding?step=5' },
-      { label: 'Jump to: the climb', href: '/_dev/demo/onboarding?step=15' },
-      { label: 'Report', href: '/_dev/demo/onboarding?step=16' },
+      { label: 'Jump to: hardest grade', href: `/_dev/demo/onboarding?step=${stepOf('grade')}` },
+      { label: 'Jump to: the climb', href: `/_dev/demo/onboarding?step=${CLIMB_STEP}` },
+      { label: 'Report', href: `/_dev/demo/onboarding?step=${CLIMB_STEP + 1}` },
     ],
   },
   {

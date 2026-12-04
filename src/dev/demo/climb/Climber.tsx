@@ -8,6 +8,8 @@ import Animated, {
 
 import { useTheme } from '@/theme/useTheme';
 
+import { useFigure, type Figure } from '../DemoContext';
+
 import { fallPose } from './fall';
 import { climberPose, FOREARM, SHIN, THIGH, TORSO, UPPER_ARM, type Joint, type Pose } from './pose';
 
@@ -55,6 +57,18 @@ const art = {
   },
 } satisfies Record<'light' | 'dark', Record<string, ImageSourcePropType>>;
 
+// The woman (D37) shares every part but her head (a ponytail) and her top (a racerback tank).
+const woman = {
+  light: {
+    head: require('../../../../assets/dev/climber/woman/light/head.png'),
+    tank: require('../../../../assets/dev/climber/woman/light/tank.png'),
+  },
+  dark: {
+    head: require('../../../../assets/dev/climber/woman/dark/head.png'),
+    tank: require('../../../../assets/dev/climber/woman/dark/tank.png'),
+  },
+} satisfies Record<'light' | 'dark', Record<string, ImageSourcePropType>>;
+
 // Image sizes in px. These mirror build.py.
 const BONE_PAD = 14; // drawn past each joint, for the rounded ends
 const BONE_H = 36;
@@ -66,6 +80,7 @@ const SHOE_ROLL = 0.35; // how much the shoe follows the shin: the ankle takes u
 
 // `reach`: hands point along the forearm (standing figures) instead of always up (hanging).
 type Rig = { pose: SharedValue<Pose>; anchor: number; reach?: boolean };
+// `kind`: which drawing. Defaults to the one the climber picked in onboarding.
 
 // Memoized: its props are shared values that never change, so React draws it once.
 export const Climber = memo(function Climber({
@@ -75,6 +90,7 @@ export const Climber = memo(function Climber({
   fall,
   top,
   anchor,
+  kind,
 }: {
   progress: SharedValue<number>;
   match: SharedValue<number>;
@@ -82,20 +98,27 @@ export const Climber = memo(function Climber({
   fall?: { slip: SharedValue<number>; clock: SharedValue<number> }; // finale only (Finale.tsx)
   top: number;
   anchor: number;
+  kind?: Figure;
 }) {
   // Solved once per frame on the UI thread; every part reads the same pose.
   const pose = useDerivedValue(() => {
     const p = climberPose(progress.get(), match.get(), top, breath.get());
     return fall ? fallPose(p, fall.slip.get(), fall.clock.get()) : p;
   });
-  return <ClimberArt pose={pose} anchor={anchor} />;
+  return <ClimberArt pose={pose} anchor={anchor} kind={kind} />;
 });
 
 // The puppet itself, in whatever pose it's given. Also used for the standing figures in the
 // height and wingspan questions (answers/Body.tsx).
-export const ClimberArt = memo(function ClimberArt({ pose, anchor, reach }: Rig) {
+export const ClimberArt = memo(function ClimberArt({
+  pose,
+  anchor,
+  reach,
+  kind,
+}: Rig & { kind?: Figure }) {
   const { scheme } = useTheme();
-  const a = art[scheme];
+  const picked = useFigure();
+  const a = (kind ?? picked) === 'woman' ? { ...art[scheme], ...woman[scheme] } : art[scheme];
   const rig = { pose, anchor, reach };
 
   // Back to front. A climber faces the wall, so hands and feet are furthest from us and the

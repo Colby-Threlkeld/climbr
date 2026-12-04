@@ -6,11 +6,18 @@ import type { Units } from './format';
 
 // In-memory profile for the demo: what onboarding fills in and Profile shows. Never persisted,
 // never logged (rule 7 applies to mock body data too, so habits form early).
+// The climber drawing that stands for you (D37). Asked first in onboarding: man, woman or other;
+// "other" then lets you pick either drawing. Only used to draw the climber, never for coaching.
+export type Gender = 'man' | 'woman' | 'other';
+export type Figure = 'man' | 'woman';
+
 export type Limiter = 'grip' | 'reading' | 'feet' | 'nerves' | 'power' | 'unsure';
 
 export type DemoProfile = {
   name: string; // profiles.display_name in the real app; no step asks for it yet
   email: string;
+  gender: Gender | null;
+  figure: Figure;
   birthYear: number | null;
   birthMonth: number | null;
   heightCm: number;
@@ -41,6 +48,8 @@ const SAMPLE_WINGSPAN_CM = 180;
 export const defaultProfile: DemoProfile = {
   name: 'Sam',
   email: '',
+  gender: 'man',
+  figure: 'man',
   birthYear: null,
   birthMonth: null,
   heightCm: SAMPLE_HEIGHT_CM,
@@ -101,6 +110,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     [profile, update],
   );
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
+}
+
+// The drawing to use for "you". Works outside the demo provider too (falls back to the man).
+export function useFigure(): Figure {
+  return useContext(DemoContext)?.profile.figure ?? 'man';
 }
 
 export function useDemo() {

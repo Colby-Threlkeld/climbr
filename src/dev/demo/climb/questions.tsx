@@ -21,6 +21,7 @@ import {
   ShoeShelf,
 } from './answers/Choices';
 import { GradeCards } from './answers/GradeCards';
+import { FigurePick } from './answers/FigurePick';
 import { WeekDays } from './answers/WeekDays';
 import { Insight } from './Insight';
 
@@ -186,6 +187,27 @@ const scenarioSteps: ClimbStep[] = SCENARIOS.map((q, i) => ({
 // the rest matters, level, style, goals, and the legal part last.
 // Every question is answered in its own way, so each one feels new. The pictures are in answers/.
 export const climbSteps: ClimbStep[] = [
+  {
+    // First (D37): which climber stands for you, so the one climbing your answers is you.
+    key: 'figure',
+    title: 'Which best describes you?',
+    help: 'We only use this to draw your climber. It never changes your beta or coaching.',
+    body: (ctx) => (
+      <FigurePick
+        gender={ctx.profile.gender}
+        figure={ctx.profile.figure}
+        onPick={(gender, figure) => {
+          if (figure) {
+            ctx.update({ gender, figure });
+            ctx.pickThenNext();
+          } else ctx.update({ gender });
+        }}
+      />
+    ),
+    go: (ctx) => goIf(ctx, ctx.touched && ctx.profile.gender !== null),
+    tag: (p) => (p.gender ? 'That’s you' : null),
+    blank: { gender: null },
+  },
   {
     key: 'height',
     title: 'How tall are you?',

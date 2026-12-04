@@ -55,6 +55,7 @@ import { useTheme } from '@/theme/useTheme';
 
 const CLIMB = climbSteps.length; // the climb past your answers
 const REPORT = CLIMB + 1;
+const HEIGHT_STEP = climbSteps.findIndex((s) => s.key === 'height');
 const CLIMB_TITLE = 'Built from your answers';
 // One move per question (D18's first idea, back in Dec 2026): each answer sends the climber one
 // hold up the wall, so the wall rewards every answer instead of all at the end.
@@ -83,7 +84,10 @@ const CATCH = 0.1; // a hand "catches" a hold when it's 90% of the way there
 export default function Onboarding() {
   const params = useLocalSearchParams<{ step?: string; edit?: string }>();
   const editing = params.edit === 'body';
-  const first = Math.min(Math.max(Math.floor(Number(params.step)) || 0, 0), REPORT);
+  // Editing starts at height (step 0 is which climber you are, D37).
+  const first = editing
+    ? HEIGHT_STEP
+    : Math.min(Math.max(Math.floor(Number(params.step)) || 0, 0), REPORT);
   const { profile, update, age } = useDemo();
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -220,7 +224,7 @@ export default function Onboarding() {
     if (interlude.current) {
       interlude.current = false;
       setWallOpen(true);
-      haptics.tap();
+      haptics.success(); // your answer locked in (D35); the grab follows as the hand lands
       pop.set(withSpring(1, POP));
       progress.set(
         withDelay(
@@ -270,6 +274,8 @@ export default function Onboarding() {
 
   useEffect(() => {
     if (!topped || !climbing) return;
+    // The top-out: the strongest buzz (D35), as the second hand lands and the chalk puffs.
+    const felt = setTimeout(haptics.summit, reduced ? 0 : motion.wallMove * 0.6);
     if (!reduced) {
       match.set(withTiming(1, { duration: motion.wallMove, easing: EASE_IN_OUT }));
       // Chalk puff as the second hand lands. Only with motion on: it's pure delight.
@@ -281,13 +287,17 @@ export default function Onboarding() {
       );
     }
     const timer = setTimeout(() => go(CLIMB, REPORT), motion.wallMove + motion.wallHold);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(felt);
+    };
   }, [topped, climbing, reduced, match, burst, go]);
 
-  // As each hand catches its hold: chalk it, pin the answer, and tap once.
+  // As each hand catches its hold: chalk it, pin the answer, and a solid thud in your hand
+  // (D35), so every answer is felt as the climber grabs it.
   const caught = useCallback((hold: number) => {
     setReached(hold);
-    haptics.tap();
+    haptics.heavy();
   }, []);
   useAnimatedReaction(
     () => Math.floor(progress.get() + CATCH),
@@ -365,7 +375,7 @@ export default function Onboarding() {
 
   const back = () => {
     if (leaving.current) return;
-    if (step > 0) {
+    if (step > (editing ? HEIGHT_STEP : 0)) {
       if (step === REPORT) lowerReport();
       go(step, step >= CLIMB ? CLIMB - 1 : step - 1);
     } else if (router.canGoBack()) router.back();

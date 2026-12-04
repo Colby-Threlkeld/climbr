@@ -7,10 +7,13 @@
 // These are illustration measurements (like beta coordinates), not layout sizes, so they live
 // here and not in tokens.ts.
 
-export const STEP = 88; // vertical gap between route holds
-export const HOLD_X = 32; // route holds zig-zag this far either side of the centre line
+// Vertical gap between route holds. 64, not 88 (D38): with arms 60 long, holds 88 apart put the
+// low hand down by the hips, so the arm folded out sideways and the climber looked like a
+// spider. Now the low hand rests around the belly and the high hand just over the head.
+export const STEP = 64;
+export const HOLD_X = 26; // route holds zig-zag this far either side (was 32: closer = elbows in)
 export const FOOT_X = 18; // narrow stance, feet under the hips (Dec 2026: wide read as a spider)
-export const HIP_BELOW = 84; // pelvis under the top hand at rest: low enough to hang on straight arms
+export const HIP_BELOW = 80; // pelvis under the top hand at rest: the high arm only slightly bent
 export const LEG = 63; // hip-to-foot height at rest: standing tall on soft knees, not squatting
 
 // Bone lengths. They match the artwork in assets/dev/climber, so change both together.
@@ -185,7 +188,7 @@ export function climberPose(p: number, match: number, top: number, breath = 0): 
   }
 
   const rise = lift * STEP - DIP * bump(f, 0, 0.3) + BREATH * breath;
-  const bodyX = lerp(lerp(gripNow, gripNext, lift) * 0.35, 0, match);
+  const bodyX = lerp(lerp(gripNow, gripNext, lift) * 0.3, 0, match);
   const pelvis = { x: bodyX - side * SWAY * swing, y: holdY(i) - HIP_BELOW + rise };
 
   // The spine leans from the hips toward the reach; shoulders and hips turn with it.
