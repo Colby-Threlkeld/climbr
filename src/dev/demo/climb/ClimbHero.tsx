@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -29,6 +29,7 @@ import {
   type,
   withAlpha,
 } from '@/theme/tokens';
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/useTheme';
 
 import { clamp } from './answers/drag';
@@ -89,6 +90,9 @@ export function ClimbHero() {
   const pullBack = useSharedValue(end);
   const burst = useSharedValue(0);
   const breath = useSharedValue(0); // always still here: Climber needs one
+  // The top-out is felt (D35): the biggest buzz in the app, as both hands land on the finish
+  // and the chalk puffs. A timer on the same clock as the animation, cancelled with it.
+  const summit = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const play = useCallback(
     (replay: boolean) => {
@@ -121,6 +125,8 @@ export function ClimbHero() {
       run(zoom, CUE.zoom, 1, EASE_IN_OUT);
       run(progress, CUE.climb, TOP, STEADY);
       run(pullBack, CUE.pullBack, 1, EASE_IN_OUT);
+      if (summit.current) clearTimeout(summit.current);
+      summit.current = setTimeout(haptics.summit, lead + CUE.chalk[0]);
       burst.set(0);
       burst.set(
         withDelay(lead + CUE.chalk[0], withTiming(1, { duration: CUE.chalk[1], easing: EASE_OUT })),
@@ -132,7 +138,10 @@ export function ClimbHero() {
   useEffect(() => {
     if (reduced) return;
     play(false);
-    return () => [scan, zoom, progress, match, pullBack, burst].forEach((v) => cancelAnimation(v));
+    return () => {
+      if (summit.current) clearTimeout(summit.current);
+      [scan, zoom, progress, match, pullBack, burst].forEach((v) => cancelAnimation(v));
+    };
   }, [reduced, play, scan, zoom, progress, match, pullBack, burst]);
 
   useAnimatedReaction(

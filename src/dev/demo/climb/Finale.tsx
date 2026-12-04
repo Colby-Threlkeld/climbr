@@ -140,7 +140,7 @@ export function FinaleProvider({ children }: { children: ReactNode }) {
             }),
           ),
         );
-        timer.current = setTimeout(haptics.tap, letGo); // felt as the hands let go
+        timer.current = setTimeout(haptics.heavy, letGo); // felt as the hands let go (D35)
       }),
     );
   }, [scene, cover, slip, clock, puff, done]);
