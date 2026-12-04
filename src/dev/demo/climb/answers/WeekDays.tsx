@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -59,10 +59,23 @@ export function WeekDays({
   const [height, setHeight] = useState(0);
 
   // Painting: the first day you drag over decides whether the drag adds or removes days.
+  // `latest` follows `value` in an effect (refs can't be written while rendering), and `set`
+  // updates it straight away so a fast drag never works from a stale list.
   const latest = useRef(value);
-  latest.current = value;
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
   const paint = useRef<{ on: boolean; last: number } | null>(null);
-  const quietUntil = useRef(0);
+  // True for a moment after a drag, so its release doesn't also land as a tap. A timer instead
+  // of Date.now(): React's compiler treats the clock as impure in anything render can reach.
+  const quiet = useRef(false);
+  const quietTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (quietTimer.current) clearTimeout(quietTimer.current);
+    },
+    [],
+  );
 
   const set = (i: number, on: boolean) => {
     const now = latest.current;
@@ -91,7 +104,11 @@ export function WeekDays({
   };
   const endPaint = () => {
     paint.current = null;
-    quietUntil.current = Date.now() + QUIET_MS;
+    quiet.current = true;
+    if (quietTimer.current) clearTimeout(quietTimer.current);
+    quietTimer.current = setTimeout(() => {
+      quiet.current = false;
+    }, QUIET_MS);
   };
 
   const pan = usePanGesture({
@@ -133,7 +150,7 @@ export function WeekDays({
                 aria-checked={on}
                 accessibilityLabel={`${d.name}: ${on ? 'climb' : 'rest'}`}
                 onPress={() => {
-                  if (Date.now() < quietUntil.current) return;
+                  if (quiet.current) return;
                   set(i, !on);
                 }}
                 style={[
@@ -198,6 +215,10 @@ export function WeekDays({
   );
 }
 
+const DAY_MAX = 64; // a day row stops growing on tall screens
+const PILL_MIN = 84; // the zone label keeps its width as the text changes
+const CELL = 10; // the mini week under the zone label
+
 const styles = StyleSheet.create({
   page: { flex: 1, gap: spacing.lg, paddingTop: spacing.xs },
   week: { flex: 1, gap: spacing.xs },
@@ -205,7 +226,7 @@ const styles = StyleSheet.create({
   day: {
     flex: 1,
     minHeight: touch.min,
-    maxHeight: 64,
+    maxHeight: DAY_MAX,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -220,7 +241,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xxs,
-    minWidth: 84,
+    minWidth: PILL_MIN,
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs + 2,
@@ -229,6 +250,6 @@ const styles = StyleSheet.create({
   pillText: { fontWeight: '700' },
   load: { gap: spacing.xs },
   loadHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  cells: { flexDirection: 'row', gap: 4 },
-  cell: { flex: 1, height: 10, borderRadius: radii.full },
+  cells: { flexDirection: 'row', gap: spacing.xxs },
+  cell: { flex: 1, height: CELL, borderRadius: radii.full },
 });

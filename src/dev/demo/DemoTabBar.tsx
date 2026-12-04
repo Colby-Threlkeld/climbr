@@ -49,12 +49,11 @@ export function DemoTabBar({ state, descriptors, navigateToTab }: BottomTabBarPr
     transform: [{ translateY: panLeft(clock.get()) * height }],
   }));
 
-  // The tab a tap is heading to, until it opens.
-  const [pending, setPending] = useState<number | null>(null);
+  // The tab a tap is heading to, until it opens. It remembers which tab was open when tapped,
+  // so it lapses by itself once the tab changes (no effect resetting state, which renders twice).
+  const [tapped, setTapped] = useState<{ to: number; from: number } | null>(null);
+  const pending = tapped && tapped.from === state.index ? tapped.to : null;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    setPending(null);
-  }, [state.index]);
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
@@ -103,7 +102,7 @@ export function DemoTabBar({ state, descriptors, navigateToTab }: BottomTabBarPr
               if (!lens.tapAllowed()) return;
               haptics.selection();
               if (state.index === index) return;
-              setPending(index);
+              setTapped({ to: index, from: state.index });
               if (timer.current) clearTimeout(timer.current);
               timer.current = setTimeout(() => navigateToTab(route.key), OPEN_AFTER_MS);
             };

@@ -95,8 +95,14 @@ export default function Onboarding() {
   const reduced = useReducedMotion();
 
   // `panes` are the mounted screens: this one, and any still leaving. They're one state, so a
-  // move changes both or neither (see `go`).
-  const [{ step, panes }, setView] = useState({ step: first, panes: [Math.min(first, CLIMB)] });
+  // move changes both or neither (see `go`). `interlude`: this move plays on the pop-up wall.
+  // It lives in state rather than a ref because `next` reaches render through the step context,
+  // and React's compiler forbids touching refs there.
+  const [{ step, panes, interlude }, setView] = useState({
+    step: first,
+    panes: [Math.min(first, CLIMB)],
+    interlude: false,
+  });
   const track = Math.min(step, CLIMB); // the report isn't on the track: it rises over the climb
   const pos = useSharedValue(track);
   // Questions they've used or answered. Saved answers count when editing, or before a ?step=.
@@ -109,6 +115,9 @@ export default function Onboarding() {
   );
   // A single-choice pick waiting to move on (see pickThenNext).
   const [pending, setPending] = useState<number | null>(null);
+  // The wall that pops up over the questions for one move. `next` opens it, in the same update
+  // as the step, so the step effect only has to animate it.
+  const [wallOpen, setWallOpen] = useState(false);
 
   // Every question from here on starts unanswered: the demo's sample profile would otherwise
   // show answers as already picked. Editing from Profile keeps everything.
@@ -119,13 +128,13 @@ export default function Onboarding() {
 
   // `from` guards against double taps: a second tap on a screen that's already leaving does
   // nothing.
-  const go = useCallback((from: number, to: number) => {
+  const go = useCallback((from: number, to: number, interlude = false) => {
     Keyboard.dismiss();
     setPending(null);
     const pane = Math.min(to, CLIMB);
     setView((v) =>
       v.step === from
-        ? { step: to, panes: v.panes.includes(pane) ? v.panes : [...v.panes, pane] }
+        ? { step: to, panes: v.panes.includes(pane) ? v.panes : [...v.panes, pane], interlude }
         : v,
     );
   }, []);
@@ -154,7 +163,6 @@ export default function Onboarding() {
     );
   }, [step]);
 
-  const interlude = useRef(false); // set by `next`, so the step effect knows to play a move
   const next = useCallback(
     (from: number) => {
       const { key } = climbSteps[from];
@@ -164,8 +172,9 @@ export default function Onboarding() {
       }
       markTouched(key);
       // The wall opens for one move, except into the climb itself, which has the wall already.
-      if (!reduced && from + 1 < CLIMB) interlude.current = true;
-      go(from, from + 1);
+      const interlude = !reduced && from + 1 < CLIMB;
+      if (interlude) setWallOpen(true);
+      go(from, from + 1, interlude);
     },
     [editing, go, markTouched, reduced],
   );
@@ -193,8 +202,7 @@ export default function Onboarding() {
   const [topped, setTopped] = useState(false);
   const climbing = step === CLIMB;
 
-  // The wall that opens over the questions for one move.
-  const [wallOpen, setWallOpen] = useState(false);
+  // The wall that opens over the questions for one move (`wallOpen` is up top: `next` opens it).
   const pop = useSharedValue(0); // 0 = gone, 1 = full screen
   const wallStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, pop.get() * 2),
@@ -221,9 +229,7 @@ export default function Onboarding() {
     if (step >= CLIMB) return;
     match.set(0);
     burst.set(0);
-    if (interlude.current) {
-      interlude.current = false;
-      setWallOpen(true);
+    if (interlude) {
       haptics.success(); // your answer locked in (D35); the grab follows as the hand lands
       pop.set(withSpring(1, POP));
       progress.set(
@@ -242,7 +248,7 @@ export default function Onboarding() {
       setTopped(false);
     }, 0);
     return () => clearTimeout(timer);
-  }, [step, progress, match, burst, pop, closeWallLater]);
+  }, [step, interlude, progress, match, burst, pop, closeWallLater]);
 
   // The climb: the last move, to the finish jug, then the top-out and the report.
   useEffect(() => {
@@ -717,9 +723,11 @@ function ProgressBar({ value }: { value: number }) {
   );
 }
 
+const AURORA = 460; // how far the sky glow reaches down from the top
+
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  aurora: { position: 'absolute', left: 0, right: 0, top: 0, height: 460 },
+  aurora: { position: 'absolute', left: 0, right: 0, top: 0, height: AURORA },
   fill: { flex: 1 },
   column: { width: '100%', maxWidth: layout.maxContent, alignSelf: 'center' },
   header: {
