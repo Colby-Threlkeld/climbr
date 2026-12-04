@@ -16,15 +16,13 @@ import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { ClimbsTile, HardestTile } from '@/dev/demo/HomeTiles';
 import { sampleToday } from '@/dev/demo/format';
-import { RouteMap } from '@/dev/demo/HomeHero';
 import { StreakCard } from '@/dev/demo/StreakCard';
 import { weekOf } from '@/dev/demo/week';
 import { radii, spacing, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 // Home tab (screen 15), alpine sky (D33): a greeting, the weekly streak card (back by request,
-// Dec 3: it shows the actual days, which the ring hero didn't), where you stand (hardest grade and this week's climbs), your
-// route from flash grade to goal, the review waiting for you, and the two cameras.
+// Dec 3: it shows the actual days, which the ring hero didn't), where you stand (hardest grade and this week's climbs), the review waiting for you, and the two cameras.
 // History now lives on Profile, with the rest of "you" (Dec 2026).
 export default function Home() {
   const [state, setState] = useAiState('ready');
@@ -59,14 +57,6 @@ export default function Home() {
             {profile.grade ? <HardestTile grade={profile.grade} /> : null}
             <ClimbsTile week={week} />
           </View>
-
-          {profile.grade ? (
-            <RouteMap
-              flash={profile.flashGrade}
-              hardest={profile.grade}
-              target={profile.targetGrade}
-            />
-          ) : null}
 
           {/* The review that's waiting, as text: the moments ARE the news, not a photo of them. */}
           <Card style={styles.review}>

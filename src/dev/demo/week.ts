@@ -39,6 +39,18 @@ export function weekOf(today: Date, log: Session[]): Week {
   return { days, sessions: days.filter((d) => d.climbed).length, climbs };
 }
 
+// The last `count` weeks, oldest first, ending with the week around `today` (Profile's calendar).
+export function weeksOf(today: Date, log: Session[], count: number): Week[] {
+  return Array.from({ length: count }, (_, i) => {
+    const back = count - 1 - i;
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back * 7);
+    const week = weekOf(day, log);
+    // Only the current week has a today and a future.
+    if (back > 0) week.days = week.days.map((d) => ({ ...d, isToday: false, isFuture: false }));
+    return week;
+  });
+}
+
 // Never mentions missed days: rest is part of training.
 export function goalText(sessions: number, goal: number): string {
   if (sessions < goal) return `${sessions} of ${goal} sessions`;

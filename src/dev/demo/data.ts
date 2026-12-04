@@ -308,6 +308,12 @@ export const sessionLog: Session[] = [
   { date: daysAgo(4), climbs: 5 },
   { date: daysAgo(2), climbs: 7 },
 ];
+// Four weeks of visits for Profile's calendar (D34): mostly the planned days (Tue, Thu, Sat),
+// one swapped day and one missed, like a real month. Ends with this week's sessionLog.
+export const monthLog: Session[] = [
+  ...[24, 22, 20, 17, 15, 13, 10, 7].map((n) => ({ date: daysAgo(n), climbs: 6 })),
+  ...sessionLog,
+];
 export const weeklyGoal = 3;
 // Weeks in a row (before this one) where the weekly goal was met. A weekly streak, never a
 // daily one: rest days are part of training (D22), so a day off can't break it.

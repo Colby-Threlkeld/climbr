@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { Card, Icon, Text, type Grade } from '@/components/ui';
 import { radii, spacing } from '@/theme/tokens';
@@ -110,85 +109,84 @@ export function ClimbsTile({ week }: { week: Week }) {
   );
 }
 
-// Profile's climbing week, beside the grade card: how many days, and which ones. The days fill
-// the tile, so it never sits half empty next to the taller card.
+// Profile's climbing days, beside the grade card (D34, replaces the ring of D24): the last four
+// weeks as a calendar heatmap, the way Strava and GitHub show a habit. Climbed days are solid
+// blue; the days you planned to climb (from onboarding) are outlined, so the plan and what
+// happened sit in one picture. Today has an ink ring. Static: nothing on Profile moves (D21).
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-// The week as a ring (D24): seven equal segments, Monday at the top, going clockwise like a
-// clock. Climbing days glow blue; rest days stay a quiet track, so the ring reads at a glance
-// and never wraps unevenly like a row of dots did. The letters sit evenly around the outside,
-// and the weekly zone (Maintain / Build / High load, from onboarding) sits under it.
-// Static on purpose: nothing on Profile moves by itself (D21).
-export function DaysTile({ days }: { days: readonly number[] }) {
+export function DaysTile({ days, weeks }: { days: readonly number[]; weeks: Week[] }) {
   const { colors } = useTheme();
-  const n = days.length;
-  const zone = weeklyZone(n);
-  const c = RING.size / 2;
-  const seg = 360 / 7;
+  const zone = weeklyZone(days.length);
+  const climbed = weeks.reduce((n, w) => n + w.sessions, 0);
   return (
     <Card
       style={styles.tile}
       accessible
-      aria-label={`Climbs ${n} ${n === 1 ? 'day' : 'days'} a week: ${days
+      aria-label={`Climbed ${climbed} days in the last ${weeks.length} weeks. Plan: ${days
         .map((d) => DAY_NAMES[d])
         .join(', ')}.${zone ? ` ${zone.label}.` : ''}`}
     >
       <Text variant="subhead" color="textSecondary">
         Climbing days
       </Text>
-      <View aria-hidden style={styles.ringBox}>
-        <Svg width={RING.size} height={RING.size}>
-          <Defs>
-            <LinearGradient id="dayOn" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={colors.tint} stopOpacity={0.75} />
-              <Stop offset="1" stopColor={colors.accent} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          {LETTERS.map((_, i) => {
-            const on = days.includes(i);
-            const a0 = i * seg + RING.gap / 2;
-            const a1 = (i + 1) * seg - RING.gap / 2;
-            return (
-              <Path
-                key={i}
-                d={arc(c, c, RING.r, a0, a1)}
-                stroke={on ? 'url(#dayOn)' : colors.surfaceAlt}
-                strokeWidth={RING.stroke}
-                strokeLinecap="round"
-                fill="none"
-              />
-            );
-          })}
-        </Svg>
-        {/* Letters as app text (SVG text falls back to a serif font on the web). */}
-        {LETTERS.map((l, i) => {
-          const on = days.includes(i);
-          const [x, y] = polar(c, c, RING.label, (i + 0.5) * seg);
-          return (
-            <View key={i} style={[styles.letter, { left: x - LETTER / 2, top: y - LETTER / 2 }]}>
+      <View style={styles.daysHead}>
+        <Text variant="title1" dense style={styles.number}>
+          {climbed}
+        </Text>
+        <Text variant="caption" dense color="textSecondary">
+          in {weeks.length} weeks
+        </Text>
+      </View>
+      <View aria-hidden style={styles.grid}>
+        <View style={styles.gridRow}>
+          {LETTERS.map((l, i) => (
+            <View key={i} style={styles.cell}>
               <Text
                 variant="caption"
                 dense
-                style={[styles.bold, { color: on ? colors.tint : colors.textSecondary }]}
+                style={[
+                  styles.bold,
+                  { color: days.includes(i) ? colors.tint : colors.textSecondary },
+                ]}
               >
                 {l}
               </Text>
             </View>
-          );
-        })}
-        <View style={styles.ringCentre}>
-          <Text variant="title1" dense style={styles.number}>
-            {n}
-          </Text>
-          <Text variant="caption" dense color="textSecondary">
-            a week
-          </Text>
+          ))}
         </View>
+        {weeks.map((w, row) => (
+          <View key={row} style={styles.gridRow}>
+            {w.days.map((d, i) => {
+              const planned = days.includes(i);
+              return (
+                <View
+                  key={i}
+                  style={[
+                    styles.cell,
+                    styles.day,
+                    d.climbed
+                      ? { backgroundColor: colors.accent }
+                      : planned
+                        ? { borderWidth: 1.5, borderColor: colors.tint }
+                        : { backgroundColor: colors.surfaceAlt },
+                    d.isFuture && !planned ? styles.future : null,
+                    d.isToday
+                      ? {
+                          boxShadow: `0 0 0 2px ${colors.surface}, 0 0 0 3.5px ${colors.textPrimary}`,
+                        }
+                      : null,
+                  ]}
+                />
+              );
+            })}
+          </View>
+        ))}
       </View>
       {zone ? (
         <View style={[styles.pill, styles.zone, { backgroundColor: colors.surfaceAlt }]}>
           <Icon name={zone.tone === 'warning' ? 'alert-circle' : 'flame'} size="sm" tint />
           <Text variant="footnote" style={styles.pillText}>
-            {zone.label}
+            {days.length}/wk · {zone.label}
           </Text>
         </View>
       ) : null}
@@ -197,20 +195,8 @@ export function DaysTile({ days }: { days: readonly number[] }) {
 }
 
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-// px. The letters sit just outside the ring, so the whole thing fits a half-width tile at 320.
-const LETTER = 16;
-const RING = { size: 140, r: 48, stroke: 13, gap: 7, label: 65 };
-
-// A point on a circle, 0° at the top, clockwise.
-function polar(cx: number, cy: number, r: number, deg: number): [number, number] {
-  const a = ((deg - 90) * Math.PI) / 180;
-  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-}
-function arc(cx: number, cy: number, r: number, from: number, to: number) {
-  const [x0, y0] = polar(cx, cy, r, from);
-  const [x1, y1] = polar(cx, cy, r, to);
-  return `M ${x0} ${y0} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1} ${y1}`;
-}
+// px. 7 cells of 16 + 6 gaps of 4 = 136, which fits a half-width tile on a 320 pt phone.
+const CELL = 16;
 
 const styles = StyleSheet.create({
   tile: { flex: 1, gap: spacing.sm },
@@ -222,22 +208,12 @@ const styles = StyleSheet.create({
   barWell: { flex: 1, alignSelf: 'stretch', justifyContent: 'flex-end' },
   bar: { alignSelf: 'stretch', borderRadius: radii.full },
   bold: { fontWeight: '700' },
-  ringBox: {
-    width: RING.size,
-    height: RING.size,
-    marginVertical: 'auto',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringCentre: { position: 'absolute', alignItems: 'center' },
-  letter: {
-    position: 'absolute',
-    width: LETTER,
-    height: LETTER,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  daysHead: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
+  grid: { gap: 4, alignSelf: 'center', marginVertical: 'auto' },
+  gridRow: { flexDirection: 'row', gap: 4 },
+  cell: { width: CELL, height: CELL, alignItems: 'center', justifyContent: 'center' },
+  day: { borderRadius: 5, borderCurve: 'continuous' },
+  future: { opacity: 0.5 },
   zone: { alignSelf: 'center' },
   standing: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xxs },
   pill: {
