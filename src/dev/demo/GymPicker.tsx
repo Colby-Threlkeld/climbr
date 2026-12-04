@@ -13,25 +13,32 @@ export function GymPicker({
   visible,
   onClose,
   title = 'Where are you climbing?',
+  value,
+  onPick,
 }: {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  // Optional: pick for something else (a post) instead of changing the home gym.
+  value?: string | null;
+  onPick?: (gym: string) => void;
 }) {
   const { profile, update } = useDemo();
+  const current = value === undefined ? profile.gym : value;
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       <View role="radiogroup" aria-label="Gym">
         <ListSection>
-          {firstGyms(gymDirectory, profile.gym).map(({ name, area }) => (
+          {firstGyms(gymDirectory, current).map(({ name, area }) => (
             <ListRow
               key={name}
               label={name}
               detail={area}
               leading={<GymLogo gym={name} size={touch.min} />}
-              choice={{ role: 'radio', on: profile.gym === name }}
+              choice={{ role: 'radio', on: current === name }}
               onPress={() => {
-                update({ gym: name });
+                if (onPick) onPick(name);
+                else update({ gym: name });
                 onClose();
               }}
             />

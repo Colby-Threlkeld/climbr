@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Icon, Material, PressableScale, Text } from '@/components/ui';
+import { Card, Icon, Material, PressableScale, Text } from '@/components/ui';
 import { radii, size, spacing, touch } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -10,7 +10,7 @@ import { formatDay } from '../format';
 import { GymLogo } from '../GymLogo';
 import { WallPhoto } from '../Overlays';
 
-import { ChalkButton } from './ChalkButton';
+import { ChalkButton, CommentButton } from './ChalkButton';
 import { useCrew, useFindClimber } from './CrewContext';
 import { sampleCrops } from './data';
 import { GradeStrip, SessionStats } from './GradeStrip';
@@ -27,18 +27,25 @@ export function PostCard({
   post,
   full = false,
   onGone,
+  onComment,
 }: {
   post: CrewPost;
   full?: boolean;
   onGone?: () => void;
+  // On the post's own page, the comment button focuses the box at the bottom.
+  onComment?: () => void;
 }) {
   const { state, dispatch } = useCrew();
   const { colors } = useTheme();
-  const author = useFindClimber()(post.authorId);
+  const findClimber = useFindClimber();
+  const author = findClimber(post.authorId);
   if (!author) return null;
 
   const open = () => router.push(`/_dev/demo/crew/post/${post.id}`);
-  const comments = visibleComments(state, post).length;
+  const thread = visibleComments(state, post);
+  const comments = thread.length;
+  const latest = thread[thread.length - 1];
+  const latestBy = latest ? findClimber(latest.authorId) : undefined;
   const chalks = post.chalks + (post.chalkedByMe ? 1 : 0);
 
   return (
@@ -123,6 +130,7 @@ export function PostCard({
 
       {post.caption ? <Text>{post.caption}</Text> : null}
 
+      {/* The action bar, as on Instagram: chalk up, then comment. */}
       <View style={[styles.actions, { borderTopColor: colors.hairline }]}>
         <ChalkButton
           count={chalks}
@@ -130,16 +138,37 @@ export function PostCard({
           on={post.chalkedByMe}
           onToggle={() => dispatch({ type: 'toggleChalk', id: post.id })}
         />
-        {full ? null : (
-          <Button
-            label={String(comments)}
-            icon="chatbubble-outline"
-            accessibilityLabel={`Comments on ${post.title} by ${author.name}: ${comments}`}
-            variant="ghost"
-            onPress={open}
-          />
-        )}
+        <CommentButton
+          count={comments}
+          label={`Comment on ${post.title} by ${author.name}, ${comments} so far`}
+          onPress={() =>
+            onComment ? onComment() : router.push(`/_dev/demo/crew/post/${post.id}?comment=1`)
+          }
+        />
       </View>
+
+      {/* In the feed, the latest comment peeks out under the bar, with a link to the rest. */}
+      {!full && latest && latestBy ? (
+        <PressableScale
+          accessibilityRole="link"
+          accessibilityLabel={`${comments} ${comments === 1 ? 'comment' : 'comments'}. Latest from ${latestBy.name}: ${latest.text}`}
+          onPress={open}
+          pressScale={1}
+          style={styles.peek}
+        >
+          <Text variant="subhead" numberOfLines={2}>
+            <Text variant="subhead" style={styles.bold}>
+              {latestBy.name}
+            </Text>{' '}
+            {latest.text}
+          </Text>
+          {comments > 1 ? (
+            <Text variant="subhead" color="textSecondary">
+              View all {comments} comments
+            </Text>
+          ) : null}
+        </PressableScale>
+      ) : null}
     </Card>
   );
 }
@@ -177,6 +206,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.tile,
     marginBottom: -spacing.xs,
   },
+  peek: { gap: 2, marginTop: -spacing.xs, borderRadius: radii.control },
+  bold: { fontWeight: '700' },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',

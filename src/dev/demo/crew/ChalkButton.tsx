@@ -25,7 +25,8 @@ const PUFF = [
   { x: 40, y: -40, d: 8 },
 ] as const;
 
-// "Chalk up" is Crew's like. Giving one puffs out a little chalk. Taking it back doesn't.
+// "Chalk up" is Crew's like: the first button in a post's action bar, like Instagram's heart,
+// with the comment button beside it (D36). Giving one puffs out a little chalk. Taking it back doesn't.
 export function ChalkButton({
   count,
   on,
@@ -77,10 +78,38 @@ export function ChalkButton({
         <GlassLayer tone={on ? 'selected' : 'clear'} />
         <Icon name={on ? 'chalk' : 'chalk-outline'} size="md" tint={on} />
         <Text variant="subhead" style={[styles.numbers, on && styles.bold]}>
-          {count ? `Chalk up · ${count}` : 'Chalk up'}
+          {count ? String(count) : 'Chalk up'}
         </Text>
       </PressableScale>
     </View>
+  );
+}
+
+// The comment button beside Chalk up: the same glass pill, with the count.
+export function CommentButton({
+  count,
+  label,
+  onPress,
+}: {
+  count: number;
+  label: string;
+  onPress: () => void;
+}) {
+  const { scheme } = useTheme();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      glass
+      onPress={onPress}
+      style={[styles.button, { boxShadow: liquid.lift[scheme] }]}
+    >
+      <GlassLayer tone="clear" />
+      <Icon name="chatbubble-outline" size="md" />
+      <Text variant="subhead" style={styles.numbers}>
+        {count ? String(count) : 'Comment'}
+      </Text>
+    </PressableScale>
   );
 }
 
@@ -118,10 +147,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm + 2,
     borderRadius: radii.full,
   },
-  bag: { position: 'absolute', left: spacing.xl, top: spacing.sm }, // the icon's top
+  bag: { position: 'absolute', left: spacing.lg, top: spacing.sm }, // the icon's top
   bit: {
     position: 'absolute',
     left: 0,

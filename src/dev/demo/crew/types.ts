@@ -1,9 +1,22 @@
 import type { Grade } from '@/components/ui';
 
+import type { Figure } from '../DemoContext';
+
 // The demo user's id. Their name, gym and grade come from useDemo(), never a second copy here.
 export const ME = 'me';
 
-export type Climber = { id: string; name: string; gym: string };
+// What anyone can see on a climber's page, like the top of an Instagram profile: the name, the
+// climber drawing they picked (D37), a short line they wrote, and their follow counts. The gym,
+// stats and sessions stay hidden until they approve you (D36).
+export type Climber = {
+  id: string;
+  name: string;
+  gym: string;
+  figure?: Figure;
+  bio?: string;
+  followers?: number;
+  following?: number;
+};
 
 // none → requested (they haven't answered) → following (they approved you)
 export type FollowStatus = 'none' | 'requested' | 'following';

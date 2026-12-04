@@ -23,9 +23,7 @@ export function CrewButton() {
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() =>
-        router.push(waiting ? '/_dev/demo/crew/people?show=requests' : '/_dev/demo/crew/people')
-      }
+      onPress={() => router.push('/_dev/demo/crew/people')}
       glass
       style={[styles.button, { boxShadow: liquid.lift[scheme] }]}
     >

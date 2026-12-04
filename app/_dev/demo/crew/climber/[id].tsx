@@ -1,19 +1,21 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Text } from '@/components/ui';
+import { Card, Icon, PressableScale, Text } from '@/components/ui';
 import { EmptyPanel } from '@/dev/demo/AiStates';
+import { Figure } from '@/dev/demo/climb/Figure';
 import { useCrew, useFindClimber } from '@/dev/demo/crew/CrewContext';
 import { CrewGate, NotAvailable } from '@/dev/demo/crew/CrewGate';
 import { FollowButton } from '@/dev/demo/crew/FollowButton';
-import { InitialsAvatar } from '@/dev/demo/crew/InitialsAvatar';
 import { PostCard } from '@/dev/demo/crew/PostCard';
 import { canViewClimbs, postsBy, statsFor } from '@/dev/demo/crew/state';
 import { ME } from '@/dev/demo/crew/types';
+import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
 import { GymLogo } from '@/dev/demo/GymLogo';
 import { HardestTile } from '@/dev/demo/HomeTiles';
-import { size, spacing } from '@/theme/tokens';
+import { radii, shadow, size, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
 
 export default function ClimberPage() {
   return (
@@ -23,10 +25,15 @@ export default function ClimberPage() {
   );
 }
 
-// Until they approve you, a climber is only a name: no gym, stats or posts.
+// A climber's page (D36), built like the top of an Instagram or Strava profile and like your
+// own Profile tab: their climber drawing, name and line, then the counts and one Follow button.
+// Below that, their sessions. A private climber shows the same header (it's what they chose to
+// make public), then a lock in place of the sessions, as Instagram does.
 function Profile() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useCrew();
+  const { profile } = useDemo();
+  const { colors, scheme } = useTheme();
   const climber = useFindClimber()(id);
   if (!climber) return <NotAvailable />;
 
@@ -34,29 +41,65 @@ function Profile() {
   const allowed = canViewClimbs(state, id);
   const posts = allowed ? postsBy(state, id) : [];
   const stats = statsFor(posts);
+  const requested = state.following[id] === 'requested';
+  const counts = mine
+    ? {
+        sessions: postsBy(state, ME).length,
+        followers: state.followers.length,
+        following: Object.values(state.following).filter((s) => s === 'following').length,
+      }
+    : {
+        sessions: allowed ? posts.length : null,
+        followers: climber.followers ?? 0,
+        following: climber.following ?? 0,
+      };
 
   return (
-    <DemoScreen title={mine ? 'Your climbs' : climber.name}>
-      <View style={styles.row}>
-        <InitialsAvatar name={climber.name} large />
-        <View style={styles.about}>
-          {mine ? <Text variant="title3">{climber.name}</Text> : null}
-          {allowed ? (
-            <View style={styles.gym}>
-              <GymLogo gym={climber.gym} size={size.glyph.lg} />
-              <Text color="textSecondary" style={styles.shrink}>
-                {climber.gym}
-              </Text>
-            </View>
-          ) : null}
-          {mine ? null : <FollowButton climber={climber} />}
+    <DemoScreen title={mine ? 'Your sessions' : ''}>
+      <View style={styles.hero}>
+        <View
+          style={[
+            styles.avatar,
+            { backgroundColor: colors.surface, boxShadow: shadow.card[scheme] },
+          ]}
+        >
+          <Figure height={84} kind={mine ? profile.figure : climber.figure} />
         </View>
+        <Text variant="title1" dense role="heading" aria-level={1} style={styles.center}>
+          {climber.name}
+        </Text>
+        {allowed ? (
+          <View style={styles.gym}>
+            <GymLogo gym={climber.gym} size={size.glyph.sm} />
+            <Text variant="subhead" color="textSecondary">
+              {climber.gym}
+            </Text>
+          </View>
+        ) : null}
+        {climber.bio && !mine ? (
+          <Text variant="body" style={styles.center}>
+            {climber.bio}
+          </Text>
+        ) : null}
       </View>
+
+      {/* The counts, Instagram's row of three. */}
+      <Card style={styles.counts}>
+        <Count value={counts.sessions} label="Sessions" />
+        <View style={[styles.rule, { backgroundColor: colors.hairline }]} />
+        <Count
+          value={counts.followers}
+          label="Followers"
+          onPress={mine ? () => router.push('/_dev/demo/crew/people?show=followers') : undefined}
+        />
+        <View style={[styles.rule, { backgroundColor: colors.hairline }]} />
+        <Count value={counts.following} label="Following" />
+      </Card>
+
+      {mine ? null : <FollowButton climber={climber} wide />}
 
       {allowed ? (
         <>
-          {/* The same tiles as Home and Profile (D29): the grade's holo rank card, not the old
-              hold drawing. */}
           <View style={styles.tiles}>
             {stats.hardest ? <HardestTile grade={stats.hardest} /> : null}
             <Card
@@ -67,45 +110,119 @@ function Profile() {
               <Text variant="subhead" color="textSecondary">
                 Sends shared
               </Text>
-              <Text variant="hero" dense color="tint" style={styles.figure}>
+              <Text variant="hero" dense style={styles.figure}>
                 {stats.climbs}
               </Text>
               <Text variant="footnote" color="textSecondary">
-                {posts.length} {posts.length === 1 ? 'session' : 'sessions'}
+                across {posts.length} {posts.length === 1 ? 'session' : 'sessions'}
               </Text>
             </Card>
           </View>
+          <Text variant="title3" role="heading" aria-level={2} style={styles.pad}>
+            Sessions
+          </Text>
           {posts.length ? (
             posts.map((post) => <PostCard key={post.id} post={post} />)
           ) : (
             <EmptyPanel
               icon="images-outline"
-              title="No climbs yet"
-              message="Climbs show up here once they're posted."
+              title="No sessions yet"
+              message="Sessions show up here once they're shared."
             />
           )}
         </>
       ) : (
-        <EmptyPanel
-          icon="lock-closed"
-          title="Follow to see their climbs"
-          message={
-            state.following[id] === 'requested'
-              ? "Request sent. You'll see their climbs if they approve it."
-              : 'They approve each follower.'
-          }
-        />
+        <View
+          style={[styles.private, { borderTopColor: colors.hairline }]}
+          accessible
+          aria-label={`This climber is private. ${requested ? 'Request sent.' : 'Follow to see their sessions.'}`}
+        >
+          <View style={[styles.lock, { borderColor: colors.textPrimary }]}>
+            <Icon name="lock-closed-outline" size="lg" />
+          </View>
+          <Text variant="headline">This climber is private</Text>
+          <Text variant="subhead" color="textSecondary" style={styles.center}>
+            {requested
+              ? 'Request sent. You’ll see their sessions and gym once they confirm it.'
+              : 'Follow them to see their sessions and gym.'}
+          </Text>
+        </View>
       )}
     </DemoScreen>
   );
 }
 
+function Count({
+  value,
+  label,
+  onPress,
+}: {
+  value: number | null;
+  label: string;
+  onPress?: () => void;
+}) {
+  const body = (
+    <>
+      <Text variant="title2" dense style={styles.figure}>
+        {value ?? '–'}
+      </Text>
+      <Text variant="footnote" color="textSecondary">
+        {label}
+      </Text>
+    </>
+  );
+  const spoken = `${value ?? 'Hidden'} ${label}`;
+  return onPress ? (
+    <PressableScale
+      accessibilityRole="link"
+      accessibilityLabel={spoken}
+      onPress={onPress}
+      style={styles.count}
+    >
+      {body}
+    </PressableScale>
+  ) : (
+    <View style={styles.count} accessible aria-label={spoken}>
+      {body}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  hero: { alignItems: 'center', gap: spacing.xs },
+  avatar: {
+    width: 108,
+    height: 108,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: 8,
+    overflow: 'hidden',
+    marginBottom: spacing.xxs,
+  },
+  center: { textAlign: 'center' },
+  gym: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  counts: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
+  count: { flex: 1, alignItems: 'center', gap: 2 },
+  rule: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   tiles: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
   sends: { flex: 1, gap: spacing.xxs, justifyContent: 'space-between' },
   figure: { fontVariant: ['tabular-nums'] },
-  gym: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  shrink: { flexShrink: 1 },
-  about: { flex: 1, alignItems: 'flex-start', gap: spacing.xs },
+  pad: { paddingHorizontal: spacing.xxs, marginBottom: -spacing.xs },
+  private: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  lock: {
+    width: 72,
+    height: 72,
+    borderRadius: radii.full,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
 });
