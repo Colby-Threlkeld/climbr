@@ -12,6 +12,7 @@ Built with Expo / React Native (TypeScript), shipped as a mobile **web PWA first
 
 ## Current status
 **Steps 03–04 code is on `main`. Step 05** is in PR #5 (Sheet, Toast, Slider, ProgressSteps; Reanimated 4 + Gesture Handler 3). **Step 05b in progress** on `feat/glass-materials`, branched from 05: glass materials per decision D1 (`Material`, `GlassBackdrop`, `useReduceTransparency`, toast on glass, `Button variant="glass"`, `Sheet material="glass"`). The contrast floor is unit-tested and measured ≥ 6:1 over the gym-wall photo in headless Edge. Still needed on real devices for 04–05b: Expo Go, haptics, home indicator, Liquid Glass on iOS 26, and FPS readings.
+**Dec 3 (D34–D39), on `feat/apple-look`:** Your Route removed, Profile days heatmap + Technique list, Crew redesign (composer, comments, Instagram-style people and profiles), the woman climber and the "which climber is you" question, holds 64 apart so the climber looks human, intentional haptics (D35 lists every spot), and sign-in's top-out scene.
 **The glass look with pen accents (D6)**, the onboarding redesign and livelier demo (D18–D21) and the new Welcome and sign-in screens are uncommitted on `feat/apple-look`; still need real-device checks (`docs/plan/ui-revamp.md`).
 **Gotchas:**
 - Use `aria-*` props, not `accessibilityState` (react-native-web ignores it).
