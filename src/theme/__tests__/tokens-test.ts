@@ -75,8 +75,9 @@ describe('tokens match the design system', () => {
       selectedFill: 'rgba(255, 255, 255, 0.28)',
       unselectedColor: 'rgba(255, 255, 255, 0.45)',
     });
-    expect(overlay.skeleton).toEqual({ color: '#FFFFFF', opacity: 0.7 });
-    expect(overlay.ghost).toEqual({ color: '#0A5CD8', opacity: 0.55 });
+    // The Review figure is one gradient, `color` to `shade` (D30).
+    expect(overlay.skeleton).toEqual({ color: '#FFFFFF', shade: '#D9DFEA', opacity: 0.78 });
+    expect(overlay.ghost).toEqual({ color: '#4C8DF6', shade: '#0A5CD8', opacity: 0.62 });
   });
 
   it('spacing, radii, touch, motion', () => {
