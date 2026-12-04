@@ -5,12 +5,13 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Text, TextField, useToast } from '@/components/ui';
 import { useDemo } from '@/dev/demo/DemoContext';
 import { DemoScreen } from '@/dev/demo/DemoScreen';
-import { RankCard } from '@/dev/demo/climb/RankCard';
+import { TopOutScene } from '@/dev/demo/climb/TopOutScene';
 import { SignInButtons, type Provider } from '@/dev/demo/SignInButtons';
 import { borderWidth, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-// Redesigned Dec 2026: a fan of grade cards and one welcoming line on top, the three one-tap
+// Redesigned Dec 2026: your climber topping out (D39, was a fan of holo grade cards) and one
+// welcoming line on top, the three one-tap
 // buttons, and email folded behind its own button, like Strava's and Duolingo's sign-up.
 // Screen 2: Apple, Google or Facebook (UI only, D19), or email → 6-digit code. In the demo every
 // button works, and so do any well-formed email and any 6 digits. Nothing is sent anywhere.
@@ -92,24 +93,8 @@ export default function SignIn() {
         </View>
       ) : (
         <View style={styles.group}>
-          {/* A fan of grade cards: the first thing they'll unlock, and the brand in one look. */}
-          <View style={styles.hero} aria-hidden>
-            {FAN.map((c) => (
-              <RankCard
-                key={c.grade}
-                grade={c.grade}
-                width={c.w}
-                height={c.h}
-                style={[
-                  styles.fanCard,
-                  {
-                    transform: [{ translateX: c.x }, { translateY: c.y }, { rotate: `${c.r}deg` }],
-                    zIndex: c.z,
-                  },
-                ]}
-              />
-            ))}
-          </View>
+          {/* Your climber topping out on a slice of wall (D39). */}
+          <TopOutScene />
           <View style={styles.intro}>
             <Text variant="largeTitle" role="heading" aria-level={1} style={styles.center}>
               Save your climbs
@@ -167,17 +152,8 @@ export default function SignIn() {
   );
 }
 
-// The fanned cards (px, degrees): middle one up front, the others tucked behind.
-const FAN = [
-  { grade: 'V2', w: 100, h: 160, x: -84, y: 16, r: -12, z: 1 },
-  { grade: 'V8', w: 100, h: 160, x: 84, y: 16, r: 12, z: 1 },
-  { grade: 'V5', w: 116, h: 180, x: 0, y: 0, r: 0, z: 2 },
-] as const;
-
 const styles = StyleSheet.create({
   group: { gap: spacing.md },
-  hero: { height: 210, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
-  fanCard: { position: 'absolute' },
   intro: { gap: spacing.xs, marginBottom: spacing.sm },
   center: { textAlign: 'center' },
   or: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
